@@ -35,6 +35,11 @@ vcpkg_installed*/
 # Scratch area used by local experiments
 .scratch/
 
+# Python test artifacts
+__pycache__/
+.pytest_cache/
+*.pyc
+
 # OS
 Thumbs.db
 desktop.ini
