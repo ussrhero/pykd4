@@ -55,5 +55,33 @@
       "configurePreset": "py315",
       "configuration": "Release"
     }
+  ],
+  "testPresets": [
+    {
+      "name": "py314",
+      "displayName": "pytest for CPython 3.14",
+      "configurePreset": "py314",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": false
+      }
+    },
+    {
+      "name": "py315",
+      "displayName": "pytest for CPython 3.15",
+      "configurePreset": "py315",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": false
+      }
+    }
   ]
 }

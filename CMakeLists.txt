@@ -22,6 +22,10 @@ if(NOT WIN32)
     message(FATAL_ERROR "pykd4 targets WinDbg on Windows only")
 endif()
 
+# Registers BUILD_TESTING and the CTest machinery. The pytest test is declared
+# at the end of this file and is driven by the test presets (ctest --preset).
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -49,12 +53,18 @@ endif()
 if(Python314)
     find_package(python314 CONFIG REQUIRED)
     set(PYKD_PYTHON_TARGET python314::module)
+    set(PYKD_PYTHON_VERSION "${python314_VERSION}")
 elseif(Python315)
     find_package(python315 CONFIG REQUIRED)
     set(PYKD_PYTHON_TARGET python315::module)
+    set(PYKD_PYTHON_VERSION "${python315_VERSION}")
 else()
     message(FATAL_ERROR "Select a CPython SDK: -DPython314=ON or -DPython315=ON")
 endif()
+
+# "3.14" for the tests: the Windows "py" launcher selects the matching
+# interpreter with "-3.14"/"-3.15".
+string(REGEX MATCH "^[0-9]+\\.[0-9]+" PYKD_PYTHON_MINOR "${PYKD_PYTHON_VERSION}")
 
 # pybind11 is header-only here: Python discovery is disabled explicitly.
 # Without this, pybind11 3.x on CMake 4 falls back to the removed
@@ -94,3 +104,33 @@ set_target_properties(pykd PROPERTIES
     OUTPUT_NAME "pykd"
     SUFFIX ".pyd"
 )
+
+# --- tests ----------------------------------------------------------------
+# pytest is registered with CTest, so the test run follows the active configure
+# preset (and its test preset) instead of whatever interpreter an IDE happens
+# to select. The Windows "py" launcher picks the interpreter matching the SDK
+# this build targets: "py -3.14" / "py -3.15". No absolute paths, no vcpkg
+# Python.
+if(BUILD_TESTING)
+    find_program(PYKD_PY_LAUNCHER NAMES py)
+
+    if(NOT PYKD_PY_LAUNCHER)
+        message(WARNING "py launcher not found; pytest is not registered with CTest")
+    elseif(NOT PYKD_PYTHON_MINOR)
+        message(WARNING "Unknown CPython version; pytest is not registered with CTest")
+    else()
+        # The launcher selects the interpreter (py -3.14 / py -3.15); the
+        # script creates an isolated venv for it and installs pytest from
+        # tests/requirements.txt, so a system interpreter without pytest works.
+        add_test(NAME pykd4.pytest
+                 COMMAND "${CMAKE_COMMAND}"
+                         "-DPYKD_PY_LAUNCHER=${PYKD_PY_LAUNCHER}"
+                         "-DPYKD_PYTHON_VERSION=${PYKD_PYTHON_MINOR}"
+                         "-DPYKD_VENV_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-venv"
+                         "-DPYKD_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+                         "-DPYKD_MODULE_DIR=$<TARGET_FILE_DIR:pykd>"
+                         "-DPYKD_REQUIREMENTS=${CMAKE_CURRENT_SOURCE_DIR}/tests/requirements.txt"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_pytest.cmake")
+        set_tests_properties(pykd4.pytest PROPERTIES TIMEOUT 600)
+    endif()
+endif()
