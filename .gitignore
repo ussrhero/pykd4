@@ -1,0 +1,40 @@
+# Build trees
+build/
+out/
+bin/
+obj/
+
+# CMake user-local presets (machine specific paths)
+CMakeUserPresets.json
+
+# vcpkg (manifest mode installs into the build tree, but keep root variants ignored)
+vcpkg_installed/
+vcpkg_installed*/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+
+# Compiler / linker intermediates
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.dll
+*.pyd
+*.exe
+*.lastbuildstate
+*.tlog
+
+# Scratch area used by local experiments
+.scratch/
+
+# OS
+Thumbs.db
+desktop.ini
