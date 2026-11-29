@@ -57,11 +57,15 @@ target_link_libraries(pykd PRIVATE
     dbgeng
 )
 
-# pykd.dll serves two roles: WinDbg extension (.dll) and the builtin Python
-# module "pykd" registered with PyImport_AppendInittab. A .pyd copy for
-# "import pykd" is produced by the install/packaging step, not here.
+# .pyd is the only suffix Python imports on Windows:
+# importlib.machinery.EXTENSION_SUFFIXES == ['.cp314-win_amd64.pyd', '.pyd'],
+# so a .dll is not importable. The reference pykd also built pykd.pyd
+# (TargetExt .pyd) and packaged it as pykd/pykd.pyd.
+# The same image is usable as a WinDbg extension (DebugExtension* exports are
+# planned in src/exports.def; pykd-ext loads it with LoadLibrary). A pykd.dll
+# copy for `.load pykd` belongs to the packaging step, not to the build.
 set_target_properties(pykd PROPERTIES
     PREFIX ""
     OUTPUT_NAME "pykd"
-    SUFFIX ".dll"
+    SUFFIX ".pyd"
 )
