@@ -1,0 +1,84 @@
+"""pytest configuration for the pykd4 test suite.
+
+The build directory is selected by the *running* interpreter, so the same tests
+work for every preset without edits:
+
+    CPython 3.14  ->  build/py314/Release
+    CPython 3.15  ->  build/py315/Release
+
+Overrides (environment variables):
+
+* ``PYKD_MODULE_DIR``   — exact directory that contains pykd.pyd;
+* ``PYKD_BUILD_CONFIG`` — configuration subdirectory, default ``Release``.
+
+The conftest also registers the debugger DLL directories required by kdlib,
+because the extension imports dbgeng.dll and msdia140.dll at load time. Inside
+WinDbg these are already loaded; outside it they must be resolvable, otherwise
+the import fails with "DLL load failed".
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+BUILD_ROOT = REPO_ROOT / "build"
+
+# py314 for 3.14, py315 for 3.15, ... — matches the configure preset names.
+PYTHON_TAG = f"py{sys.version_info.major}{sys.version_info.minor}"
+BUILD_CONFIG = os.environ.get("PYKD_BUILD_CONFIG", "Release")
+
+_BIN_DIRS = (
+    Path(r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64"),
+    Path(r"C:\Program Files (x86)\Windows Kits\10\DIA SDK\bin\amd64"),
+)
+
+# Handles returned by os.add_dll_directory must stay alive while the extension
+# is loaded, so keep them in a module-level list.
+_DLL_DIR_HANDLES = [os.add_dll_directory(str(path)) for path in _BIN_DIRS if path.is_dir()]
+
+
+def _module_dir() -> Path:
+    override = os.environ.get("PYKD_MODULE_DIR")
+    if override:
+        return Path(override)
+    return BUILD_ROOT / PYTHON_TAG / BUILD_CONFIG
+
+
+MODULE_DIR = _module_dir()
+
+
+def _available_builds() -> list[str]:
+    if not BUILD_ROOT.is_dir():
+        return []
+    return sorted(
+        f"{path.parent.parent.relative_to(REPO_ROOT).as_posix()}/{path.parent.name}"
+        for path in BUILD_ROOT.glob("*/*/pykd.pyd")
+    )
+
+
+if MODULE_DIR.is_dir():
+    sys.path.insert(0, str(MODULE_DIR))
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    if MODULE_DIR.is_dir():
+        return
+
+    available = _available_builds()
+    hint = (
+        "Available builds:\n  " + "\n  ".join(available)
+        if available
+        else "No pykd.pyd builds found under build/."
+    )
+    raise pytest.UsageError(
+        f"pykd.pyd for CPython {sys.version_info.major}.{sys.version_info.minor} "
+        f"not found in {MODULE_DIR}.\n{hint}\n"
+        f"Build it with:\n  cmake --preset {PYTHON_TAG}\n"
+        f"  cmake --build build/{PYTHON_TAG} --config {BUILD_CONFIG}\n"
+        "or point PYKD_MODULE_DIR at the directory that contains pykd.pyd."
+    )
