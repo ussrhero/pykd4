@@ -9,46 +9,50 @@
     {
       "name": "base",
       "hidden": true,
-      "displayName": "pykd4 base (VS 2026 x64, vcpkg static triplet)",
+      "displayName": "pykd4 base (VS 2026 x64, vcpkg x64-windows, /MD)",
       "generator": "Visual Studio 18 2026",
       "architecture": "x64",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
         "VCPKG_HOST_TRIPLET": "x64-windows",
         "VCPKG_INSTALLED_DIR": "${sourceDir}/build/${presetName}/vcpkg_installed",
         "VCPKG_MANIFEST_INSTALL": "ON",
-        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL"
       }
     },
     {
-      "name": "x64-debug",
+      "name": "py314",
       "inherits": "base",
-      "displayName": "Debug x64",
+      "displayName": "pykd — CPython 3.14 (.pyd)",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Release",
+        "Python314": "ON",
+        "Python315": "OFF"
       }
     },
     {
-      "name": "x64-release",
+      "name": "py315",
       "inherits": "base",
-      "displayName": "Release x64",
+      "displayName": "pykd — CPython 3.15 (.pyd)",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Release",
+        "Python314": "OFF",
+        "Python315": "ON"
       }
     }
   ],
   "buildPresets": [
     {
-      "name": "x64-debug",
-      "configurePreset": "x64-debug",
-      "configuration": "Debug"
+      "name": "py314",
+      "configurePreset": "py314",
+      "configuration": "Release"
     },
     {
-      "name": "x64-release",
-      "configurePreset": "x64-release",
+      "name": "py315",
+      "configurePreset": "py315",
       "configuration": "Release"
     }
   ]

@@ -1,13 +1,18 @@
-# pykd4 — WinDbg extension that hosts the builtin Python module "pykd".
+# pykd4 — Python extension module "pykd" for WinDbg.
 #
-# Windows-only: the image is loaded by dbgeng (classic WinDbg / WinDbg Preview)
-# and by pykd-ext. Dependencies come exclusively from vcpkg:
-#   * kdlibcpp  — DbgEng/DIA/libclang wrapper (port "kdlibcpp")
-#   * pybind11  — C++/Python bindings (port "pybind11")
+# pykd4 is a plain CPython extension (.pyd): the WinDbg side is provided by
+# pykd-ext, which hosts the interpreter and imports "pykd". There are no WinDbg
+# extension entry points here.
+#
+# Python is NOT taken from vcpkg as an interpreter: the python314 / python315
+# ports ship only the SDK (headers + import library) of the official python.org
+# builds, so the module is built against the exact ABI of the target CPython.
+# pybind11 is used header-only (PYBIND11_NOPYTHON), the SDK target provides
+# Python.h and pythonNNN.lib.
 #
 # Configure only through presets (CMakePresets.json): they pin the vcpkg
-# toolchain, triplet and CRT linkage. VCPKG_ROOT must point at the local
-# vcpkg checkout (env var, already set on the dev machine).
+# toolchain, triplet and CRT linkage. VCPKG_ROOT must point at the vcpkg
+# checkout whose commit matches "builtin-baseline" in vcpkg.json.
 
 cmake_minimum_required(VERSION 3.30)
 
@@ -31,28 +36,51 @@ endif()
 
 # --- dependencies ---------------------------------------------------------
 find_package(kdlib CONFIG REQUIRED)
+
+# Exactly one CPython SDK per build. The SDK ports are versioned snapshots of
+# the official python.org builds; both may be installed side by side.
+option(Python314 "Build against CPython 3.14 SDK (vcpkg port python314)" ON)
+option(Python315 "Build against CPython 3.15 SDK (vcpkg port python315)" OFF)
+
+if(Python314 AND Python315)
+    message(FATAL_ERROR "Python314 and Python315 are mutually exclusive: pick one SDK per build")
+endif()
+
+if(Python314)
+    find_package(python314 CONFIG REQUIRED)
+    set(PYKD_PYTHON_TARGET python314::module)
+elseif(Python315)
+    find_package(python315 CONFIG REQUIRED)
+    set(PYKD_PYTHON_TARGET python315::module)
+else()
+    message(FATAL_ERROR "Select a CPython SDK: -DPython314=ON or -DPython315=ON")
+endif()
+
+# pybind11 is header-only here: Python discovery is disabled explicitly.
+# Without this, pybind11 3.x on CMake 4 falls back to the removed
+# FindPythonInterp and configuration fails.
+set(PYBIND11_NOPYTHON ON CACHE BOOL "pybind11 without Python discovery" FORCE)
 find_package(pybind11 CONFIG REQUIRED)
 
 # --- sources --------------------------------------------------------------
-# Binding sources are added step by step (M0: src/pykd.cpp, then the ported
-# modules from the reference pykd). Until the first source exists the project
-# is intentionally not configurable; see docs/PLAN.md (M0).
 file(GLOB_RECURSE PYKD_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 if(NOT PYKD_SOURCES)
     message(FATAL_ERROR
-        "No C++ sources under src/. The build skeleton is in place; "
-        "binding sources arrive on the next step (src/pykd.cpp).")
+        "No C++ sources under src/. Binding sources arrive step by step; "
+        "the current bootstrap is src/pykd.cpp.")
 endif()
 
 # --- target ---------------------------------------------------------------
-# MODULE library: loaded with LoadLibrary by dbgeng/pykd-ext, not linked to.
-pybind11_add_module(pykd MODULE ${PYKD_SOURCES})
+# MODULE library: imported by the host interpreter, not linked to.
+add_library(pykd MODULE ${PYKD_SOURCES})
 
 target_include_directories(pykd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 target_link_libraries(pykd PRIVATE
+    pybind11::headers
+    ${PYKD_PYTHON_TARGET}
     kdlib::kdlib
     dbgeng
 )
@@ -61,9 +89,6 @@ target_link_libraries(pykd PRIVATE
 # importlib.machinery.EXTENSION_SUFFIXES == ['.cp314-win_amd64.pyd', '.pyd'],
 # so a .dll is not importable. The reference pykd also built pykd.pyd
 # (TargetExt .pyd) and packaged it as pykd/pykd.pyd.
-# The same image is usable as a WinDbg extension (DebugExtension* exports are
-# planned in src/exports.def; pykd-ext loads it with LoadLibrary). A pykd.dll
-# copy for `.load pykd` belongs to the packaging step, not to the build.
 set_target_properties(pykd PROPERTIES
     PREFIX ""
     OUTPUT_NAME "pykd"
