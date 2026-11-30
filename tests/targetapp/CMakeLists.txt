@@ -26,15 +26,24 @@ target_include_directories(targetapp PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/source"
 )
 
-target_compile_options(targetapp PRIVATE /Od /Zi
-    # Upstream is pre-C++17 code: char* = "literal" and friends. pykd4 compiles
-    # with /permissive-, which turns on /Zc:strictStrings; relax it here only.
-    /Zc:strictStrings-)
+# Upstream project settings (targetapp.vcxproj): /Od /Zi and Unicode defines.
+# /Ob0 counters the Release /Ob2 that would otherwise inline the test functions
+# and leave "function has no body" in symbols; /Zc:strictStrings- keeps pre-C++17
+# char* = "literal" working now that /permissive- is no longer global.
+target_compile_definitions(targetapp PRIVATE UNICODE _UNICODE)
+target_compile_options(targetapp PRIVATE /Od /Ob0 /Zi /Zc:strictStrings-)
 target_link_options(targetapp PRIVATE /DEBUG /OPT:NOREF)
 
 # Put targetapp.exe and its PDB next to pykd.pyd: the Python tests (pytest and
 # tests/legacy) look for the debuggee there.
+#
+# CXX_STANDARD 14 is deliberate: the upstream vcxproj was built with the VS
+# default (C++14). Under /std:c++20 MSVC stops emitting some anonymous-struct
+# globals (e.g. g_unNamedStruct) into the PDB, and the legacy tests lose them.
+# Same toolset and flags, C++14 vs C++20: the symbol appears only with C++14.
 set_target_properties(targetapp PROPERTIES
+    CXX_STANDARD 14
+    CXX_STANDARD_REQUIRED ON
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
     PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
     COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>")

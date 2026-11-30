@@ -30,14 +30,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(MSVC)
-    # /Zc:preprocessor and /permissive- — required by kdlibcpp headers;
-    # /FS — several cl.exe instances share one .pdb during a full rebuild;
-    # /bigobj — pybind11 translation units with many bound classes.
-    add_compile_options(/Zc:preprocessor /permissive- /FS /utf-8 /bigobj)
-    add_compile_definitions(UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-endif()
-
 # --- dependencies ---------------------------------------------------------
 find_package(kdlib CONFIG REQUIRED)
 
@@ -85,6 +77,17 @@ endif()
 # --- target ---------------------------------------------------------------
 # MODULE library: imported by the host interpreter, not linked to.
 add_library(pykd MODULE ${PYKD_SOURCES})
+
+if(MSVC)
+    # Kept target-local on purpose: the test fixture (tests/targetapp) is
+    # upstream pre-C++17 code and must be built with its own historical flags,
+    # otherwise symbols/inline bodies in its PDB differ from the reference.
+    # /Zc:preprocessor and /permissive- — required by kdlibcpp headers;
+    # /FS — several cl.exe instances share one .pdb during a full rebuild;
+    # /bigobj — pybind11 translation units with many bound classes.
+    target_compile_options(pykd PRIVATE /Zc:preprocessor /permissive- /FS /utf-8 /bigobj)
+    target_compile_definitions(pykd PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 
 target_include_directories(pykd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
