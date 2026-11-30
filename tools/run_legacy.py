@@ -42,19 +42,30 @@ _BIN_DIRS = (
 )
 
 
-def _prepare_environment(build_dir: Path, targetapp: Path) -> None:
+def _prepare_environment(build_dir: Path, targetapp: Path, reference: bool) -> None:
     for path in _BIN_DIRS:
         if path.is_dir():
             os.add_dll_directory(str(path))
 
-    if not (build_dir / "pykd.pyd").is_file():
-        raise SystemExit(f"pykd.pyd not found in {build_dir}; build the module first")
     if not targetapp.is_file():
         raise SystemExit(f"targetapp.exe not found at {targetapp}; build the tests first")
     if not targetapp.with_suffix(".pdb").is_file():
         raise SystemExit(f"targetapp.pdb not found next to {targetapp}; build with /DEBUG")
 
-    sys.path.insert(0, str(build_dir))
+    if reference:
+        # Use the pykd installed in the running interpreter (3.9 wheel), not pykd4.
+        import pykd  # noqa: F401,PLC0415
+
+        if "site-packages" not in getattr(pykd, "__file__", ""):
+            raise SystemExit(
+                f"--reference expects an installed pykd, got {pykd.__file__}; "
+                "run this script with the reference venv interpreter"
+            )
+    else:
+        if not (build_dir / "pykd.pyd").is_file():
+            raise SystemExit(f"pykd.pyd not found in {build_dir}; build the module first")
+        sys.path.insert(0, str(build_dir))
+
     sys.path.insert(0, str(LEGACY_DIR))
 
 
@@ -72,11 +83,33 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="do not kill the target after the run (useful for debugging)",
     )
+    parser.add_argument(
+        "--reference",
+        action="store_true",
+        help="run against the pykd installed in the current interpreter (baseline mode)",
+    )
+    parser.add_argument(
+        "--target-mode",
+        choices=("auto", "start", "none"),
+        default="auto",
+        help=(
+            "start a debuggee before the tests: 'auto' starts one only when the module "
+            "neither starts its own target nor loads a dump (a live debuggee makes "
+            "OpenDumpFileWide fail)"
+        ),
+    )
     args = parser.parse_args(argv)
 
     build_dir = Path(args.build_dir)
     targetapp = Path(args.targetapp) if args.targetapp else build_dir / "targetapp.exe"
-    _prepare_environment(build_dir, targetapp)
+    _prepare_environment(build_dir, targetapp, args.reference)
+
+    module_source = (LEGACY_DIR / f"{args.module}.py").read_text(encoding="utf-8", errors="ignore")
+    if args.target_mode == "auto":
+        manages_target = "startProcess(" in module_source or "loadDump(" in module_source
+        target_mode = "none" if manages_target else "start"
+    else:
+        target_mode = args.target_mode
 
     import pykd  # noqa: PLC0415 - imported after sys.path/os.add_dll_directory setup
     import target  # noqa: PLC0415 - legacy globals module
@@ -90,13 +123,14 @@ def main(argv: list[str] | None = None) -> int:
 
     pykd.initialize()
     try:
-        target.processId = pykd.startProcess(target.appPath)
-        try:
-            target.module = pykd.module(target.moduleName)
-            target.module.reload()
-        except NotImplementedError as error:
-            print(f"warning: cannot bind target.module yet: {error}")
-        pykd.go()
+        if target_mode == "start":
+            target.processId = pykd.startProcess(target.appPath)
+            try:
+                target.module = pykd.module(target.moduleName)
+                target.module.reload()
+            except NotImplementedError as error:
+                print(f"warning: cannot bind target.module yet: {error}")
+            pykd.go()
 
         module = importlib.import_module(args.module)
         suite = unittest.defaultTestLoader.loadTestsFromModule(module)
@@ -105,7 +139,10 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         if not args.keep:
             try:
-                pykd.killProcess()
+                if target_mode == "start":
+                    pykd.killProcess()
+                else:
+                    pykd.deinitialize()
             except Exception as error:  # noqa: BLE001 - cleanup best effort
                 print(f"warning: cleanup failed: {error}")
 
