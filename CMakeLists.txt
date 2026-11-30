@@ -112,6 +112,10 @@ set_target_properties(pykd PROPERTIES
 # this build targets: "py -3.14" / "py -3.15". No absolute paths, no vcpkg
 # Python.
 if(BUILD_TESTING)
+    # Debuggee fixture shared by the pytest suite and tests/legacy: built into
+    # the same directory as pykd.pyd, together with its PDB.
+    add_subdirectory(tests/targetapp)
+
     find_program(PYKD_PY_LAUNCHER NAMES py)
 
     if(NOT PYKD_PY_LAUNCHER)

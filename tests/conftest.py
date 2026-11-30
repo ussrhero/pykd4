@@ -51,6 +51,47 @@ def _module_dir() -> Path:
 
 MODULE_DIR = _module_dir()
 
+# targetapp fixture (tests/targetapp): the debuggee is built next to pykd.pyd,
+# its headers stay in the repository and are needed by source-compilation tests.
+TARGETAPP_DIR = REPO_ROOT / "tests" / "targetapp"
+TARGETAPP_INCLUDE_DIR = TARGETAPP_DIR / "include"
+TARGETAPP_SOURCE_DIR = TARGETAPP_DIR / "source"
+TARGETAPP_EXE = Path(os.environ.get("PYKD_TARGETAPP_EXE", MODULE_DIR / "targetapp.exe"))
+TARGETAPP_PDB = TARGETAPP_EXE.with_suffix(".pdb")
+
+
+@pytest.fixture(scope="session")
+def targetapp_exe() -> Path:
+    """targetapp.exe built next to pykd.pyd (debuggee for the test suites)."""
+    if not TARGETAPP_EXE.is_file():
+        pytest.fail(
+            f"targetapp.exe not found at {TARGETAPP_EXE}. Build it with:\n"
+            f"  cmake --build build/{PYTHON_TAG} --config {BUILD_CONFIG}"
+        )
+    return TARGETAPP_EXE
+
+
+@pytest.fixture(scope="session")
+def targetapp_pdb(targetapp_exe: Path) -> Path:
+    """PDB of targetapp: tests read global symbols from it."""
+    pdb = targetapp_exe.with_suffix(".pdb")
+    if not pdb.is_file():
+        pytest.fail(f"targetapp.pdb not found at {pdb}; the fixture must be built with /DEBUG")
+    return pdb
+
+
+@pytest.fixture(scope="session")
+def targetapp_include() -> Path:
+    """Include directory (test/testfunc.h, test/testvars.h) for source-compilation tests."""
+    return TARGETAPP_INCLUDE_DIR
+
+
+@pytest.fixture(scope="session")
+def targetapp_source() -> Path:
+    """Sources of the debuggee fixture."""
+    return TARGETAPP_SOURCE_DIR
+
+
 
 def _available_builds() -> list[str]:
     if not BUILD_ROOT.is_dir():
