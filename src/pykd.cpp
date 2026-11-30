@@ -160,9 +160,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("currentTime", [](py::args, py::kwargs) { notImplemented("currentTime"); });
     m.def("dbgCommand", [](py::args, py::kwargs) { notImplemented("dbgCommand"); });
     m.def("defineFunction", [](py::args, py::kwargs) { notImplemented("defineFunction"); });
-    m.def("deinitialize", [](py::args, py::kwargs) { notImplemented("deinitialize"); });
-    m.def("detachAllProcesses", [](py::args, py::kwargs) { notImplemented("detachAllProcesses"); });
-    m.def("detachProcess", [](py::args, py::kwargs) { notImplemented("detachProcess"); });
     m.def("dinput", [](py::args, py::kwargs) { notImplemented("dinput"); });
     m.def("dprint", [](py::args, py::kwargs) { notImplemented("dprint"); });
     m.def("dprintln", [](py::args, py::kwargs) { notImplemented("dprintln"); });
@@ -180,8 +177,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("getCurrentThread", [](py::args, py::kwargs) { notImplemented("getCurrentThread"); });
     m.def("getCurrentThreadId", [](py::args, py::kwargs) { notImplemented("getCurrentThreadId"); });
     m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
-    m.def("getDumpFormat", [](py::args, py::kwargs) { notImplemented("getDumpFormat"); });
-    m.def("getDumpType", [](py::args, py::kwargs) { notImplemented("getDumpType"); });
     m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
     m.def("getExtensionSearchPath", [](py::args, py::kwargs) { notImplemented("getExtensionSearchPath"); });
     m.def("getFP", [](py::args, py::kwargs) { notImplemented("getFP"); });
@@ -234,17 +229,12 @@ PYBIND11_MODULE(pykd, m)
     m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
     m.def("getVaState", [](py::args, py::kwargs) { notImplemented("getVaState"); });
     m.def("getVaType", [](py::args, py::kwargs) { notImplemented("getVaType"); });
-    m.def("go", [](py::args, py::kwargs) { notImplemented("go"); });
-    m.def("initialize", [](py::args, py::kwargs) { notImplemented("initialize"); });
     m.def("is64bitSystem", [](py::args, py::kwargs) { notImplemented("is64bitSystem"); });
-    m.def("isDumpAnalyzing", [](py::args, py::kwargs) { notImplemented("isDumpAnalyzing"); });
     m.def("isKernelDebugging", [](py::args, py::kwargs) { notImplemented("isKernelDebugging"); });
     m.def("isLocalKernelDebuggerEnabled", [](py::args, py::kwargs) { notImplemented("isLocalKernelDebuggerEnabled"); });
     m.def("isVaRegionValid", [](py::args, py::kwargs) { notImplemented("isVaRegionValid"); });
     m.def("isValid", [](py::args, py::kwargs) { notImplemented("isValid"); });
     m.def("isWindbgExt", [](py::args, py::kwargs) { notImplemented("isWindbgExt"); });
-    m.def("killAllProcesses", [](py::args, py::kwargs) { notImplemented("killAllProcesses"); });
-    m.def("killProcess", [](py::args, py::kwargs) { notImplemented("killProcess"); });
     m.def("loadAnsiString", [](py::args, py::kwargs) { notImplemented("loadAnsiString"); });
     m.def("loadBytes", [](py::args, py::kwargs) { notImplemented("loadBytes"); });
     m.def("loadCStr", [](py::args, py::kwargs) { notImplemented("loadCStr"); });
@@ -352,7 +342,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_CPUType;
         auto cls = py::class_<T>(m, "CPUType");
-        cls.def(py::init([]() -> T { notImplemented("CPUType()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("CPUType()"); return T{}; }));
         cls.attr("AMD64") = py::int_(1);
         cls.attr("ARM") = py::int_(3);
         cls.attr("ARM64") = py::int_(2);
@@ -363,7 +353,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_FileFlag;
         auto cls = py::class_<T>(m, "FileFlag");
-        cls.def(py::init([]() -> T { notImplemented("FileFlag()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("FileFlag()"); return T{}; }));
         cls.attr("Debug") = py::int_(1);
         cls.attr("InfoInferred") = py::int_(16);
         cls.attr("Patched") = py::int_(4);
@@ -376,7 +366,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_FixedFileInfo;
         auto cls = py::class_<T>(m, "FixedFileInfo");
-        cls.def(py::init([]() -> T { notImplemented("FixedFileInfo()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("FixedFileInfo()"); return T{}; }));
         cls.def_property_readonly("FileDateLS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileDateLS"); });
         cls.def_property_readonly("FileDateMS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileDateMS"); });
         cls.def_property_readonly("FileFlags", [](T&) -> py::object { notImplemented("FixedFileInfo.FileFlags"); });
@@ -396,7 +386,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_Location;
         auto cls = py::class_<T>(m, "Location");
-        cls.def(py::init([]() -> T { notImplemented("Location()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("Location()"); return T{}; }));
         cls.attr("Memory") = py::int_(1);
         cls.attr("Reg") = py::int_(2);
     }
@@ -405,7 +395,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_ProcessDebugOptions;
         auto cls = py::class_<T>(m, "ProcessDebugOptions");
-        cls.def(py::init([]() -> T { notImplemented("ProcessDebugOptions()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("ProcessDebugOptions()"); return T{}; }));
         cls.attr("BreakOnStart") = py::int_(1);
         cls.attr("BreakOnStop") = py::int_(2);
         cls.attr("DebugChildren") = py::int_(4);
@@ -417,7 +407,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_baseTypes;
         auto cls = py::class_<T>(m, "baseTypes");
-        cls.def(py::init([]() -> T { notImplemented("baseTypes()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("baseTypes()"); return T{}; }));
         cls.def_property_readonly("Bool", [](T&) -> py::object { notImplemented("baseTypes.Bool"); });
         cls.def_property_readonly("Char", [](T&) -> py::object { notImplemented("baseTypes.Char"); });
         cls.def_property_readonly("Double", [](T&) -> py::object { notImplemented("baseTypes.Double"); });
@@ -440,7 +430,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_breakpoint;
         auto cls = py::class_<T>(m, "breakpoint");
-        cls.def(py::init([]() -> T { notImplemented("breakpoint()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("breakpoint()"); return T{}; }));
         cls.def("detach", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.detach"); });
         cls.def("getId", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.getId"); });
         cls.def("getOffset", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.getOffset"); });
@@ -452,7 +442,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_breakpointAccess;
         auto cls = py::class_<T>(m, "breakpointAccess");
-        cls.def(py::init([]() -> T { notImplemented("breakpointAccess()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("breakpointAccess()"); return T{}; }));
         cls.attr("Execute") = py::int_(4);
         cls.attr("Read") = py::int_(1);
         cls.attr("Write") = py::int_(2);
@@ -462,7 +452,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_callingConvention;
         auto cls = py::class_<T>(m, "callingConvention");
-        cls.def(py::init([]() -> T { notImplemented("callingConvention()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("callingConvention()"); return T{}; }));
         cls.attr("AlphaCall ") = py::int_(14);
         cls.attr("Am33Call") = py::int_(18);
         cls.attr("ArmCall") = py::int_(17);
@@ -493,7 +483,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_cpu;
         auto cls = py::class_<T>(m, "cpu");
-        cls.def(py::init([]() -> T { notImplemented("cpu()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("cpu()"); return T{}; }));
         cls.def_property_readonly("fp", [](T&) -> py::object { notImplemented("cpu.fp"); });
         cls.def("getCPUMode", [](T&, py::args, py::kwargs) { notImplemented("cpu.getCPUMode"); });
         cls.def("getCPUType", [](T&, py::args, py::kwargs) { notImplemented("cpu.getCPUType"); });
@@ -505,7 +495,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_debugEvent;
         auto cls = py::class_<T>(m, "debugEvent");
-        cls.def(py::init([]() -> T { notImplemented("debugEvent()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("debugEvent()"); return T{}; }));
         cls.def_property_readonly("process", [](T&) -> py::object { notImplemented("debugEvent.process"); });
         cls.def_property_readonly("thread", [](T&) -> py::object { notImplemented("debugEvent.thread"); });
         cls.def_property_readonly("type", [](T&) -> py::object { notImplemented("debugEvent.type"); });
@@ -515,7 +505,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_debugOptions;
         auto cls = py::class_<T>(m, "debugOptions");
-        cls.def(py::init([]() -> T { notImplemented("debugOptions()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("debugOptions()"); return T{}; }));
         cls.attr("AllowNetworkPaths") = py::int_(4);
         cls.attr("DisableModuleSymbolLoad") = py::int_(32768);
         cls.attr("DisallowImageFileMapping") = py::int_(131072);
@@ -530,7 +520,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_din;
         auto cls = py::class_<T>(m, "din");
-        cls.def(py::init([]() -> T { notImplemented("din()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("din()"); return T{}; }));
         cls.def_property_readonly("closed", [](T&) -> py::object { notImplemented("din.closed"); });
         cls.def_property_readonly("encoding", [](T&) -> py::object { notImplemented("din.encoding"); });
         cls.def("readline", [](T&, py::args, py::kwargs) { notImplemented("din.readline"); });
@@ -540,7 +530,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_disasm;
         auto cls = py::class_<T>(m, "disasm");
-        cls.def(py::init([]() -> T { notImplemented("disasm()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("disasm()"); return T{}; }));
         cls.def("asm", [](T&, py::args, py::kwargs) { notImplemented("disasm.asm"); });
         cls.def("begin", [](T&, py::args, py::kwargs) { notImplemented("disasm.begin"); });
         cls.def("current", [](T&, py::args, py::kwargs) { notImplemented("disasm.current"); });
@@ -560,7 +550,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_dout;
         auto cls = py::class_<T>(m, "dout");
-        cls.def(py::init([]() -> T { notImplemented("dout()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("dout()"); return T{}; }));
         cls.def_property_readonly("closed", [](T&) -> py::object { notImplemented("dout.closed"); });
         cls.def_property_readonly("encoding", [](T&) -> py::object { notImplemented("dout.encoding"); });
         cls.def("flush", [](T&, py::args, py::kwargs) { notImplemented("dout.flush"); });
@@ -573,7 +563,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_dumpFormat;
         auto cls = py::class_<T>(m, "dumpFormat");
-        cls.def(py::init([]() -> T { notImplemented("dumpFormat()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("dumpFormat()"); return T{}; }));
         cls.attr("UserSmallAddAvxXStateContext") = py::int_(131072);
         cls.attr("UserSmallCodeSegments") = py::int_(4096);
         cls.attr("UserSmallDataSegments") = py::int_(16);
@@ -600,7 +590,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_dumpType;
         auto cls = py::class_<T>(m, "dumpType");
-        cls.def(py::init([]() -> T { notImplemented("dumpType()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("dumpType()"); return T{}; }));
         cls.attr("Default") = py::int_(1025);
         cls.attr("Full") = py::int_(1026);
         cls.attr("Image") = py::int_(1027);
@@ -614,7 +604,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_eventHandler;
         auto cls = py::class_<T>(m, "eventHandler");
-        cls.def(py::init([]() -> T { notImplemented("eventHandler()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("eventHandler()"); return T{}; }));
         cls.def("onBreakpoint", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onBreakpoint"); });
         cls.def("onChangeBreakpoints", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onChangeBreakpoints"); });
         cls.def("onChangeLocalScope", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onChangeLocalScope"); });
@@ -635,7 +625,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_eventResult;
         auto cls = py::class_<T>(m, "eventResult");
-        cls.def(py::init([]() -> T { notImplemented("eventResult()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("eventResult()"); return T{}; }));
         cls.attr("Break") = py::int_(2);
         cls.attr("NoChange") = py::int_(1);
         cls.attr("Proceed") = py::int_(0);
@@ -645,7 +635,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_eventType;
         auto cls = py::class_<T>(m, "eventType");
-        cls.def(py::init([]() -> T { notImplemented("eventType()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("eventType()"); return T{}; }));
         cls.attr("Breakpoint") = py::int_(1);
         cls.attr("ChangeDebuggeeState") = py::int_(11);
         cls.attr("ChangeEngineState") = py::int_(12);
@@ -665,7 +655,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_exceptionInfo;
         auto cls = py::class_<T>(m, "exceptionInfo");
-        cls.def(py::init([]() -> T { notImplemented("exceptionInfo()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("exceptionInfo()"); return T{}; }));
         cls.def_property_readonly("exceptionAddress", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionAddress"); });
         cls.def_property_readonly("exceptionCode", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionCode"); });
         cls.def_property_readonly("exceptionFlags", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionFlags"); });
@@ -678,7 +668,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_executionStatus;
         auto cls = py::class_<T>(m, "executionStatus");
-        cls.def(py::init([]() -> T { notImplemented("executionStatus()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("executionStatus()"); return T{}; }));
         cls.attr("Break") = py::int_(2);
         cls.attr("Go") = py::int_(1);
         cls.attr("NoChange") = py::int_(0);
@@ -689,7 +679,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_memoryProtect;
         auto cls = py::class_<T>(m, "memoryProtect");
-        cls.def(py::init([]() -> T { notImplemented("memoryProtect()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("memoryProtect()"); return T{}; }));
         cls.attr("PageExecute") = py::int_(16);
         cls.attr("PageExecuteRead") = py::int_(32);
         cls.attr("PageExecuteReadWrite") = py::int_(64);
@@ -704,7 +694,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_memoryState;
         auto cls = py::class_<T>(m, "memoryState");
-        cls.def(py::init([]() -> T { notImplemented("memoryState()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("memoryState()"); return T{}; }));
         cls.attr("Commit") = py::int_(4096);
         cls.attr("Free") = py::int_(65536);
         cls.attr("Reserve") = py::int_(8192);
@@ -714,7 +704,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_memoryType;
         auto cls = py::class_<T>(m, "memoryType");
-        cls.def(py::init([]() -> T { notImplemented("memoryType()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("memoryType()"); return T{}; }));
         cls.attr("Image") = py::int_(16777216);
         cls.attr("Mapped") = py::int_(262144);
         cls.attr("Private") = py::int_(131072);
@@ -724,7 +714,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_numVariant;
         auto cls = py::class_<T>(m, "numVariant");
-        cls.def(py::init([]() -> T { notImplemented("numVariant()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("numVariant()"); return T{}; }));
         cls.def("isInteger", [](T&, py::args, py::kwargs) { notImplemented("numVariant.isInteger"); });
     }
 
@@ -732,7 +722,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_module;
         auto cls = py::class_<T, Stub_numVariant>(m, "module");
-        cls.def(py::init([]() -> T { notImplemented("module()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("module()"); return T{}; }));
         cls.def("begin", [](T&, py::args, py::kwargs) { notImplemented("module.begin"); });
         cls.def("checksum", [](T&, py::args, py::kwargs) { notImplemented("module.checksum"); });
         cls.def("containingRecord", [](T&, py::args, py::kwargs) { notImplemented("module.containingRecord"); });
@@ -767,7 +757,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_outputFlag;
         auto cls = py::class_<T>(m, "outputFlag");
-        cls.def(py::init([]() -> T { notImplemented("outputFlag()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("outputFlag()"); return T{}; }));
         cls.attr("All") = py::int_(2047);
         cls.attr("Debuggee") = py::int_(128);
         cls.attr("DebuggeePrompt") = py::int_(256);
@@ -786,7 +776,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_stackFrame;
         auto cls = py::class_<T>(m, "stackFrame");
-        cls.def(py::init([]() -> T { notImplemented("stackFrame()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("stackFrame()"); return T{}; }));
         cls.def("findSymbol", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.findSymbol"); });
         cls.def_property_readonly("fp", [](T&) -> py::object { notImplemented("stackFrame.fp"); });
         cls.def_property_readonly("frameOffset", [](T&) -> py::object { notImplemented("stackFrame.frameOffset"); });
@@ -811,14 +801,14 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_symbolIterator;
         auto cls = py::class_<T>(m, "symbolIterator");
-        cls.def(py::init([]() -> T { notImplemented("symbolIterator()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("symbolIterator()"); return T{}; }));
     }
 
     // --- symbolProvider ---
     {
         using T = Stub_symbolProvider;
         auto cls = py::class_<T>(m, "symbolProvider");
-        cls.def(py::init([]() -> T { notImplemented("symbolProvider()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("symbolProvider()"); return T{}; }));
         cls.def("iter", [](T&, py::args, py::kwargs) { notImplemented("symbolProvider.iter"); });
     }
 
@@ -826,7 +816,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_syntheticSymbol;
         auto cls = py::class_<T>(m, "syntheticSymbol");
-        cls.def(py::init([]() -> T { notImplemented("syntheticSymbol()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("syntheticSymbol()"); return T{}; }));
         cls.def_property_readonly("moduleBase", [](T&) -> py::object { notImplemented("syntheticSymbol.moduleBase"); });
         cls.def_property_readonly("symbolId", [](T&) -> py::object { notImplemented("syntheticSymbol.symbolId"); });
     }
@@ -835,7 +825,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_systemVersion;
         auto cls = py::class_<T>(m, "systemVersion");
-        cls.def(py::init([]() -> T { notImplemented("systemVersion()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("systemVersion()"); return T{}; }));
         cls.def_property_readonly("buildNumber", [](T&) -> py::object { notImplemented("systemVersion.buildNumber"); });
         cls.def_property_readonly("buildString", [](T&) -> py::object { notImplemented("systemVersion.buildString"); });
         cls.def_property_readonly("servicePack", [](T&) -> py::object { notImplemented("systemVersion.servicePack"); });
@@ -847,7 +837,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_targetHeap;
         auto cls = py::class_<T>(m, "targetHeap");
-        cls.def(py::init([]() -> T { notImplemented("targetHeap()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetHeap()"); return T{}; }));
         cls.def("entries", [](T&, py::args, py::kwargs) { notImplemented("targetHeap.entries"); });
     }
 
@@ -855,14 +845,14 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_targetHeapIterator;
         auto cls = py::class_<T>(m, "targetHeapIterator");
-        cls.def(py::init([]() -> T { notImplemented("targetHeapIterator()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetHeapIterator()"); return T{}; }));
     }
 
     // --- targetProcess ---
     {
         using T = Stub_targetProcess;
         auto cls = py::class_<T>(m, "targetProcess");
-        cls.def(py::init([]() -> T { notImplemented("targetProcess()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetProcess()"); return T{}; }));
         cls.def("breakpoints", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.breakpoints"); });
         cls.def("currentThread", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.currentThread"); });
         cls.def_property_readonly("exeName", [](T&) -> py::object { notImplemented("targetProcess.exeName"); });
@@ -895,7 +885,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_targetSystem;
         auto cls = py::class_<T>(m, "targetSystem");
-        cls.def(py::init([]() -> T { notImplemented("targetSystem()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetSystem()"); return T{}; }));
         cls.def("currentProcess", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.currentProcess"); });
         cls.def_property_readonly("desc", [](T&) -> py::object { notImplemented("targetSystem.desc"); });
         cls.def("getCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getCurrent"); });
@@ -918,7 +908,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_targetThread;
         auto cls = py::class_<T>(m, "targetThread");
-        cls.def(py::init([]() -> T { notImplemented("targetThread()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetThread()"); return T{}; }));
         cls.def_property_readonly("fp", [](T&) -> py::object { notImplemented("targetThread.fp"); });
         cls.def_property_readonly("frameOffset", [](T&) -> py::object { notImplemented("targetThread.frameOffset"); });
         cls.def("getCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetThread.getCurrent"); });
@@ -940,7 +930,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_typeInfo;
         auto cls = py::class_<T, Stub_numVariant>(m, "typeInfo");
-        cls.def(py::init([]() -> T { notImplemented("typeInfo()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfo()"); return T{}; }));
         cls.def("append", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.append"); });
         cls.def("arrayOf", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.arrayOf"); });
         cls.def("baseClass", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.baseClass"); });
@@ -992,7 +982,7 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_typeInfoProvider;
         auto cls = py::class_<T>(m, "typeInfoProvider");
-        cls.def(py::init([]() -> T { notImplemented("typeInfoProvider()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfoProvider()"); return T{}; }));
         cls.def("getTypeByName", [](T&, py::args, py::kwargs) { notImplemented("typeInfoProvider.getTypeByName"); });
         cls.def("typeIterator", [](T&, py::args, py::kwargs) { notImplemented("typeInfoProvider.typeIterator"); });
     }
@@ -1001,14 +991,14 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_typeInfoProviderIterator;
         auto cls = py::class_<T>(m, "typeInfoProviderIterator");
-        cls.def(py::init([]() -> T { notImplemented("typeInfoProviderIterator()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfoProviderIterator()"); return T{}; }));
     }
 
     // --- typedVar ---
     {
         using T = Stub_typedVar;
         auto cls = py::class_<T, Stub_numVariant>(m, "typedVar");
-        cls.def(py::init([]() -> T { notImplemented("typedVar()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typedVar()"); return T{}; }));
         cls.def("call", [](T&, py::args, py::kwargs) { notImplemented("typedVar.call"); });
         cls.def("castTo", [](T&, py::args, py::kwargs) { notImplemented("typedVar.castTo"); });
         cls.def("deref", [](T&, py::args, py::kwargs) { notImplemented("typedVar.deref"); });
@@ -1036,6 +1026,6 @@ PYBIND11_MODULE(pykd, m)
     {
         using T = Stub_typedVarIterator;
         auto cls = py::class_<T>(m, "typedVarIterator");
-        cls.def(py::init([]() -> T { notImplemented("typedVarIterator()"); return T{}; }));
+        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typedVarIterator()"); return T{}; }));
     }
 }

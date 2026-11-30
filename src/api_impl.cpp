@@ -108,4 +108,59 @@ void register_implemented(py::module_& m)
         },
         py::arg("fileName"),
         "Load a crash dump and return its debug process id");
+
+    // --- debug session lifecycle ------------------------------------------
+    // The reference pykd exposes these as "console mode" entry points; kdlib
+    // owns the engine, so they map one-to-one.
+    m.def(
+        "initialize",
+        []() { return kdlib::initialize(); },
+        "Initialize the local debug engine, only for console mode");
+
+    m.def(
+        "deinitialize",
+        []() { kdlib::uninitialize(); },
+        "Deinitialize the debug engine, only for console mode");
+
+    m.def(
+        "go",
+        []() { return static_cast<int>(kdlib::targetGo()); },
+        "Go debugging");
+
+    m.def(
+        "killProcess",
+        [](long long id) { kdlib::terminateProcess(static_cast<kdlib::PROCESS_DEBUG_ID>(id)); },
+        py::arg("id") = -1,
+        "Stop debugging and terminate the current process");
+
+    m.def(
+        "killAllProcesses",
+        []() { kdlib::terminateAllProcesses(); },
+        "Detach from all processes and terminate them");
+
+    m.def(
+        "detachProcess",
+        [](long long id) { kdlib::detachProcess(static_cast<kdlib::PROCESS_DEBUG_ID>(id)); },
+        py::arg("id") = -1,
+        "Detach from the current process");
+
+    m.def(
+        "detachAllProcesses",
+        []() { kdlib::detachAllProcesses(); },
+        "Detach from all processes");
+
+    m.def(
+        "isDumpAnalyzing",
+        []() { return kdlib::isDumpAnalyzing(); },
+        "True when the current target is a crash dump");
+
+    m.def(
+        "getDumpType",
+        []() { return static_cast<int>(kdlib::getDumpType()); },
+        "Type of the dump being analyzed");
+
+    m.def(
+        "getDumpFormat",
+        []() { return static_cast<unsigned long>(kdlib::getDumpFormat()); },
+        "Format flags of the dump being analyzed");
 }

@@ -6,3 +6,13 @@ SymbolException
 TypeException
 startProcess
 loadDump
+initialize
+deinitialize
+go
+killProcess
+killAllProcesses
+detachProcess
+detachAllProcesses
+isDumpAnalyzing
+getDumpType
+getDumpFormat

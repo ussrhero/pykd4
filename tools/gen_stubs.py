@@ -148,7 +148,8 @@ def _emit_class(name: str, info: dict, classes: dict) -> list[str]:
     lines = [f"    // --- {name} ---", "    {", f"        using T = {stub};"]
     lines.append(f'        auto cls = py::class_<T{base}>(m, "{name}");')
     lines.append(
-        f'        cls.def(py::init([]() -> T {{ notImplemented("{name}()"); return T{{}}; }}));'
+        f'        cls.def(py::init([](py::args, py::kwargs) -> T '
+        f'{{ notImplemented("{name}()"); return T{{}}; }}));'
     )
 
     for member, member_info in info["members"].items():
