@@ -34,28 +34,16 @@ struct Stub : Base
 {
 };
 
-struct tag_DbgException;
-using Stub_DbgException = Stub<tag_DbgException, Empty>;
-struct tag_CPUException;
-using Stub_CPUException = Stub<tag_CPUException, Stub_DbgException>;
 struct tag_CPUType;
 using Stub_CPUType = Stub<tag_CPUType, Empty>;
-struct tag_CallException;
-using Stub_CallException = Stub<tag_CallException, Stub_DbgException>;
 struct tag_FileFlag;
 using Stub_FileFlag = Stub<tag_FileFlag, Empty>;
 struct tag_FixedFileInfo;
 using Stub_FixedFileInfo = Stub<tag_FixedFileInfo, Empty>;
 struct tag_Location;
 using Stub_Location = Stub<tag_Location, Empty>;
-struct tag_MemoryException;
-using Stub_MemoryException = Stub<tag_MemoryException, Stub_DbgException>;
 struct tag_ProcessDebugOptions;
 using Stub_ProcessDebugOptions = Stub<tag_ProcessDebugOptions, Empty>;
-struct tag_SymbolException;
-using Stub_SymbolException = Stub<tag_SymbolException, Stub_DbgException>;
-struct tag_TypeException;
-using Stub_TypeException = Stub<tag_TypeException, Stub_SymbolException>;
 struct tag_baseTypes;
 using Stub_baseTypes = Stub<tag_baseTypes, Empty>;
 struct tag_breakpoint;
@@ -135,6 +123,9 @@ using Stub_typedVarIterator = Stub<tag_typedVarIterator, Empty>;
 
 }  // namespace
 
+// Implemented by hand in src/api_impl.cpp (names listed in tools/implemented.txt).
+void register_implemented(py::module_& m);
+
 PYBIND11_MODULE(pykd, m)
 {
     m.doc() = "pykd4 bootstrap: the pykd API is registered but not implemented";
@@ -143,6 +134,8 @@ PYBIND11_MODULE(pykd, m)
     // so a successful call proves the vcpkg port kdlibcpp is linked in.
     m.def("kdlibLinked", []() { return kdlib::isInintilized(); },
           "True when kdlibcpp is linked into the module and a target is initialized");
+
+    register_implemented(m);
 
     // --- module functions ---------------------------------------------------
     m.def("addSyntheticModule", [](py::args, py::kwargs) { notImplemented("addSyntheticModule"); });
@@ -258,7 +251,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("loadChars", [](py::args, py::kwargs) { notImplemented("loadChars"); });
     m.def("loadDWords", [](py::args, py::kwargs) { notImplemented("loadDWords"); });
     m.def("loadDoubles", [](py::args, py::kwargs) { notImplemented("loadDoubles"); });
-    m.def("loadDump", [](py::args, py::kwargs) { notImplemented("loadDump"); });
     m.def("loadExt", [](py::args, py::kwargs) { notImplemented("loadExt"); });
     m.def("loadFloats", [](py::args, py::kwargs) { notImplemented("loadFloats"); });
     m.def("loadPtrList", [](py::args, py::kwargs) { notImplemented("loadPtrList"); });
@@ -334,7 +326,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("sourceStepOver", [](py::args, py::kwargs) { notImplemented("sourceStepOver"); });
     m.def("stackAlloc", [](py::args, py::kwargs) { notImplemented("stackAlloc"); });
     m.def("stackFree", [](py::args, py::kwargs) { notImplemented("stackFree"); });
-    m.def("startProcess", [](py::args, py::kwargs) { notImplemented("startProcess"); });
     m.def("step", [](py::args, py::kwargs) { notImplemented("step"); });
     m.def("stepout", [](py::args, py::kwargs) { notImplemented("stepout"); });
     m.def("switchCPUMode", [](py::args, py::kwargs) { notImplemented("switchCPUMode"); });
@@ -357,20 +348,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("writeWords", [](py::args, py::kwargs) { notImplemented("writeWords"); });
     m.def("wrmsr", [](py::args, py::kwargs) { notImplemented("wrmsr"); });
 
-    // --- DbgException ---
-    {
-        using T = Stub_DbgException;
-        auto cls = py::class_<T>(m, "DbgException");
-        cls.def(py::init([]() -> T { notImplemented("DbgException()"); return T{}; }));
-    }
-
-    // --- CPUException ---
-    {
-        using T = Stub_CPUException;
-        auto cls = py::class_<T, Stub_DbgException>(m, "CPUException");
-        cls.def(py::init([]() -> T { notImplemented("CPUException()"); return T{}; }));
-    }
-
     // --- CPUType ---
     {
         using T = Stub_CPUType;
@@ -380,13 +357,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("ARM") = py::int_(3);
         cls.attr("ARM64") = py::int_(2);
         cls.attr("I386") = py::int_(0);
-    }
-
-    // --- CallException ---
-    {
-        using T = Stub_CallException;
-        auto cls = py::class_<T, Stub_DbgException>(m, "CallException");
-        cls.def(py::init([]() -> T { notImplemented("CallException()"); return T{}; }));
     }
 
     // --- FileFlag ---
@@ -431,13 +401,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("Reg") = py::int_(2);
     }
 
-    // --- MemoryException ---
-    {
-        using T = Stub_MemoryException;
-        auto cls = py::class_<T, Stub_DbgException>(m, "MemoryException");
-        cls.def(py::init([]() -> T { notImplemented("MemoryException()"); return T{}; }));
-    }
-
     // --- ProcessDebugOptions ---
     {
         using T = Stub_ProcessDebugOptions;
@@ -448,20 +411,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("DebugChildren") = py::int_(4);
         cls.attr("Default") = py::int_(1);
         cls.attr("NoDebugHeap") = py::int_(8);
-    }
-
-    // --- SymbolException ---
-    {
-        using T = Stub_SymbolException;
-        auto cls = py::class_<T, Stub_DbgException>(m, "SymbolException");
-        cls.def(py::init([]() -> T { notImplemented("SymbolException()"); return T{}; }));
-    }
-
-    // --- TypeException ---
-    {
-        using T = Stub_TypeException;
-        auto cls = py::class_<T, Stub_SymbolException>(m, "TypeException");
-        cls.def(py::init([]() -> T { notImplemented("TypeException()"); return T{}; }));
     }
 
     // --- baseTypes ---

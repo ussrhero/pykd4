@@ -1,0 +1,111 @@
+// Hand-written implementations that replace generated stubs.
+//
+// tools/gen_stubs.py skips every name listed in tools/implemented.txt, so a
+// name is registered exactly once: here when ported, in src/pykd.cpp while it
+// is still a stub.
+//
+// Ported so far:
+//   * the pykd exception hierarchy (DbgException and its subclasses) plus the
+//     kdlib -> Python exception translator;
+//   * startProcess / loadDump, the entry points that let the module be used
+//     without an already running debugger.
+
+#include <pybind11/pybind11.h>
+
+#include <kdlib/kdlib.h>
+
+#include <exception>
+#include <string>
+
+namespace py = pybind11;
+
+namespace {
+
+// Exception classes are created with PyErr_NewExceptionWithDoc, like the
+// reference pykd does, so that "except pykd.DbgException" works and the
+// class hierarchy matches (TypeException derives from SymbolException, the
+// rest from DbgException).
+PyObject* g_dbgException = nullptr;
+PyObject* g_memoryException = nullptr;
+PyObject* g_symbolException = nullptr;
+PyObject* g_typeException = nullptr;
+PyObject* g_cpuException = nullptr;
+PyObject* g_callException = nullptr;
+
+PyObject* createException(const char* name, const char* doc, PyObject* base)
+{
+    PyObject* exceptionClass = PyErr_NewExceptionWithDoc(name, doc, base, nullptr);
+    if (!exceptionClass)
+        throw py::error_already_set();
+    return exceptionClass;
+}
+
+void callFailed(const char* what)
+{
+    PyErr_Format(PyExc_RuntimeError, "failed to register %s", what);
+    throw py::error_already_set();
+}
+
+}  // namespace
+
+void register_implemented(py::module_& m)
+{
+    g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
+    g_memoryException =
+        createException("pykd.MemoryException", "Target memory access exception class", g_dbgException);
+    g_symbolException = createException("pykd.SymbolException", "Symbol exception", g_dbgException);
+    g_typeException = createException("pykd.TypeException", "type exception", g_symbolException);
+    g_callException = createException("pykd.CallException", "Function call exception", g_dbgException);
+    g_cpuException = createException("pykd.CPUException", "CPU exception", g_dbgException);
+
+    m.attr("DbgException") = py::reinterpret_borrow<py::object>(g_dbgException);
+    m.attr("MemoryException") = py::reinterpret_borrow<py::object>(g_memoryException);
+    m.attr("SymbolException") = py::reinterpret_borrow<py::object>(g_symbolException);
+    m.attr("TypeException") = py::reinterpret_borrow<py::object>(g_typeException);
+    m.attr("CallException") = py::reinterpret_borrow<py::object>(g_callException);
+    m.attr("CPUException") = py::reinterpret_borrow<py::object>(g_cpuException);
+
+    // kdlib throws a hierarchy rooted at std::exception; map the most derived
+    // types first. The reference pykd maps kdlib::IndexException to the builtin
+    // IndexError and everything else to the matching pykd class.
+    py::register_exception_translator([](std::exception_ptr p) {
+        try {
+            if (p)
+                std::rethrow_exception(p);
+        } catch (const kdlib::IndexException&) {
+            PyErr_SetString(PyExc_IndexError, "Index out of range");
+        } catch (const kdlib::TypeException& e) {
+            PyErr_SetString(g_typeException, e.what());
+        } catch (const kdlib::SymbolException& e) {
+            PyErr_SetString(g_symbolException, e.what());
+        } catch (const kdlib::MemoryException& e) {
+            PyErr_SetString(g_memoryException, e.what());
+        } catch (const kdlib::CPUException& e) {
+            PyErr_SetString(g_cpuException, e.what());
+        } catch (const kdlib::CallException& e) {
+            PyErr_SetString(g_callException, e.what());
+        } catch (const kdlib::DbgException& e) {
+            PyErr_SetString(g_dbgException, e.what());
+        }
+    });
+
+    // kdlib initializes the debug engine lazily: startProcess/loadDump call
+    // kdlib::initialize() themselves when no engine is running yet.
+    m.def(
+        "startProcess",
+        [](const std::wstring& commandLine, unsigned long debugOptions) {
+            return static_cast<unsigned long>(
+                kdlib::startProcess(commandLine, static_cast<kdlib::ProcessDebugFlags>(debugOptions)));
+        },
+        py::arg("commandline"),
+        py::arg("debugOptions") = static_cast<unsigned long>(kdlib::ProcessDebugDefault),
+        "Start a process under the debugger and return its debug process id");
+
+    m.def(
+        "loadDump",
+        [](const std::wstring& fileName) {
+            return static_cast<unsigned long>(kdlib::loadDump(fileName));
+        },
+        py::arg("fileName"),
+        "Load a crash dump and return its debug process id");
+}

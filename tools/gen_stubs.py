@@ -59,6 +59,9 @@ struct Stub : Base
 {tags}
 }}  // namespace
 
+// Implemented by hand in src/api_impl.cpp (names listed in tools/implemented.txt).
+void register_implemented(py::module_& m);
+
 PYBIND11_MODULE(pykd, m)
 {{
     m.doc() = "pykd4 bootstrap: the pykd API is registered but not implemented";
@@ -67,6 +70,8 @@ PYBIND11_MODULE(pykd, m)
     // so a successful call proves the vcpkg port kdlibcpp is linked in.
     m.def("kdlibLinked", []() {{ return kdlib::isInintilized(); }},
           "True when kdlibcpp is linked into the module and a target is initialized");
+
+    register_implemented(m);
 
 {functions}
 {classes}}}
@@ -170,9 +175,9 @@ def _emit_class(name: str, info: dict, classes: dict) -> list[str]:
     return lines
 
 
-def generate(api: dict) -> str:
-    classes = api["classes"]
-    functions = api["functions"]
+def generate(api: dict, implemented: set[str]) -> str:
+    classes = {name: info for name, info in api["classes"].items() if name not in implemented}
+    functions = {name: info for name, info in api["functions"].items() if name not in implemented}
     overlap = set(functions) & set(classes)
     if overlap:
         raise SystemExit(f"names present both as function and class: {sorted(overlap)}")
@@ -196,20 +201,37 @@ def generate(api: dict) -> str:
     )
 
 
+def _load_implemented(path: Path) -> set[str]:
+    if not path.is_file():
+        return set()
+    return {
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", default="docs/api.json", help="inventory JSON")
     parser.add_argument("--output", default="src/pykd.cpp", help="generated C++ file")
+    parser.add_argument(
+        "--implemented",
+        default="tools/implemented.txt",
+        help="names implemented by hand (skipped by the generator)",
+    )
     args = parser.parse_args(argv)
 
     api = json.loads(Path(args.api).read_text(encoding="utf-8"))
-    code = generate(api)
+    implemented = _load_implemented(Path(args.implemented))
+    code = generate(api, implemented)
     output = Path(args.output)
     output.write_text(code, encoding="utf-8", newline="\n")
 
     print(
         f"generated {output}: {len(api['functions'])} functions, "
-        f"{len(api['classes'])} classes, {code.count(chr(10))} lines"
+        f"{len(api['classes'])} classes, {len(implemented)} implemented by hand, "
+        f"{code.count(chr(10))} lines"
     )
     return 0
 
