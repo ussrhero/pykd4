@@ -13,6 +13,7 @@ vcpkg_installed*/
 
 # Visual Studio
 .vs/
+.vscode/
 *.user
 *.suo
 *.sln.docstates
