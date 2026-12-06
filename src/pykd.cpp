@@ -110,8 +110,6 @@ struct tag_typeInfoProvider;
 using Stub_typeInfoProvider = Stub<tag_typeInfoProvider, Empty>;
 struct tag_typeInfoProviderIterator;
 using Stub_typeInfoProviderIterator = Stub<tag_typeInfoProviderIterator, Empty>;
-struct tag_typedVar;
-using Stub_typedVar = Stub<tag_typedVar, Empty>;
 struct tag_typedVarIterator;
 using Stub_typedVarIterator = Stub<tag_typedVarIterator, Empty>;
 
@@ -869,34 +867,6 @@ PYBIND11_MODULE(pykd, m)
         using T = Stub_typeInfoProviderIterator;
         auto cls = py::class_<T>(m, "typeInfoProviderIterator");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfoProviderIterator()"); return T{}; }));
-    }
-
-    // --- typedVar ---
-    {
-        using T = Stub_typedVar;
-        auto cls = py::class_<T>(m, "typedVar");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typedVar()"); return T{}; }));
-        cls.def("call", [](T&, py::args, py::kwargs) { notImplemented("typedVar.call"); });
-        cls.def("castTo", [](T&, py::args, py::kwargs) { notImplemented("typedVar.castTo"); });
-        cls.def("deref", [](T&, py::args, py::kwargs) { notImplemented("typedVar.deref"); });
-        cls.def("field", [](T&, py::args, py::kwargs) { notImplemented("typedVar.field"); });
-        cls.def("fieldName", [](T&, py::args, py::kwargs) { notImplemented("typedVar.fieldName"); });
-        cls.def("fieldOffset", [](T&, py::args, py::kwargs) { notImplemented("typedVar.fieldOffset"); });
-        cls.def("fields", [](T&, py::args, py::kwargs) { notImplemented("typedVar.fields"); });
-        cls.def("getAddress", [](T&, py::args, py::kwargs) { notImplemented("typedVar.getAddress"); });
-        cls.def("getDebugEnd", [](T&, py::args, py::kwargs) { notImplemented("typedVar.getDebugEnd"); });
-        cls.def("getDebugStart", [](T&, py::args, py::kwargs) { notImplemented("typedVar.getDebugStart"); });
-        cls.def("getLocation", [](T&, py::args, py::kwargs) { notImplemented("typedVar.getLocation"); });
-        cls.def("getNumberFields", [](T&, py::args, py::kwargs) { notImplemented("typedVar.getNumberFields"); });
-        cls.def("hasField", [](T&, py::args, py::kwargs) { notImplemented("typedVar.hasField"); });
-        cls.def("hasMethod", [](T&, py::args, py::kwargs) { notImplemented("typedVar.hasMethod"); });
-        cls.def("isInteger", [](T&, py::args, py::kwargs) { notImplemented("typedVar.isInteger"); });
-        cls.def("members", [](T&, py::args, py::kwargs) { notImplemented("typedVar.members"); });
-        cls.def("method", [](T&, py::args, py::kwargs) { notImplemented("typedVar.method"); });
-        cls.def("rawBytes", [](T&, py::args, py::kwargs) { notImplemented("typedVar.rawBytes"); });
-        cls.def("setField", [](T&, py::args, py::kwargs) { notImplemented("typedVar.setField"); });
-        cls.def("sizeof", [](T&, py::args, py::kwargs) { notImplemented("typedVar.sizeof"); });
-        cls.def("type", [](T&, py::args, py::kwargs) { notImplemented("typedVar.type"); });
     }
 
     // --- typedVarIterator ---

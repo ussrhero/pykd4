@@ -1,0 +1,107 @@
+"""Tests for pykd.typedVar (batch 2 core) on a live targetapp process."""
+
+import pytest
+
+import pykd
+
+
+@pytest.fixture(scope="module")
+def targetapp_module(targetapp_exe):
+    try:
+        pykd.initialize()
+    except pykd.DbgException:
+        pass
+
+    pykd.startProcess(str(targetapp_exe))
+    pykd.go()
+    module = pykd.module("targetapp")
+    module.reload()
+    try:
+        yield module
+    finally:
+        try:
+            pykd.killProcess()
+        except Exception:  # noqa: BLE001 - cleanup best effort
+            pass
+
+
+@pytest.fixture(scope="module")
+def class_child(targetapp_module):
+    return pykd.typedVar("targetapp!g_classChild")
+
+
+def test_address_and_size(class_child):
+    assert class_child.getAddress() > 0
+    assert class_child.sizeof() == 64
+
+
+def test_type(class_child):
+    assert class_child.type().name() == "classChild"
+
+
+def test_fields(class_child):
+    assert class_child.getNumberFields() == 12
+    assert class_child.fieldName(0) == "__VFN_table"
+    assert class_child.hasField("m_childField") is True
+    assert class_child.hasField("no_such_field") is False
+    assert class_child.fieldOffset("m_childField") == 28
+
+    fields = class_child.fields()
+    assert len(fields) == class_child.getNumberFields()
+    name, offset, value = fields[0]
+    assert name == class_child.fieldName(0)
+    assert isinstance(offset, int)
+    assert value.type().name() == class_child.field(0).type().name()
+
+
+def test_field_attribute(class_child):
+    field = class_child.m_childField
+    assert field.getAddress() == class_child.getAddress() + 28
+    assert field.type().name() == "Int4B"
+    with pytest.raises(AttributeError):
+        _ = class_child.no_such_field
+
+
+def test_raw_bytes_and_str(class_child):
+    assert len(class_child.rawBytes()) == class_child.sizeof()
+    assert "classChild" in str(class_child)
+
+
+def test_array_and_pointer(targetapp_module):
+    hello = pykd.typedVar("targetapp!helloStr")
+    assert len(hello) == 6
+    assert hello.type().name() == "Char[6]"
+    assert hello[0].type().name() == "Char"
+
+    pointer = pykd.typedVar("targetapp!g_polimorphChild")
+    assert pointer.type().isPointer() is True
+    assert pointer.deref().type().name() == "classBase2"
+
+
+def test_cast_to(class_child):
+    base = class_child.castTo("classBase1")
+    assert base.type().name() == "classBase1"
+    assert base.getAddress() == class_child.getAddress()
+
+
+def test_set_field(class_child):
+    field = class_child.m_childField
+    field_address = field.getAddress()
+    original = pykd.loadDWords(field_address, 1)[0]
+
+    class_child.setField("m_childField", 777)
+    assert pykd.loadDWords(field_address, 1)[0] == 777
+
+    class_child.setField("m_childField", original)
+    assert pykd.loadDWords(field_address, 1)[0] == original
+
+
+def test_methods(class_child):
+    assert class_child.hasMethod("childMethod") is True
+    assert class_child.hasMethod("no_such_method") is False
+    assert class_child.method("childMethod").type().isFunction() is True
+
+
+def test_call_not_ported(class_child):
+    with pytest.raises(NotImplementedError):
+        class_child.call()

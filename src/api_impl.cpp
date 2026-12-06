@@ -60,6 +60,9 @@ void register_variant(py::module_& m);
 // Implemented in src/typeinfo_impl.cpp.
 void register_typeinfo(py::module_& m);
 
+// Implemented in src/typedvar_impl.cpp.
+void register_typedvar(py::module_& m);
+
 void register_implemented(py::module_& m)
 {
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -180,4 +183,5 @@ void register_implemented(py::module_& m)
     register_memory(m);
     register_variant(m);
     register_typeinfo(m);
+    register_typedvar(m);
 }

@@ -40,5 +40,6 @@ module
 numVariant
 startProcess
 SymbolException
+typedVar
 TypeException
 typeInfo
