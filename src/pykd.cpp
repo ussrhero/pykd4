@@ -84,8 +84,6 @@ struct tag_memoryState;
 using Stub_memoryState = Stub<tag_memoryState, Empty>;
 struct tag_memoryType;
 using Stub_memoryType = Stub<tag_memoryType, Empty>;
-struct tag_numVariant;
-using Stub_numVariant = Stub<tag_numVariant, Empty>;
 struct tag_outputFlag;
 using Stub_outputFlag = Stub<tag_outputFlag, Empty>;
 struct tag_stackFrame;
@@ -109,13 +107,13 @@ using Stub_targetSystem = Stub<tag_targetSystem, Empty>;
 struct tag_targetThread;
 using Stub_targetThread = Stub<tag_targetThread, Empty>;
 struct tag_typeInfo;
-using Stub_typeInfo = Stub<tag_typeInfo, Stub_numVariant>;
+using Stub_typeInfo = Stub<tag_typeInfo, Empty>;
 struct tag_typeInfoProvider;
 using Stub_typeInfoProvider = Stub<tag_typeInfoProvider, Empty>;
 struct tag_typeInfoProviderIterator;
 using Stub_typeInfoProviderIterator = Stub<tag_typeInfoProviderIterator, Empty>;
 struct tag_typedVar;
-using Stub_typedVar = Stub<tag_typedVar, Stub_numVariant>;
+using Stub_typedVar = Stub<tag_typedVar, Empty>;
 struct tag_typedVarIterator;
 using Stub_typedVarIterator = Stub<tag_typedVarIterator, Empty>;
 
@@ -688,14 +686,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("Private") = py::int_(131072);
     }
 
-    // --- numVariant ---
-    {
-        using T = Stub_numVariant;
-        auto cls = py::class_<T>(m, "numVariant");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("numVariant()"); return T{}; }));
-        cls.def("isInteger", [](T&, py::args, py::kwargs) { notImplemented("numVariant.isInteger"); });
-    }
-
     // --- outputFlag ---
     {
         using T = Stub_outputFlag;
@@ -872,7 +862,7 @@ PYBIND11_MODULE(pykd, m)
     // --- typeInfo ---
     {
         using T = Stub_typeInfo;
-        auto cls = py::class_<T, Stub_numVariant>(m, "typeInfo");
+        auto cls = py::class_<T>(m, "typeInfo");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfo()"); return T{}; }));
         cls.def("append", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.append"); });
         cls.def("arrayOf", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.arrayOf"); });
@@ -940,7 +930,7 @@ PYBIND11_MODULE(pykd, m)
     // --- typedVar ---
     {
         using T = Stub_typedVar;
-        auto cls = py::class_<T, Stub_numVariant>(m, "typedVar");
+        auto cls = py::class_<T>(m, "typedVar");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typedVar()"); return T{}; }));
         cls.def("call", [](T&, py::args, py::kwargs) { notImplemented("typedVar.call"); });
         cls.def("castTo", [](T&, py::args, py::kwargs) { notImplemented("typedVar.castTo"); });

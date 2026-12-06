@@ -18,6 +18,7 @@ loadUnicodeString
 loadWChars
 loadWStr
 loadWords
+numVariant
 DbgException
 CPUException
 CallException
