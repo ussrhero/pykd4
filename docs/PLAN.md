@@ -1,129 +1,114 @@
 # План pykd4
 
+Обновлено: 2026-12-06.
+
 ## 1. Цель и границы
 
-**Цель:** Python-API pykd4 должен быть совместим с pykd 0.3.4.x (последняя ветка старого проекта) — те же имена модулей, функций, классов, аргументы, возвращаемые типы и исключения.
+**Цель:** Python-API pykd4 совместим с pykd 0.3.4.15 — те же имена функций, классов,
+методов, аргументы, возвращаемые типы и исключения.
 
 **В границах:**
 
-* Python 3.14 x64.
-* Загрузка в WinDbg: pykd4 — одновременно WinDbg-расширение (`DebugExtensionInitialize`, `DebugExtensionUninitialize`, команда `py`) и встроенный Python-модуль `pykd` (`PyInit_pykd`, регистрация через `PyImport_AppendInittab`), как в старом pykd.
-* Совместимость с pykd-ext как альтернативным хостом (он сам поднимает нужный интерпретатор).
-* Сборка только из vcpkg-зависимостей (никаких vendored-исходников LLVM/Boost).
+* Python 3.14 и 3.15 (x64).
+* pykd4 — **только CPython-расширение** `pykd.pyd`; интеграцию с WinDbg выполняет
+  pykd-ext, который поднимает интерпретатор и делает `import pykd`.
+  WinDbg-экспортов (`DebugExtensionInitialize` и т.п.) в pykd4 нет.
+* Python-SDK берётся из vcpkg-портов `python314` (3.14.3) и `python315` (3.15.2):
+  заголовки + import-библиотеки официальных сборок python.org, без интерпретатора.
+* Сборка через CMake + `CMakePresets.json` + vcpkg (реестр cpprepo),
+  триплет `x64-windows` (динамический CRT).
 
-**Вне границ (пока):**
+**Вне границ:** Python 2.x и 3.5–3.13, x86, free-threaded (3.14t), стабильный ABI
+(`Py_LIMITED_API`), собственные WinDbg-экспорты.
 
-* Python 2.x и 3.5–3.13.
-* x86-триплет.
-* Free-threaded сборка Python (3.14t).
-* Стабильный ABI (`Py_LIMITED_API`).
+## 2. Стек
 
-## 2. Проверенные факты (разведка 2026-11-29)
-
-| Факт | Значение |
+| Компонент | Выбор |
 |---|---|
-| Старый pykd | 37 файлов, ~7 125 строк C++; Boost.Python 1.67 |
-| Классы API | 19+ (`targetSystem`, `targetProcess`, `targetThread`, `module`, `typedVar`, `typeInfo`, `breakpoint`, `cpu`, `disasm`, `debugEvent`, `targetHeap`, `numVariant`, `dout`, `din`, …) |
-| Модульные функции | ~48+ (точная инвентаризация — M1, включая перегрузки по типам аргументов) |
-| Экспорты pykd.dll | `DebugExtensionInitialize`, `DebugExtensionUninitialize`, `py` (`pykd.def`) |
-| Инициализация Python | Внутри `windbgext.cpp`: `PyImport_AppendInittab("pykd", PyInit_pykd)` → `Py_Initialize()` → `import pykd` |
-| kdlibcpp | CMake-порт 1.3.2, install/export (`kdlib::kdlib`), порт опубликован в cpprepo |
-| Реестр cpprepo | `kdlibcpp` 1.3.2, `pybind11` 3.1.0, `nanobind` 3.1.0, `python3` 3.14.8 |
-| Окружение | Python 3.14.3, CMake 4.4.1, VS 18 2026 (v145), vcpkg 2026-03-04, Windows SDK 10.0.26100 |
-| Кэш vcpkg | ~24 ГБ бинарного кэша (LLVM/Boost не придётся собирать с нуля) |
+| Биндинги | pybind11 3.1.0 (header-only, `PYBIND11_NOPYTHON=ON`) |
+| Отладчик | kdlibcpp 1.3.2 (vcpkg-порт `kdlibcpp`, реестр cpprepo) |
+| Python | SDK-порты `python314` / `python315` |
+| Сборка | CMake ≥ 3.30, VS 18 2026, пресеты `py314` / `py315` |
+| Тесты | pytest в CTest (`ctest --preset py314/py315`), venv на пресет |
+| Фикстура | `tests/targetapp` (exe + PDB + заголовки) |
 
-## 3. Решения
+Почему pybind11, а не nanobind: перенос Boost.Python-кода ближе, лучше поддержаны
+`__getattr__`/`__setattr__`, итераторы, кастомные caster'ы и переинициализация
+интерпретатора. Оба порта есть в cpprepo, переход возможен позже.
 
-### 3.1. pybind11, а не nanobind
+## 3. Приёмка: что считается истиной
 
-| Критерий | pybind11 3.1.0 | nanobind 3.1.0 |
-|---|---|---|
-| Совместимость с Boost.Python-паттернами (перенос ~7k строк) | Высокая: `class_`, `return_value_policy`, `arg`, `make_constructor`, `raw_function` имеют прямые аналоги | Ниже: другая модель lifetime, нет части паттернов |
-| Поддержка Python 3.14 | Да (3.0+) | Да |
-| Кастомные type caster'ы под kdlib | Гибко (`type_caster<T>`) | Гибко, но строже |
-| `__getattr__`/`__setattr__`, итераторы, операторы, наследование | Полная | Ограниченнее |
-| Переинициализация/выгрузка интерпретатора (сценарий WinDbg `.unload`) | Больше документации и практики | Статическое состояние, меньше сценариев |
-| Скорость сборки / размер | Хуже | Лучше |
-| Экосистема и примеры | Эталон де-факто | Моложе |
+1. **Инвентарь API** — `docs/api.json`, снят с реального `pykd 0.3.4.15`
+   (`py -3.9`, `tools/dump_api.py`): 211 функций, 49 классов. Тест паритета
+   проверяет наличие всех имён и членов.
+2. **Поведение реализованного** — pytest-тесты (`tests/*_test.py`); для каждой
+   порции API пишем тесты сразу, а не после.
+3. **Дифференциальные проверки** — там, где эталон стабилен: enum-значения,
+   строки ошибок, коды возврата.
+4. **`tests/legacy` — справочный корпус, не CI-gate.** 279 тестов старого pykd
+   используются как подсказка о сценариях и как источник регрессий, но часть из
+   них устарела (ссылается на несуществующие символы/имена API). Запуск —
+   вручную: `tools/run_legacy.py`, сравнение с baseline — `tools/legacy_baseline.py`.
 
-**Вывод:** для задачи «сохранить API 1:1 при переносе 7k строк Boost.Python» pybind11 даёт меньший риск. nanobind выигрывает в производительности и размере, но это не критично для pykd (узкое место — DbgEng и LLVM, не биндинги). Оба порта есть в cpprepo, переход на nanobind позже возможен, но дорог.
+## 4. Текущий статус
 
-### 3.2. Остальные решения
+**Сделано:**
 
-* **kdlibcpp** — только через vcpkg-порт `kdlibcpp` из cpprepo (submodule не используем).
-* **Триплет** — `x64-windows-static` (как в kdlibcpp), CRT `/MT`.
-* **Python для сборки** — порт `python3` 3.14.8 из cpprepo: детерминированные заголовки и `python314.lib`. На рантайме совместим с любым CPython 3.14 x64 (стабильность ABI внутри минорной версии).
-* **Структура репозитория**:
+* git-репозиторий и upstream на GitFlic; рабочее соглашение (`AGENTS.md`).
+* Каркас сборки: vcpkg-манифест (cpprepo), пресеты `py314`/`py315`,
+  сборка `pykd.pyd` против SDK-портов; импорт в CPython 3.14.3 и 3.15.2.
+* Инвентарь API (`docs/api.json`, `docs/API.md`) и генератор стабов
+  (`tools/gen_stubs.py`): все 211 функций и 49 классов зарегистрированы,
+  вызов даёт `NotImplementedError`.
+* Реальные реализации: иерархия исключений (`DbgException` и подклассы,
+  транслятор kdlib → Python), `startProcess`, `loadDump`, `initialize`,
+  `deinitialize`, `go`, `killProcess`/`killAllProcesses`, `detach*`,
+  `isDumpAnalyzing`, `getDumpType`, `getDumpFormat`.
+* Тесты: 67 pytest (импорт, линковка kdlib, паритет имён, исключения,
+  жизненный цикл, фикстура).
+* Фикстура `tests/targetapp`: exe + PDB + `include/test/*.h`; собирается рядом
+  с `pykd.pyd`; символы проверены через `dbghelp` (`helloStr`, `g_classChild`, …).
+* Legacy-инструменты: `tools/run_legacy.py` (`--reference`, `--target-mode`),
+  `tools/legacy_baseline.py`.
 
-```
-pykd4/
-  CMakeLists.txt
-  CMakePresets.json
-  vcpkg.json
-  vcpkg-configuration.json
-  docs/           # план, инвентаризация API, руководство по сборке
-  src/            # C++ биндинги pykd4
-  tests/          # python-тесты паритета API
-  tools/          # генератор инвентаризации API из старого pykd
-```
+**Известные факты по legacy (эталон 0.3.4.15):**
 
-* **CMake-пресеты**: `x64-debug`, `x64-release` (VS 18 2026), `x64-release-ninja` для CI; toolchain — `$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake`.
+* baseline на C++20-фикстуре: 192 из 244 тестов проходят;
+* после перевода фикстуры на C++14: `stacktest` 10/10, `typedvar` 61/63,
+  `typeinfo` 48/50, `dbgcmd` 1/2 (полный baseline нужно переснять);
+* «лживые» тесты подтверждены: `basetest` (API 0.0.x), `intbase`
+  (`numVariant` не инстанцируется), `clienttest` (`getPageSize` вместо
+  `pageSize`), `dbgcmd` (`targetapp!g_ulonglongValue` нет в исходниках kdlibcpp);
+* `moduletest` и `pykdtest` зависают без summary — требуют отдельного разбора.
 
-## 4. Этапы
+## 5. Этапы
 
-### M0. Bootstrap — текущий
+* **M0 — каркас сборки.** Готово.
+* **M1 — инвентарь API и тесты паритета.** Готово.
+* **M2 — ядро (в работе).** Готово: исключения, запуск/загрузка дампа,
+  жизненный цикл. Дальше: `module` + `load*` (memtest-сценарии), затем
+  `numVariant`, `dout`/`din`.
+* **M3 — объектная модель:** `targetSystem`, `targetProcess`, `targetThread`,
+  `typeInfo`, `typedVar`, `targetHeap`, `stack`, `disasm`, `cpu`, `breakpoint`.
+* **M4 — события и отладка:** `debugEvent`, обработчики, `step*`, `evalExpr`,
+  символы/исходники, `writeDump`/`closeDump`.
+* **M5 — упаковка:** артефакты, исключение applocal-копий `python314.dll`,
+  инструкция установки, проверка в WinDbg/pykd-ext.
 
-* [x] Репозиторий, `.gitignore`, MIT LICENSE.
-* [x] Зафиксированы стек и решения (этот документ).
-* [ ] `vcpkg.json` + `vcpkg-configuration.json` (cpprepo baseline).
-* [ ] `CMakeLists.txt`, `CMakePresets.json`; smoke-цель `pykd` (pybind11) с экспортом `PyInit_pykd`.
-* [ ] CI-заготовка (опционально).
+## 6. Риски
 
-**Критерий готовности:** `cmake --preset x64-release` + `cmake --build --preset x64-release` собирают `pykd.dll`, который импортируется в Python 3.14 как модуль `pykd`.
+| Риск | Смягчение |
+|---|---|
+| `/std:c++20` ломает PDB фикстуры (пропадают символы анонимных структур и тела функций) | `targetapp` собирается с `CXX_STANDARD 14`, `/Od /Ob0 /Zi`, `/OPT:NOREF` |
+| vcpkg-порт `pybind11` тянет приватный `python3` (openssl, sqlite3, bzip2) | принять как издержки; предложение в cpprepo — сделать зависимость опциональной |
+| applocal кладёт `python314.dll` рядом с `pykd.pyd` | отключить applocal/исключить python-DLL на этапе упаковки |
+| venv на 3.9 не грузит дампы (`OpenDumpFileWide` → 0x80004002), глобальный 3.9 грузит | для эталона использовать глобальный Python 3.9 |
+| Долгая сборка LLVM | бинарный кэш vcpkg (`C:\b\vcpkg-modern`) |
 
-### M1. Инвентаризация API и тесты паритета
+## 7. Открытые вопросы
 
-* [ ] `tools/extract_api.py`: вытащить из старого `pykd/*.cpp` список модульных функций, классов, методов, сигнатур и docstring'ов → `docs/API.md` (машиночитаемый JSON + человекочитаемая таблица).
-* [ ] `tests/` — тесты, запускаемые **в старом pykd** и затем в pykd4 (эталон — реальный дамп/отлаживаемая цель).
-* [ ] Матрица паритета: «есть в pykd 0.3.4» → «есть в pykd4» → «расхождение».
-
-**Критерий:** ни одного непокрытого публичного имени.
-
-### M2. Ядро модуля
-
-* [ ] `PyInit_pykd` + регистрация в `PyImport_AppendInittab`, имя модуля `pykd`.
-* [ ] Трансляция исключений kdlib → классы Python (`DbgException` и производные).
-* [ ] `numVariant`/`variant` (арифметика, деление, сравнения).
-* [ ] `dout`/`din`, буферизация вывода в WinDbg.
-
-### M3. Объектная модель
-
-`targetSystem`, `targetProcess`, `targetThread`, `module`, `typeInfoProvider`, `typedVar`, `targetHeap`, `stackFrame`, `disasm`, `cpu`.
-
-Порядок: от `targetSystem` вниз, каждый класс — с тестами на реальном дампе.
-
-### M4. События и отладка
-
-`debugEvent`, обработчики событий, breakpoints, `step*`, `setIP/SP/FP`, `evalExpr`, символы (`findSymbol`, `enumSymbols`), исходники/SrcSrv.
-
-### M5. Упаковка и документация
-
-* [ ] Артефакты: `pykd.dll` (+ `.pdb`), инструкция установки в `winext`.
-* [ ] Проверка сценариев: классический WinDbg, WinDbg Preview, pykd-ext.
-* [ ] Документация API и changelog.
-
-## 5. Риски
-
-| Риск | Влияние | Смягчение |
-|---|---|---|
-| LLVM/Clang из порта `llvm` долго собирается | Блокирует первую сборку | Бинарный кэш vcpkg (24 ГБ), пресет с `VCPKG_BINARY_SOURCES` |
-| Несовпадение ABI с системным Python 3.14.x | Модуль не грузится | Сборка против vcpkg `python3` 3.14.8; тест на 3.14.3 и 3.14.8 |
-| `Py_Finalize`/повторная инициализация при `.unload` | Падения WinDbg | Отдельный сценарий тестов, GIL-политика как в старом pykd |
-| Колбэки из потока DbgEng в Python | Дедлоки GIL | Явные `py::gil_scoped_acquire` в обработчиках |
-| Расхождение семантики Boost.Python → pybind11 (`__getattr__`, наследование, GC) | Тихие несовместимости | Тесты паритета на старом pykd (M1) |
-
-## 6. Открытые вопросы
-
-1. Нужна ли публикация pykd4 в PyPI (по аналогии с `pip install pykd`), или достаточно DLL + релизов на GitFlic?
-2. Нужна ли поддержка x86 (сейчас x64-only)?
-3. Кто создаёт проект `pykd4` на GitFlic и выдаёт доступ (сейчас репозиторий отвечает 401 — приватный или ещё не создан)?
+1. CI (GitFlic) с `ctest --preset py314/py315` и кэшем vcpkg.
+2. Нужна ли публикация в PyPI (по аналогии с `pip install pykd`).
+3. Нужна ли поддержка x86.
+4. Разбирать ли зависания `moduletest`/`pykdtest` (может быть реальное отличие
+   в `module.__getitem__`/`go`).
