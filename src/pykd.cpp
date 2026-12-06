@@ -138,7 +138,6 @@ PYBIND11_MODULE(pykd, m)
     // --- module functions ---------------------------------------------------
     m.def("addSyntheticModule", [](py::args, py::kwargs) { notImplemented("addSyntheticModule"); });
     m.def("addSyntheticSymbol", [](py::args, py::kwargs) { notImplemented("addSyntheticSymbol"); });
-    m.def("addr64", [](py::args, py::kwargs) { notImplemented("addr64"); });
     m.def("appendSrcPath", [](py::args, py::kwargs) { notImplemented("appendSrcPath"); });
     m.def("appendSymbolPath", [](py::args, py::kwargs) { notImplemented("appendSymbolPath"); });
     m.def("attachKernel", [](py::args, py::kwargs) { notImplemented("attachKernel"); });
@@ -151,7 +150,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("callFunctionRaw", [](py::args, py::kwargs) { notImplemented("callFunctionRaw"); });
     m.def("changeDebugOptions", [](py::args, py::kwargs) { notImplemented("changeDebugOptions"); });
     m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
-    m.def("compareMemory", [](py::args, py::kwargs) { notImplemented("compareMemory"); });
     m.def("containingRecord", [](py::args, py::kwargs) { notImplemented("containingRecord"); });
     m.def("createStruct", [](py::args, py::kwargs) { notImplemented("createStruct"); });
     m.def("createUnion", [](py::args, py::kwargs) { notImplemented("createUnion"); });
@@ -233,26 +231,8 @@ PYBIND11_MODULE(pykd, m)
     m.def("isVaRegionValid", [](py::args, py::kwargs) { notImplemented("isVaRegionValid"); });
     m.def("isValid", [](py::args, py::kwargs) { notImplemented("isValid"); });
     m.def("isWindbgExt", [](py::args, py::kwargs) { notImplemented("isWindbgExt"); });
-    m.def("loadAnsiString", [](py::args, py::kwargs) { notImplemented("loadAnsiString"); });
-    m.def("loadBytes", [](py::args, py::kwargs) { notImplemented("loadBytes"); });
-    m.def("loadCStr", [](py::args, py::kwargs) { notImplemented("loadCStr"); });
-    m.def("loadChars", [](py::args, py::kwargs) { notImplemented("loadChars"); });
-    m.def("loadDWords", [](py::args, py::kwargs) { notImplemented("loadDWords"); });
-    m.def("loadDoubles", [](py::args, py::kwargs) { notImplemented("loadDoubles"); });
     m.def("loadExt", [](py::args, py::kwargs) { notImplemented("loadExt"); });
-    m.def("loadFloats", [](py::args, py::kwargs) { notImplemented("loadFloats"); });
-    m.def("loadPtrList", [](py::args, py::kwargs) { notImplemented("loadPtrList"); });
-    m.def("loadPtrs", [](py::args, py::kwargs) { notImplemented("loadPtrs"); });
-    m.def("loadQWords", [](py::args, py::kwargs) { notImplemented("loadQWords"); });
-    m.def("loadSignBytes", [](py::args, py::kwargs) { notImplemented("loadSignBytes"); });
-    m.def("loadSignDWords", [](py::args, py::kwargs) { notImplemented("loadSignDWords"); });
-    m.def("loadSignQWords", [](py::args, py::kwargs) { notImplemented("loadSignQWords"); });
-    m.def("loadSignWords", [](py::args, py::kwargs) { notImplemented("loadSignWords"); });
     m.def("loadTaggedBuffer", [](py::args, py::kwargs) { notImplemented("loadTaggedBuffer"); });
-    m.def("loadUnicodeString", [](py::args, py::kwargs) { notImplemented("loadUnicodeString"); });
-    m.def("loadWChars", [](py::args, py::kwargs) { notImplemented("loadWChars"); });
-    m.def("loadWStr", [](py::args, py::kwargs) { notImplemented("loadWStr"); });
-    m.def("loadWords", [](py::args, py::kwargs) { notImplemented("loadWords"); });
     m.def("pageSize", [](py::args, py::kwargs) { notImplemented("pageSize"); });
     m.def("popStack", [](py::args, py::kwargs) { notImplemented("popStack"); });
     m.def("ptrByte", [](py::args, py::kwargs) { notImplemented("ptrByte"); });

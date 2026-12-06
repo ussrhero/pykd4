@@ -51,6 +51,9 @@ void callFailed(const char* what)
 // Implemented in src/module_impl.cpp.
 void register_module(py::module_& m);
 
+// Implemented in src/memory_impl.cpp.
+void register_memory(py::module_& m);
+
 void register_implemented(py::module_& m)
 {
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -168,4 +171,5 @@ void register_implemented(py::module_& m)
         "Format flags of the dump being analyzed");
 
     register_module(m);
+    register_memory(m);
 }
