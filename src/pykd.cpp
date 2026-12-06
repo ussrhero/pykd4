@@ -106,8 +106,6 @@ struct tag_targetSystem;
 using Stub_targetSystem = Stub<tag_targetSystem, Empty>;
 struct tag_targetThread;
 using Stub_targetThread = Stub<tag_targetThread, Empty>;
-struct tag_typeInfo;
-using Stub_typeInfo = Stub<tag_typeInfo, Empty>;
 struct tag_typeInfoProvider;
 using Stub_typeInfoProvider = Stub<tag_typeInfoProvider, Empty>;
 struct tag_typeInfoProviderIterator;
@@ -136,6 +134,7 @@ PYBIND11_MODULE(pykd, m)
     // --- module functions ---------------------------------------------------
     m.def("addSyntheticModule", [](py::args, py::kwargs) { notImplemented("addSyntheticModule"); });
     m.def("addSyntheticSymbol", [](py::args, py::kwargs) { notImplemented("addSyntheticSymbol"); });
+    m.def("addr64", [](py::args, py::kwargs) { notImplemented("addr64"); });
     m.def("appendSrcPath", [](py::args, py::kwargs) { notImplemented("appendSrcPath"); });
     m.def("appendSymbolPath", [](py::args, py::kwargs) { notImplemented("appendSymbolPath"); });
     m.def("attachKernel", [](py::args, py::kwargs) { notImplemented("attachKernel"); });
@@ -149,11 +148,8 @@ PYBIND11_MODULE(pykd, m)
     m.def("changeDebugOptions", [](py::args, py::kwargs) { notImplemented("changeDebugOptions"); });
     m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
     m.def("containingRecord", [](py::args, py::kwargs) { notImplemented("containingRecord"); });
-    m.def("createStruct", [](py::args, py::kwargs) { notImplemented("createStruct"); });
-    m.def("createUnion", [](py::args, py::kwargs) { notImplemented("createUnion"); });
     m.def("currentTime", [](py::args, py::kwargs) { notImplemented("currentTime"); });
     m.def("dbgCommand", [](py::args, py::kwargs) { notImplemented("dbgCommand"); });
-    m.def("defineFunction", [](py::args, py::kwargs) { notImplemented("defineFunction"); });
     m.def("dinput", [](py::args, py::kwargs) { notImplemented("dinput"); });
     m.def("dprint", [](py::args, py::kwargs) { notImplemented("dprint"); });
     m.def("dprintln", [](py::args, py::kwargs) { notImplemented("dprintln"); });
@@ -857,58 +853,6 @@ PYBIND11_MODULE(pykd, m)
         cls.def_property_readonly("stackOffset", [](T&) -> py::object { notImplemented("targetThread.stackOffset"); });
         cls.def_property_readonly("systemID", [](T&) -> py::object { notImplemented("targetThread.systemID"); });
         cls.def_property_readonly("teb", [](T&) -> py::object { notImplemented("targetThread.teb"); });
-    }
-
-    // --- typeInfo ---
-    {
-        using T = Stub_typeInfo;
-        auto cls = py::class_<T>(m, "typeInfo");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfo()"); return T{}; }));
-        cls.def("append", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.append"); });
-        cls.def("arrayOf", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.arrayOf"); });
-        cls.def("baseClass", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.baseClass"); });
-        cls.def("baseClassOffset", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.baseClassOffset"); });
-        cls.def("baseClasses", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.baseClasses"); });
-        cls.def("bitOffset", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.bitOffset"); });
-        cls.def("bitWidth", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.bitWidth"); });
-        cls.def("deref", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.deref"); });
-        cls.def("field", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.field"); });
-        cls.def("fieldName", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.fieldName"); });
-        cls.def("fieldOffset", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.fieldOffset"); });
-        cls.def("fields", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.fields"); });
-        cls.def("getCallingConvention", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getCallingConvention"); });
-        cls.def("getClassParent", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getClassParent"); });
-        cls.def("getNumberBaseClasses", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getNumberBaseClasses"); });
-        cls.def("getNumberFields", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getNumberFields"); });
-        cls.def("getNumberMethods", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getNumberMethods"); });
-        cls.def("getTemplateArgs", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getTemplateArgs"); });
-        cls.def("getTypedVar", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.getTypedVar"); });
-        cls.def("hasField", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.hasField"); });
-        cls.def("hasMethod", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.hasMethod"); });
-        cls.def("isArray", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isArray"); });
-        cls.def("isBase", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isBase"); });
-        cls.def("isBitField", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isBitField"); });
-        cls.def("isConstField", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isConstField"); });
-        cls.def("isConstant", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isConstant"); });
-        cls.def("isEnum", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isEnum"); });
-        cls.def("isFunction", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isFunction"); });
-        cls.def("isInteger", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isInteger"); });
-        cls.def("isNoType", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isNoType"); });
-        cls.def("isPointer", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isPointer"); });
-        cls.def("isStaticField", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isStaticField"); });
-        cls.def("isTemplate", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isTemplate"); });
-        cls.def("isUserDefined", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isUserDefined"); });
-        cls.def("isVoid", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isVoid"); });
-        cls.def("isVtbl", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.isVtbl"); });
-        cls.def("members", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.members"); });
-        cls.def("method", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.method"); });
-        cls.def("methodName", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.methodName"); });
-        cls.def("methods", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.methods"); });
-        cls.def("name", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.name"); });
-        cls.def("ptrTo", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.ptrTo"); });
-        cls.def("scopeName", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.scopeName"); });
-        cls.def("size", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.size"); });
-        cls.def("staticOffset", [](T&, py::args, py::kwargs) { notImplemented("typeInfo.staticOffset"); });
     }
 
     // --- typeInfoProvider ---

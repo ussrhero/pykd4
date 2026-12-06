@@ -88,8 +88,7 @@ def test_module_str(targetapp_module):
     assert "Image:" in text
 
 
-def test_module_not_implemented_parts(targetapp_module):
-    with pytest.raises(NotImplementedError):
-        targetapp_module.type("int")
+def test_module_type_and_stub_parts(targetapp_module):
+    assert targetapp_module.type("classChild").name() == "classChild"
     with pytest.raises(NotImplementedError):
         targetapp_module.typedVar(0)

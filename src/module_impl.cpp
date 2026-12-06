@@ -15,6 +15,9 @@
 
 namespace py = pybind11;
 
+// Implemented in src/typeinfo_impl.cpp.
+py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type);
+
 namespace {
 
 [[noreturn]] void notImplemented(const char* what)
@@ -141,7 +144,9 @@ void register_module(py::module_& m)
              "Return tuple of the module's file version")
 
         // --- not ported yet: need typeInfo / typedVar / FixedFileInfo ---
-        .def("type", [](PyModule&, const std::wstring&) { notImplemented("module.type"); },
+        .def("type", [](PyModule& self, const std::wstring& name) {
+                return makeTypeInfoObject(kdlib::loadType(self.module->getSymbolScope(), name));
+             },
              py::arg("typeName"), "Return typeInfo class by type name")
         .def("typedVar", [](PyModule&, py::args, py::kwargs) { notImplemented("module.typedVar"); })
         .def("typedVarList", [](PyModule&, py::args, py::kwargs) { notImplemented("module.typedVarList"); })

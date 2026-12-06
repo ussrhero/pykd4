@@ -1,0 +1,212 @@
+// Hand-written implementation of pykd.typeInfo (batch 1 of docs/PORTING.md).
+//
+// Wraps kdlib::TypeInfoPtr. Members that need typedVar (getTypedVar) or are not
+// available in kdlib raise NotImplementedError; everything else maps 1:1.
+
+#include <pybind11/pybind11.h>
+
+#include <kdlib/kdlib.h>
+
+#include <string>
+
+namespace py = pybind11;
+
+namespace {
+
+[[noreturn]] void notImplemented(const char* what)
+{
+    PyErr_Format(PyExc_NotImplementedError, "%s is not implemented yet", what);
+    throw py::error_already_set();
+}
+
+struct PyTypeInfo
+{
+    kdlib::TypeInfoPtr type;
+};
+
+PyTypeInfo wrap(const kdlib::TypeInfoPtr& type)
+{
+    return PyTypeInfo{type};
+}
+
+}  // namespace
+
+// Used by module.type() in src/module_impl.cpp.
+py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type)
+{
+    return py::cast(wrap(type));
+}
+
+void register_typeinfo(py::module_& m)
+{
+    py::class_<PyTypeInfo>(m, "typeInfo", "Class representing typeInfo")
+        .def(py::init([](const std::wstring& name) { return wrap(kdlib::loadType(name)); }),
+             py::arg("name"))
+
+        .def("name", [](PyTypeInfo& self) { return self.type->getName(); }, "Return type name")
+        .def("scopeName", [](PyTypeInfo& self) { return self.type->getScopeName(); },
+             "Return name of type scope ( module name )")
+        .def("size", [](PyTypeInfo& self) { return self.type->getSize(); }, "Return type size")
+
+        .def("fields", [](PyTypeInfo& self) {
+                py::list result;
+                for (size_t i = 0; i < self.type->getElementCount(); ++i)
+                    result.append(py::make_tuple(self.type->getElementName(i),
+                                                 wrap(self.type->getElement(i))));
+                return result;
+             },
+             "Return list of (field_name, typeInfo)")
+        .def("field", [](PyTypeInfo& self, const std::wstring& name) {
+                return wrap(self.type->getElement(name));
+             }, py::arg("name"), "Return field typeInfo by name")
+        .def("field", [](PyTypeInfo& self, size_t index) {
+                return wrap(self.type->getElement(index));
+             }, py::arg("index"), "Return field typeInfo by index")
+        .def("fieldName", [](PyTypeInfo& self, size_t index) {
+                return self.type->getElementName(index);
+             }, py::arg("index"), "Return field name by index")
+        .def("fieldOffset", [](PyTypeInfo& self, const std::wstring& name) {
+                return static_cast<long long>(self.type->getElementOffset(name));
+             }, py::arg("name"), "Return offset of the nonstatic field")
+        .def("fieldOffset", [](PyTypeInfo& self, size_t index) {
+                return static_cast<long long>(self.type->getElementOffset(index));
+             }, py::arg("index"), "Return offset of the nonstatic field by index")
+        .def("staticOffset", [](PyTypeInfo& self, const std::wstring& name) {
+                return static_cast<unsigned long long>(self.type->getElementVa(name));
+             }, py::arg("name"), "Return offset of the static field")
+        .def("getNumberFields", [](PyTypeInfo& self) { return self.type->getElementCount(); },
+             "Return number of fields")
+        .def("hasField", [](PyTypeInfo& self, const std::wstring& name) {
+                try {
+                    return self.type->getElement(name) != nullptr;
+                } catch (const kdlib::DbgException&) {
+                    return false;
+                }
+             }, py::arg("name"), "Check if the type has a field")
+        .def("isStaticField", [](PyTypeInfo& self, const std::wstring& name) {
+                return self.type->isStaticMember(name);
+             }, py::arg("name"), "Return True if a field is a static field")
+        .def("isConstField", [](PyTypeInfo& self, const std::wstring& name) {
+                return self.type->isConstMember(name);
+             }, py::arg("name"), "Return True if a field is const")
+
+        .def("bitOffset", [](PyTypeInfo& self) { return self.type->getBitOffset(); },
+             "Return bit offset of the bit field")
+        .def("bitWidth", [](PyTypeInfo& self) { return self.type->getBitWidth(); },
+             "Return bit width of the bit field")
+
+        .def("isArray", [](PyTypeInfo& self) { return self.type->isArray(); })
+        .def("isPointer", [](PyTypeInfo& self) { return self.type->isPointer(); })
+        .def("isVoid", [](PyTypeInfo& self) { return self.type->isVoid(); })
+        .def("isBase", [](PyTypeInfo& self) { return self.type->isBase(); })
+        .def("isUserDefined", [](PyTypeInfo& self) { return self.type->isUserDefined(); })
+        .def("isConstant", [](PyTypeInfo& self) { return self.type->isConstant(); })
+        .def("isEnum", [](PyTypeInfo& self) { return self.type->isEnum(); })
+        .def("isBitField", [](PyTypeInfo& self) { return self.type->isBitField(); })
+        .def("isFunction", [](PyTypeInfo& self) { return self.type->isFunction(); })
+        .def("isVtbl", [](PyTypeInfo& self) { return self.type->isVtbl(); })
+        .def("isNoType", [](PyTypeInfo& self) { return self.type->isNoType(); })
+        .def("isTemplate", [](PyTypeInfo& self) { return self.type->isTemplate(); })
+
+        .def("ptrTo", [](PyTypeInfo& self, size_t ptrSize) {
+                return wrap(self.type->ptrTo(ptrSize));
+             }, py::arg("ptrSize") = 0, "Return pointer type to this type")
+        .def("deref", [](PyTypeInfo& self) { return wrap(self.type->deref()); },
+             "Return type the pointer points to")
+        .def("arrayOf", [](PyTypeInfo& self, size_t count) {
+                return wrap(self.type->arrayOf(count));
+             }, py::arg("count"), "Return array type")
+
+        .def("baseClass", [](PyTypeInfo& self, const std::wstring& name) {
+                return wrap(self.type->getBaseClass(name));
+             }, py::arg("name"), "Return base class typeInfo")
+        .def("baseClassOffset", [](PyTypeInfo& self, const std::wstring& name) {
+                return static_cast<long long>(self.type->getBaseClassOffset(name));
+             }, py::arg("name"), "Return offset of the base class")
+        .def("baseClasses", [](PyTypeInfo& self) {
+                py::list result;
+                for (size_t i = 0; i < self.type->getBaseClassesCount(); ++i)
+                    result.append(wrap(self.type->getBaseClass(i)));
+                return result;
+             },
+             "Return list of base classes")
+        .def("getNumberBaseClasses", [](PyTypeInfo& self) {
+                return self.type->getBaseClassesCount();
+             })
+
+        .def("method", [](PyTypeInfo& self, const std::wstring& name) {
+                return wrap(self.type->getMethod(name));
+             }, py::arg("name"), "Return method typeInfo by name")
+        .def("methodName", [](PyTypeInfo& self, size_t index) {
+                return self.type->getMethodName(index);
+             }, py::arg("index"), "Return method name by index")
+        .def("methods", [](PyTypeInfo& self) {
+                py::list result;
+                for (size_t i = 0; i < self.type->getMethodsCount(); ++i)
+                    result.append(wrap(self.type->getMethod(i)));
+                return result;
+             },
+             "Return list of methods")
+        .def("members", [](PyTypeInfo& self) {
+                py::list result;
+                for (size_t i = 0; i < self.type->getElementCount(); ++i)
+                    result.append(py::make_tuple(self.type->getElementName(i),
+                                                 wrap(self.type->getElement(i))));
+                for (size_t i = 0; i < self.type->getMethodsCount(); ++i)
+                    result.append(py::make_tuple(self.type->getMethodName(i),
+                                                 wrap(self.type->getMethod(i))));
+                return result;
+             },
+             "Return list of (member_name, typeInfo) for fields and methods")
+        .def("getNumberMethods", [](PyTypeInfo& self) { return self.type->getMethodsCount(); })
+        .def("hasMethod", [](PyTypeInfo& self, const std::wstring& name) {
+                try {
+                    return self.type->getMethod(name) != nullptr;
+                } catch (const kdlib::DbgException&) {
+                    return false;
+                }
+             }, py::arg("name"), "Check if the type has a method")
+        .def("getCallingConvention", [](PyTypeInfo& self) {
+                return static_cast<int>(self.type->getCallingConvention());
+             })
+        .def("getClassParent", [](PyTypeInfo& self) { return wrap(self.type->getClassParent()); })
+        .def("getTemplateArgs", [](PyTypeInfo& self) {
+                py::list result;
+                for (size_t i = 0; i < self.type->getTemplateArgsCount(); ++i)
+                    result.append(self.type->getTemplateArg(i));
+                return result;
+             })
+        .def("append", [](PyTypeInfo& self, const std::wstring& name, PyTypeInfo& fieldType) {
+                self.type->appendField(name, fieldType.type);
+             },
+             py::arg("name"), py::arg("fieldType"), "Append a field to a synthetic struct/union")
+
+        // Needs typedVar (batch 2).
+        .def("getTypedVar", [](PyTypeInfo&, py::object) { notImplemented("typeInfo.getTypedVar"); })
+        .def("isInteger", [](PyTypeInfo&) { notImplemented("typeInfo.isInteger"); })
+
+        .def("__str__", [](PyTypeInfo& self) { return self.type->str(); });
+
+    // Type factories available in the reference API.
+    m.def(
+        "createStruct",
+        [](const std::wstring& name, size_t align) {
+            return wrap(kdlib::defineStruct(name, align));
+        },
+        py::arg("name"), py::arg("align") = 0, "Create a synthetic struct type");
+    m.def(
+        "createUnion",
+        [](const std::wstring& name, size_t align) {
+            return wrap(kdlib::defineUnion(name, align));
+        },
+        py::arg("name"), py::arg("align") = 0, "Create a synthetic union type");
+    m.def(
+        "defineFunction",
+        [](PyTypeInfo& returnType, int callingConvention) {
+            return wrap(kdlib::defineFunction(
+                returnType.type, static_cast<kdlib::CallingConventionType>(callingConvention)));
+        },
+        py::arg("returnType"),
+        py::arg("callingConvention") = static_cast<int>(kdlib::CallConv_NearC),
+        "Create a synthetic function type");
+}
