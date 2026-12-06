@@ -86,8 +86,6 @@ struct tag_memoryType;
 using Stub_memoryType = Stub<tag_memoryType, Empty>;
 struct tag_numVariant;
 using Stub_numVariant = Stub<tag_numVariant, Empty>;
-struct tag_module;
-using Stub_module = Stub<tag_module, Stub_numVariant>;
 struct tag_outputFlag;
 using Stub_outputFlag = Stub<tag_outputFlag, Empty>;
 struct tag_stackFrame;
@@ -716,41 +714,6 @@ PYBIND11_MODULE(pykd, m)
         auto cls = py::class_<T>(m, "numVariant");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("numVariant()"); return T{}; }));
         cls.def("isInteger", [](T&, py::args, py::kwargs) { notImplemented("numVariant.isInteger"); });
-    }
-
-    // --- module ---
-    {
-        using T = Stub_module;
-        auto cls = py::class_<T, Stub_numVariant>(m, "module");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("module()"); return T{}; }));
-        cls.def("begin", [](T&, py::args, py::kwargs) { notImplemented("module.begin"); });
-        cls.def("checksum", [](T&, py::args, py::kwargs) { notImplemented("module.checksum"); });
-        cls.def("containingRecord", [](T&, py::args, py::kwargs) { notImplemented("module.containingRecord"); });
-        cls.def("end", [](T&, py::args, py::kwargs) { notImplemented("module.end"); });
-        cls.def("enumSymbols", [](T&, py::args, py::kwargs) { notImplemented("module.enumSymbols"); });
-        cls.def("enumTypes", [](T&, py::args, py::kwargs) { notImplemented("module.enumTypes"); });
-        cls.def("findSymbol", [](T&, py::args, py::kwargs) { notImplemented("module.findSymbol"); });
-        cls.def("findSymbolAndDisp", [](T&, py::args, py::kwargs) { notImplemented("module.findSymbolAndDisp"); });
-        cls.def("getFixedFileInfo", [](T&, py::args, py::kwargs) { notImplemented("module.getFixedFileInfo"); });
-        cls.def("getVersion", [](T&, py::args, py::kwargs) { notImplemented("module.getVersion"); });
-        cls.def("hasSymbol", [](T&, py::args, py::kwargs) { notImplemented("module.hasSymbol"); });
-        cls.def("image", [](T&, py::args, py::kwargs) { notImplemented("module.image"); });
-        cls.def("isInteger", [](T&, py::args, py::kwargs) { notImplemented("module.isInteger"); });
-        cls.def("name", [](T&, py::args, py::kwargs) { notImplemented("module.name"); });
-        cls.def("offset", [](T&, py::args, py::kwargs) { notImplemented("module.offset"); });
-        cls.def("queryVersion", [](T&, py::args, py::kwargs) { notImplemented("module.queryVersion"); });
-        cls.def("reload", [](T&, py::args, py::kwargs) { notImplemented("module.reload"); });
-        cls.def("rva", [](T&, py::args, py::kwargs) { notImplemented("module.rva"); });
-        cls.def("size", [](T&, py::args, py::kwargs) { notImplemented("module.size"); });
-        cls.def("sizeof", [](T&, py::args, py::kwargs) { notImplemented("module.sizeof"); });
-        cls.def("symfile", [](T&, py::args, py::kwargs) { notImplemented("module.symfile"); });
-        cls.def("timestamp", [](T&, py::args, py::kwargs) { notImplemented("module.timestamp"); });
-        cls.def("type", [](T&, py::args, py::kwargs) { notImplemented("module.type"); });
-        cls.def("typedVar", [](T&, py::args, py::kwargs) { notImplemented("module.typedVar"); });
-        cls.def("typedVarArray", [](T&, py::args, py::kwargs) { notImplemented("module.typedVarArray"); });
-        cls.def("typedVarList", [](T&, py::args, py::kwargs) { notImplemented("module.typedVarList"); });
-        cls.def("um", [](T&, py::args, py::kwargs) { notImplemented("module.um"); });
-        cls.def("unloaded", [](T&, py::args, py::kwargs) { notImplemented("module.unloaded"); });
     }
 
     // --- outputFlag ---

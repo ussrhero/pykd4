@@ -48,6 +48,9 @@ void callFailed(const char* what)
 
 }  // namespace
 
+// Implemented in src/module_impl.cpp.
+void register_module(py::module_& m);
+
 void register_implemented(py::module_& m)
 {
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -163,4 +166,6 @@ void register_implemented(py::module_& m)
         "getDumpFormat",
         []() { return static_cast<unsigned long>(kdlib::getDumpFormat()); },
         "Format flags of the dump being analyzed");
+
+    register_module(m);
 }

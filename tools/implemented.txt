@@ -16,3 +16,4 @@ detachAllProcesses
 isDumpAnalyzing
 getDumpType
 getDumpFormat
+module

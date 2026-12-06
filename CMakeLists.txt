@@ -108,6 +108,30 @@ set_target_properties(pykd PROPERTIES
     SUFFIX ".pyd"
 )
 
+# kdlib loads PDB symbol information through DIA and looks for msdia140.dll
+# next to the module that links it (i.e. next to pykd.pyd). Without it
+# module.symfile() reports "no symbols" and symbol lookups fail.
+set(PYKD_MSDIA140 "" CACHE FILEPATH "Path to msdia140.dll copied next to pykd.pyd")
+if(MSVC AND NOT PYKD_MSDIA140)
+    file(GLOB _kdlib_msdia_candidates
+        "C:/Program Files/Microsoft Visual Studio/*/*/DIA SDK/bin/amd64/msdia140.dll"
+        "C:/Program Files (x86)/Microsoft Visual Studio/*/*/DIA SDK/bin/amd64/msdia140.dll")
+    if(_kdlib_msdia_candidates)
+        list(GET _kdlib_msdia_candidates 0 PYKD_MSDIA140)
+        set(PYKD_MSDIA140 "${PYKD_MSDIA140}" CACHE FILEPATH "Path to msdia140.dll copied next to pykd.pyd" FORCE)
+    endif()
+endif()
+
+if(PYKD_MSDIA140 AND EXISTS "${PYKD_MSDIA140}")
+    add_custom_command(TARGET pykd POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${PYKD_MSDIA140}" "$<TARGET_FILE_DIR:pykd>/msdia140.dll"
+        COMMENT "Copying msdia140.dll next to pykd.pyd")
+    message(STATUS "DIA: ${PYKD_MSDIA140}")
+else()
+    message(WARNING "msdia140.dll not found; module symbols will report 'no symbols'")
+endif()
+
 # --- tests ----------------------------------------------------------------
 # pytest is registered with CTest, so the test run follows the active configure
 # preset (and its test preset) instead of whatever interpreter an IDE happens
