@@ -84,8 +84,6 @@ struct tag_memoryType;
 using Stub_memoryType = Stub<tag_memoryType, Empty>;
 struct tag_outputFlag;
 using Stub_outputFlag = Stub<tag_outputFlag, Empty>;
-struct tag_stackFrame;
-using Stub_stackFrame = Stub<tag_stackFrame, Empty>;
 struct tag_systemVersion;
 using Stub_systemVersion = Stub<tag_systemVersion, Empty>;
 struct tag_targetHeap;
@@ -132,31 +130,22 @@ PYBIND11_MODULE(pykd, m)
     m.def("getCPUType", [](py::args, py::kwargs) { notImplemented("getCPUType"); });
     m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
     m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
-    m.def("getFrame", [](py::args, py::kwargs) { notImplemented("getFrame"); });
-    m.def("getFrameNumber", [](py::args, py::kwargs) { notImplemented("getFrameNumber"); });
     m.def("getHostProcessPath", [](py::args, py::kwargs) { notImplemented("getHostProcessPath"); });
     m.def("getLastEvent", [](py::args, py::kwargs) { notImplemented("getLastEvent"); });
     m.def("getLastException", [](py::args, py::kwargs) { notImplemented("getLastException"); });
-    m.def("getLocal", [](py::args, py::kwargs) { notImplemented("getLocal"); });
     m.def("getLocalProcesses", [](py::args, py::kwargs) { notImplemented("getLocalProcesses"); });
-    m.def("getLocals", [](py::args, py::kwargs) { notImplemented("getLocals"); });
     m.def("getNumberBreakpoints", [](py::args, py::kwargs) { notImplemented("getNumberBreakpoints"); });
     m.def("getOutputMask", [](py::args, py::kwargs) { notImplemented("getOutputMask"); });
-    m.def("getParam", [](py::args, py::kwargs) { notImplemented("getParam"); });
-    m.def("getParams", [](py::args, py::kwargs) { notImplemented("getParams"); });
-    m.def("getStack", [](py::args, py::kwargs) { notImplemented("getStack"); });
     m.def("getSystemVersion", [](py::args, py::kwargs) { notImplemented("getSystemVersion"); });
     m.def("getTypeFromSource", [](py::args, py::kwargs) { notImplemented("getTypeFromSource"); });
     m.def("getVaAttributes", [](py::args, py::kwargs) { notImplemented("getVaAttributes"); });
     m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
     m.def("getVaState", [](py::args, py::kwargs) { notImplemented("getVaState"); });
     m.def("getVaType", [](py::args, py::kwargs) { notImplemented("getVaType"); });
-    m.def("isLocalKernelDebuggerEnabled", [](py::args, py::kwargs) { notImplemented("isLocalKernelDebuggerEnabled"); });
     m.def("isVaRegionValid", [](py::args, py::kwargs) { notImplemented("isVaRegionValid"); });
     m.def("isValid", [](py::args, py::kwargs) { notImplemented("isValid"); });
     m.def("isWindbgExt", [](py::args, py::kwargs) { notImplemented("isWindbgExt"); });
     m.def("loadTaggedBuffer", [](py::args, py::kwargs) { notImplemented("loadTaggedBuffer"); });
-    m.def("popStack", [](py::args, py::kwargs) { notImplemented("popStack"); });
     m.def("ptrByte", [](py::args, py::kwargs) { notImplemented("ptrByte"); });
     m.def("ptrDWord", [](py::args, py::kwargs) { notImplemented("ptrDWord"); });
     m.def("ptrDouble", [](py::args, py::kwargs) { notImplemented("ptrDouble"); });
@@ -171,13 +160,11 @@ PYBIND11_MODULE(pykd, m)
     m.def("ptrSignWord", [](py::args, py::kwargs) { notImplemented("ptrSignWord"); });
     m.def("ptrSize", [](py::args, py::kwargs) { notImplemented("ptrSize"); });
     m.def("ptrWord", [](py::args, py::kwargs) { notImplemented("ptrWord"); });
-    m.def("pushStack", [](py::args, py::kwargs) { notImplemented("pushStack"); });
     m.def("rdmsr", [](py::args, py::kwargs) { notImplemented("rdmsr"); });
     m.def("reg", [](py::args, py::kwargs) { notImplemented("reg"); });
     m.def("remoteConnect", [](py::args, py::kwargs) { notImplemented("remoteConnect"); });
     m.def("removeAllBp", [](py::args, py::kwargs) { notImplemented("removeAllBp"); });
     m.def("removeBp", [](py::args, py::kwargs) { notImplemented("removeBp"); });
-    m.def("resetFrame", [](py::args, py::kwargs) { notImplemented("resetFrame"); });
     m.def("searchMemory", [](py::args, py::kwargs) { notImplemented("searchMemory"); });
     m.def("setBp", [](py::args, py::kwargs) { notImplemented("setBp"); });
     m.def("setByte", [](py::args, py::kwargs) { notImplemented("setByte"); });
@@ -185,7 +172,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("setDWord", [](py::args, py::kwargs) { notImplemented("setDWord"); });
     m.def("setDouble", [](py::args, py::kwargs) { notImplemented("setDouble"); });
     m.def("setFloat", [](py::args, py::kwargs) { notImplemented("setFloat"); });
-    m.def("setFrame", [](py::args, py::kwargs) { notImplemented("setFrame"); });
     m.def("setOutputMask", [](py::args, py::kwargs) { notImplemented("setOutputMask"); });
     m.def("setPtr", [](py::args, py::kwargs) { notImplemented("setPtr"); });
     m.def("setQWord", [](py::args, py::kwargs) { notImplemented("setQWord"); });
@@ -198,8 +184,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("setWord", [](py::args, py::kwargs) { notImplemented("setWord"); });
     m.def("sourceStep", [](py::args, py::kwargs) { notImplemented("sourceStep"); });
     m.def("sourceStepOver", [](py::args, py::kwargs) { notImplemented("sourceStepOver"); });
-    m.def("stackAlloc", [](py::args, py::kwargs) { notImplemented("stackAlloc"); });
-    m.def("stackFree", [](py::args, py::kwargs) { notImplemented("stackFree"); });
     m.def("step", [](py::args, py::kwargs) { notImplemented("step"); });
     m.def("stepout", [](py::args, py::kwargs) { notImplemented("stepout"); });
     m.def("switchCPUMode", [](py::args, py::kwargs) { notImplemented("switchCPUMode"); });
@@ -586,31 +570,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("Symbols") = py::int_(512);
         cls.attr("Verbose") = py::int_(8);
         cls.attr("Warning") = py::int_(4);
-    }
-
-    // --- stackFrame ---
-    {
-        using T = Stub_stackFrame;
-        auto cls = py::class_<T>(m, "stackFrame");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("stackFrame()"); return T{}; }));
-        cls.def("findSymbol", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.findSymbol"); });
-        cls.def_property_readonly("fp", [](T&) -> py::object { notImplemented("stackFrame.fp"); });
-        cls.def_property_readonly("frameOffset", [](T&) -> py::object { notImplemented("stackFrame.frameOffset"); });
-        cls.def("getLocal", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.getLocal"); });
-        cls.def("getLocals", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.getLocals"); });
-        cls.def("getParam", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.getParam"); });
-        cls.def("getParams", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.getParams"); });
-        cls.def("getSourceLine", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.getSourceLine"); });
-        cls.def_property_readonly("instructionOffset", [](T&) -> py::object { notImplemented("stackFrame.instructionOffset"); });
-        cls.def_property_readonly("ip", [](T&) -> py::object { notImplemented("stackFrame.ip"); });
-        cls.def("isInline", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.isInline"); });
-        cls.def_property_readonly("locals", [](T&) -> py::object { notImplemented("stackFrame.locals"); });
-        cls.def_property_readonly("params", [](T&) -> py::object { notImplemented("stackFrame.params"); });
-        cls.def_property_readonly("ret", [](T&) -> py::object { notImplemented("stackFrame.ret"); });
-        cls.def_property_readonly("returnOffset", [](T&) -> py::object { notImplemented("stackFrame.returnOffset"); });
-        cls.def_property_readonly("sp", [](T&) -> py::object { notImplemented("stackFrame.sp"); });
-        cls.def_property_readonly("stackOffset", [](T&) -> py::object { notImplemented("stackFrame.stackOffset"); });
-        cls.def("switchTo", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.switchTo"); });
     }
 
     // --- systemVersion ---

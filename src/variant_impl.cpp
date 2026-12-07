@@ -101,6 +101,12 @@ py::object richCompare(const PyNumVariant& self, const py::object& other, int op
 
 }  // namespace
 
+// Used by popStack() in src/stack_impl.cpp.
+py::object makeNumVariantObject(const kdlib::NumVariant& value)
+{
+    return py::cast(PyNumVariant{value});
+}
+
 void register_variant(py::module_& m)
 {
     py::class_<PyNumVariant>(m, "numVariant", "Numeric value: integer or floating point")
