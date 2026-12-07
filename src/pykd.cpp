@@ -98,12 +98,6 @@ struct tag_targetHeap;
 using Stub_targetHeap = Stub<tag_targetHeap, Empty>;
 struct tag_targetHeapIterator;
 using Stub_targetHeapIterator = Stub<tag_targetHeapIterator, Empty>;
-struct tag_targetProcess;
-using Stub_targetProcess = Stub<tag_targetProcess, Empty>;
-struct tag_targetSystem;
-using Stub_targetSystem = Stub<tag_targetSystem, Empty>;
-struct tag_targetThread;
-using Stub_targetThread = Stub<tag_targetThread, Empty>;
 struct tag_typeInfoProvider;
 using Stub_typeInfoProvider = Stub<tag_typeInfoProvider, Empty>;
 struct tag_typeInfoProviderIterator;
@@ -133,8 +127,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("addr64", [](py::args, py::kwargs) { notImplemented("addr64"); });
     m.def("appendSrcPath", [](py::args, py::kwargs) { notImplemented("appendSrcPath"); });
     m.def("appendSymbolPath", [](py::args, py::kwargs) { notImplemented("appendSymbolPath"); });
-    m.def("attachKernel", [](py::args, py::kwargs) { notImplemented("attachKernel"); });
-    m.def("attachProcess", [](py::args, py::kwargs) { notImplemented("attachProcess"); });
     m.def("breakin", [](py::args, py::kwargs) { notImplemented("breakin"); });
     m.def("bugCheckData", [](py::args, py::kwargs) { notImplemented("bugCheckData"); });
     m.def("callExt", [](py::args, py::kwargs) { notImplemented("callExt"); });
@@ -143,7 +135,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("callFunctionRaw", [](py::args, py::kwargs) { notImplemented("callFunctionRaw"); });
     m.def("changeDebugOptions", [](py::args, py::kwargs) { notImplemented("changeDebugOptions"); });
     m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
-    m.def("currentTime", [](py::args, py::kwargs) { notImplemented("currentTime"); });
     m.def("dbgCommand", [](py::args, py::kwargs) { notImplemented("dbgCommand"); });
     m.def("dinput", [](py::args, py::kwargs) { notImplemented("dinput"); });
     m.def("dprint", [](py::args, py::kwargs) { notImplemented("dprint"); });
@@ -158,17 +149,13 @@ PYBIND11_MODULE(pykd, m)
     m.def("getCPUMode", [](py::args, py::kwargs) { notImplemented("getCPUMode"); });
     m.def("getCPUType", [](py::args, py::kwargs) { notImplemented("getCPUType"); });
     m.def("getCurrentProcess", [](py::args, py::kwargs) { notImplemented("getCurrentProcess"); });
-    m.def("getCurrentProcessId", [](py::args, py::kwargs) { notImplemented("getCurrentProcessId"); });
     m.def("getCurrentThread", [](py::args, py::kwargs) { notImplemented("getCurrentThread"); });
-    m.def("getCurrentThreadId", [](py::args, py::kwargs) { notImplemented("getCurrentThreadId"); });
     m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
     m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
     m.def("getExtensionSearchPath", [](py::args, py::kwargs) { notImplemented("getExtensionSearchPath"); });
-    m.def("getFP", [](py::args, py::kwargs) { notImplemented("getFP"); });
     m.def("getFrame", [](py::args, py::kwargs) { notImplemented("getFrame"); });
     m.def("getFrameNumber", [](py::args, py::kwargs) { notImplemented("getFrameNumber"); });
     m.def("getHostProcessPath", [](py::args, py::kwargs) { notImplemented("getHostProcessPath"); });
-    m.def("getIP", [](py::args, py::kwargs) { notImplemented("getIP"); });
     m.def("getImplicitProcess", [](py::args, py::kwargs) { notImplemented("getImplicitProcess"); });
     m.def("getImplicitThread", [](py::args, py::kwargs) { notImplemented("getImplicitThread"); });
     m.def("getLastEvent", [](py::args, py::kwargs) { notImplemented("getLastEvent"); });
@@ -178,21 +165,16 @@ PYBIND11_MODULE(pykd, m)
     m.def("getLocals", [](py::args, py::kwargs) { notImplemented("getLocals"); });
     m.def("getModulesList", [](py::args, py::kwargs) { notImplemented("getModulesList"); });
     m.def("getNumberBreakpoints", [](py::args, py::kwargs) { notImplemented("getNumberBreakpoints"); });
-    m.def("getNumberProcesses", [](py::args, py::kwargs) { notImplemented("getNumberProcesses"); });
     m.def("getNumberRegisters", [](py::args, py::kwargs) { notImplemented("getNumberRegisters"); });
-    m.def("getNumberThreads", [](py::args, py::kwargs) { notImplemented("getNumberThreads"); });
     m.def("getOffset", [](py::args, py::kwargs) { notImplemented("getOffset"); });
     m.def("getOutputMask", [](py::args, py::kwargs) { notImplemented("getOutputMask"); });
     m.def("getParam", [](py::args, py::kwargs) { notImplemented("getParam"); });
     m.def("getParams", [](py::args, py::kwargs) { notImplemented("getParams"); });
-    m.def("getProcessExeName", [](py::args, py::kwargs) { notImplemented("getProcessExeName"); });
     m.def("getProcessId", [](py::args, py::kwargs) { notImplemented("getProcessId"); });
     m.def("getProcessIdBySystemID", [](py::args, py::kwargs) { notImplemented("getProcessIdBySystemID"); });
     m.def("getProcessOffset", [](py::args, py::kwargs) { notImplemented("getProcessOffset"); });
     m.def("getProcessSystemID", [](py::args, py::kwargs) { notImplemented("getProcessSystemID"); });
     m.def("getProcessThreads", [](py::args, py::kwargs) { notImplemented("getProcessThreads"); });
-    m.def("getRegisterName", [](py::args, py::kwargs) { notImplemented("getRegisterName"); });
-    m.def("getSP", [](py::args, py::kwargs) { notImplemented("getSP"); });
     m.def("getSourceFile", [](py::args, py::kwargs) { notImplemented("getSourceFile"); });
     m.def("getSourceFileFromSrcSrv", [](py::args, py::kwargs) { notImplemented("getSourceFileFromSrcSrv"); });
     m.def("getSourceLine", [](py::args, py::kwargs) { notImplemented("getSourceLine"); });
@@ -201,7 +183,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("getSymbolPath", [](py::args, py::kwargs) { notImplemented("getSymbolPath"); });
     m.def("getSymbolProviderFromSource", [](py::args, py::kwargs) { notImplemented("getSymbolProviderFromSource"); });
     m.def("getSystemVersion", [](py::args, py::kwargs) { notImplemented("getSystemVersion"); });
-    m.def("getTargetProcesses", [](py::args, py::kwargs) { notImplemented("getTargetProcesses"); });
     m.def("getThreadId", [](py::args, py::kwargs) { notImplemented("getThreadId"); });
     m.def("getThreadIdByOffset", [](py::args, py::kwargs) { notImplemented("getThreadIdByOffset"); });
     m.def("getThreadIdBySystemID", [](py::args, py::kwargs) { notImplemented("getThreadIdBySystemID"); });
@@ -214,15 +195,12 @@ PYBIND11_MODULE(pykd, m)
     m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
     m.def("getVaState", [](py::args, py::kwargs) { notImplemented("getVaState"); });
     m.def("getVaType", [](py::args, py::kwargs) { notImplemented("getVaType"); });
-    m.def("is64bitSystem", [](py::args, py::kwargs) { notImplemented("is64bitSystem"); });
-    m.def("isKernelDebugging", [](py::args, py::kwargs) { notImplemented("isKernelDebugging"); });
     m.def("isLocalKernelDebuggerEnabled", [](py::args, py::kwargs) { notImplemented("isLocalKernelDebuggerEnabled"); });
     m.def("isVaRegionValid", [](py::args, py::kwargs) { notImplemented("isVaRegionValid"); });
     m.def("isValid", [](py::args, py::kwargs) { notImplemented("isValid"); });
     m.def("isWindbgExt", [](py::args, py::kwargs) { notImplemented("isWindbgExt"); });
     m.def("loadExt", [](py::args, py::kwargs) { notImplemented("loadExt"); });
     m.def("loadTaggedBuffer", [](py::args, py::kwargs) { notImplemented("loadTaggedBuffer"); });
-    m.def("pageSize", [](py::args, py::kwargs) { notImplemented("pageSize"); });
     m.def("popStack", [](py::args, py::kwargs) { notImplemented("popStack"); });
     m.def("ptrByte", [](py::args, py::kwargs) { notImplemented("ptrByte"); });
     m.def("ptrDWord", [](py::args, py::kwargs) { notImplemented("ptrDWord"); });
@@ -745,84 +723,6 @@ PYBIND11_MODULE(pykd, m)
         using T = Stub_targetHeapIterator;
         auto cls = py::class_<T>(m, "targetHeapIterator");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetHeapIterator()"); return T{}; }));
-    }
-
-    // --- targetProcess ---
-    {
-        using T = Stub_targetProcess;
-        auto cls = py::class_<T>(m, "targetProcess");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetProcess()"); return T{}; }));
-        cls.def("breakpoints", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.breakpoints"); });
-        cls.def("currentThread", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.currentThread"); });
-        cls.def_property_readonly("exeName", [](T&) -> py::object { notImplemented("targetProcess.exeName"); });
-        cls.def("getBreakpoint", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getBreakpoint"); });
-        cls.def("getCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getCurrent"); });
-        cls.def("getManagedHeap", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getManagedHeap"); });
-        cls.def("getManagedVar", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getManagedVar"); });
-        cls.def("getModule", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getModule"); });
-        cls.def("getModuleByName", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getModuleByName"); });
-        cls.def("getModuleByOffset", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getModuleByOffset"); });
-        cls.def("getNumber", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getNumber"); });
-        cls.def("getNumberBreakpoints", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getNumberBreakpoints"); });
-        cls.def("getNumberModules", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getNumberModules"); });
-        cls.def("getNumberThreads", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getNumberThreads"); });
-        cls.def("getProcessById", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getProcessById"); });
-        cls.def("getThread", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getThread"); });
-        cls.def("getThreadById", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getThreadById"); });
-        cls.def("getThreadBySystemId", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.getThreadBySystemId"); });
-        cls.def_property_readonly("id", [](T&) -> py::object { notImplemented("targetProcess.id"); });
-        cls.def("isCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.isCurrent"); });
-        cls.def("isManaged", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.isManaged"); });
-        cls.def("modules", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.modules"); });
-        cls.def_property_readonly("peb", [](T&) -> py::object { notImplemented("targetProcess.peb"); });
-        cls.def("setCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.setCurrent"); });
-        cls.def_property_readonly("systemID", [](T&) -> py::object { notImplemented("targetProcess.systemID"); });
-        cls.def("threads", [](T&, py::args, py::kwargs) { notImplemented("targetProcess.threads"); });
-    }
-
-    // --- targetSystem ---
-    {
-        using T = Stub_targetSystem;
-        auto cls = py::class_<T>(m, "targetSystem");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetSystem()"); return T{}; }));
-        cls.def("currentProcess", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.currentProcess"); });
-        cls.def_property_readonly("desc", [](T&) -> py::object { notImplemented("targetSystem.desc"); });
-        cls.def("getCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getCurrent"); });
-        cls.def("getNumber", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getNumber"); });
-        cls.def("getNumberProcesses", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getNumberProcesses"); });
-        cls.def("getProcess", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getProcess"); });
-        cls.def("getProcessById", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getProcessById"); });
-        cls.def("getProcessBySystemId", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getProcessBySystemId"); });
-        cls.def("getSystemById", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.getSystemById"); });
-        cls.def_property_readonly("id", [](T&) -> py::object { notImplemented("targetSystem.id"); });
-        cls.def("is64bitSystem", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.is64bitSystem"); });
-        cls.def("isCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.isCurrent"); });
-        cls.def("isDumpAnalyzing", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.isDumpAnalyzing"); });
-        cls.def("isKernelDebugging", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.isKernelDebugging"); });
-        cls.def("processes", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.processes"); });
-        cls.def("setCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetSystem.setCurrent"); });
-    }
-
-    // --- targetThread ---
-    {
-        using T = Stub_targetThread;
-        auto cls = py::class_<T>(m, "targetThread");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetThread()"); return T{}; }));
-        cls.def_property_readonly("fp", [](T&) -> py::object { notImplemented("targetThread.fp"); });
-        cls.def_property_readonly("frameOffset", [](T&) -> py::object { notImplemented("targetThread.frameOffset"); });
-        cls.def("getCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetThread.getCurrent"); });
-        cls.def("getNumber", [](T&, py::args, py::kwargs) { notImplemented("targetThread.getNumber"); });
-        cls.def("getThreadById", [](T&, py::args, py::kwargs) { notImplemented("targetThread.getThreadById"); });
-        cls.def_property_readonly("id", [](T&) -> py::object { notImplemented("targetThread.id"); });
-        cls.def_property_readonly("instructionOffset", [](T&) -> py::object { notImplemented("targetThread.instructionOffset"); });
-        cls.def_property_readonly("ip", [](T&) -> py::object { notImplemented("targetThread.ip"); });
-        cls.def("isCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetThread.isCurrent"); });
-        cls.def("setCurrent", [](T&, py::args, py::kwargs) { notImplemented("targetThread.setCurrent"); });
-        cls.def_property_readonly("sp", [](T&) -> py::object { notImplemented("targetThread.sp"); });
-        cls.def("stack", [](T&, py::args, py::kwargs) { notImplemented("targetThread.stack"); });
-        cls.def_property_readonly("stackOffset", [](T&) -> py::object { notImplemented("targetThread.stackOffset"); });
-        cls.def_property_readonly("systemID", [](T&) -> py::object { notImplemented("targetThread.systemID"); });
-        cls.def_property_readonly("teb", [](T&) -> py::object { notImplemented("targetThread.teb"); });
     }
 
     // --- typeInfoProvider ---

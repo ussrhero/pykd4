@@ -44,6 +44,12 @@ bool containsSymbol(kdlib::Module& module, const std::wstring& name)
 
 }  // namespace
 
+// Used by targetProcess::modules()/getModule*() in src/process_impl.cpp.
+py::object makeModuleObject(const kdlib::ModulePtr& module)
+{
+    return py::cast(PyModule{module});
+}
+
 void register_module(py::module_& m)
 {
     py::class_<PyModule>(m, "module", "Class representing executable module")
