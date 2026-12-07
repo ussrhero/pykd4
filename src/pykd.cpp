@@ -90,8 +90,6 @@ struct tag_symbolIterator;
 using Stub_symbolIterator = Stub<tag_symbolIterator, Empty>;
 struct tag_symbolProvider;
 using Stub_symbolProvider = Stub<tag_symbolProvider, Empty>;
-struct tag_syntheticSymbol;
-using Stub_syntheticSymbol = Stub<tag_syntheticSymbol, Empty>;
 struct tag_systemVersion;
 using Stub_systemVersion = Stub<tag_systemVersion, Empty>;
 struct tag_targetHeap;
@@ -122,13 +120,8 @@ PYBIND11_MODULE(pykd, m)
     register_implemented(m);
 
     // --- module functions ---------------------------------------------------
-    m.def("addSyntheticModule", [](py::args, py::kwargs) { notImplemented("addSyntheticModule"); });
-    m.def("addSyntheticSymbol", [](py::args, py::kwargs) { notImplemented("addSyntheticSymbol"); });
     m.def("addr64", [](py::args, py::kwargs) { notImplemented("addr64"); });
-    m.def("appendSrcPath", [](py::args, py::kwargs) { notImplemented("appendSrcPath"); });
-    m.def("appendSymbolPath", [](py::args, py::kwargs) { notImplemented("appendSymbolPath"); });
     m.def("bugCheckData", [](py::args, py::kwargs) { notImplemented("bugCheckData"); });
-    m.def("callExt", [](py::args, py::kwargs) { notImplemented("callExt"); });
     m.def("callFunctionByAddr", [](py::args, py::kwargs) { notImplemented("callFunctionByAddr"); });
     m.def("callFunctionByPtr", [](py::args, py::kwargs) { notImplemented("callFunctionByPtr"); });
     m.def("callFunctionRaw", [](py::args, py::kwargs) { notImplemented("callFunctionRaw"); });
@@ -142,14 +135,11 @@ PYBIND11_MODULE(pykd, m)
     m.def("evalExpr", [](py::args, py::kwargs) { notImplemented("evalExpr"); });
     m.def("expr", [](py::args, py::kwargs) { notImplemented("expr"); });
     m.def("findMemoryRegion", [](py::args, py::kwargs) { notImplemented("findMemoryRegion"); });
-    m.def("findSymbol", [](py::args, py::kwargs) { notImplemented("findSymbol"); });
-    m.def("findSymbolAndDisp", [](py::args, py::kwargs) { notImplemented("findSymbolAndDisp"); });
     m.def("getBp", [](py::args, py::kwargs) { notImplemented("getBp"); });
     m.def("getCPUMode", [](py::args, py::kwargs) { notImplemented("getCPUMode"); });
     m.def("getCPUType", [](py::args, py::kwargs) { notImplemented("getCPUType"); });
     m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
     m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
-    m.def("getExtensionSearchPath", [](py::args, py::kwargs) { notImplemented("getExtensionSearchPath"); });
     m.def("getFrame", [](py::args, py::kwargs) { notImplemented("getFrame"); });
     m.def("getFrameNumber", [](py::args, py::kwargs) { notImplemented("getFrameNumber"); });
     m.def("getHostProcessPath", [](py::args, py::kwargs) { notImplemented("getHostProcessPath"); });
@@ -159,16 +149,10 @@ PYBIND11_MODULE(pykd, m)
     m.def("getLocalProcesses", [](py::args, py::kwargs) { notImplemented("getLocalProcesses"); });
     m.def("getLocals", [](py::args, py::kwargs) { notImplemented("getLocals"); });
     m.def("getNumberBreakpoints", [](py::args, py::kwargs) { notImplemented("getNumberBreakpoints"); });
-    m.def("getOffset", [](py::args, py::kwargs) { notImplemented("getOffset"); });
     m.def("getOutputMask", [](py::args, py::kwargs) { notImplemented("getOutputMask"); });
     m.def("getParam", [](py::args, py::kwargs) { notImplemented("getParam"); });
     m.def("getParams", [](py::args, py::kwargs) { notImplemented("getParams"); });
-    m.def("getSourceFile", [](py::args, py::kwargs) { notImplemented("getSourceFile"); });
-    m.def("getSourceFileFromSrcSrv", [](py::args, py::kwargs) { notImplemented("getSourceFileFromSrcSrv"); });
-    m.def("getSourceLine", [](py::args, py::kwargs) { notImplemented("getSourceLine"); });
-    m.def("getSrcPath", [](py::args, py::kwargs) { notImplemented("getSrcPath"); });
     m.def("getStack", [](py::args, py::kwargs) { notImplemented("getStack"); });
-    m.def("getSymbolPath", [](py::args, py::kwargs) { notImplemented("getSymbolPath"); });
     m.def("getSymbolProviderFromSource", [](py::args, py::kwargs) { notImplemented("getSymbolProviderFromSource"); });
     m.def("getSystemVersion", [](py::args, py::kwargs) { notImplemented("getSystemVersion"); });
     m.def("getTypeFromSource", [](py::args, py::kwargs) { notImplemented("getTypeFromSource"); });
@@ -182,7 +166,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("isVaRegionValid", [](py::args, py::kwargs) { notImplemented("isVaRegionValid"); });
     m.def("isValid", [](py::args, py::kwargs) { notImplemented("isValid"); });
     m.def("isWindbgExt", [](py::args, py::kwargs) { notImplemented("isWindbgExt"); });
-    m.def("loadExt", [](py::args, py::kwargs) { notImplemented("loadExt"); });
     m.def("loadTaggedBuffer", [](py::args, py::kwargs) { notImplemented("loadTaggedBuffer"); });
     m.def("popStack", [](py::args, py::kwargs) { notImplemented("popStack"); });
     m.def("ptrByte", [](py::args, py::kwargs) { notImplemented("ptrByte"); });
@@ -205,9 +188,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("remoteConnect", [](py::args, py::kwargs) { notImplemented("remoteConnect"); });
     m.def("removeAllBp", [](py::args, py::kwargs) { notImplemented("removeAllBp"); });
     m.def("removeBp", [](py::args, py::kwargs) { notImplemented("removeBp"); });
-    m.def("removeExt", [](py::args, py::kwargs) { notImplemented("removeExt"); });
-    m.def("removeSyntheticModule", [](py::args, py::kwargs) { notImplemented("removeSyntheticModule"); });
-    m.def("removeSyntheticSymbol", [](py::args, py::kwargs) { notImplemented("removeSyntheticSymbol"); });
     m.def("resetFrame", [](py::args, py::kwargs) { notImplemented("resetFrame"); });
     m.def("searchMemory", [](py::args, py::kwargs) { notImplemented("searchMemory"); });
     m.def("setBp", [](py::args, py::kwargs) { notImplemented("setBp"); });
@@ -225,12 +205,8 @@ PYBIND11_MODULE(pykd, m)
     m.def("setSignDWord", [](py::args, py::kwargs) { notImplemented("setSignDWord"); });
     m.def("setSignQWord", [](py::args, py::kwargs) { notImplemented("setSignQWord"); });
     m.def("setSignWord", [](py::args, py::kwargs) { notImplemented("setSignWord"); });
-    m.def("setSrcPath", [](py::args, py::kwargs) { notImplemented("setSrcPath"); });
     m.def("setStatusMessage", [](py::args, py::kwargs) { notImplemented("setStatusMessage"); });
-    m.def("setSymSrvDir", [](py::args, py::kwargs) { notImplemented("setSymSrvDir"); });
-    m.def("setSymbolPath", [](py::args, py::kwargs) { notImplemented("setSymbolPath"); });
     m.def("setWord", [](py::args, py::kwargs) { notImplemented("setWord"); });
-    m.def("sizeof", [](py::args, py::kwargs) { notImplemented("sizeof"); });
     m.def("sourceStep", [](py::args, py::kwargs) { notImplemented("sourceStep"); });
     m.def("sourceStepOver", [](py::args, py::kwargs) { notImplemented("sourceStepOver"); });
     m.def("stackAlloc", [](py::args, py::kwargs) { notImplemented("stackAlloc"); });
@@ -661,15 +637,6 @@ PYBIND11_MODULE(pykd, m)
         auto cls = py::class_<T>(m, "symbolProvider");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("symbolProvider()"); return T{}; }));
         cls.def("iter", [](T&, py::args, py::kwargs) { notImplemented("symbolProvider.iter"); });
-    }
-
-    // --- syntheticSymbol ---
-    {
-        using T = Stub_syntheticSymbol;
-        auto cls = py::class_<T>(m, "syntheticSymbol");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("syntheticSymbol()"); return T{}; }));
-        cls.def_property_readonly("moduleBase", [](T&) -> py::object { notImplemented("syntheticSymbol.moduleBase"); });
-        cls.def_property_readonly("symbolId", [](T&) -> py::object { notImplemented("syntheticSymbol.symbolId"); });
     }
 
     // --- systemVersion ---
