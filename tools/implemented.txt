@@ -51,12 +51,15 @@ getSourceLine
 getSP
 getSrcPath
 getSymbolPath
+getSymbolProviderFromSource
 getTargetProcesses
 getThreadId
 getThreadIdByOffset
 getThreadIdBySystemID
 getThreadOffset
 getThreadSystemID
+getTypeInfoProviderFromPdb
+getTypeInfoProviderFromSource
 go
 initialize
 is64bitSystem
@@ -106,6 +109,8 @@ setSymSrvDir
 sizeof
 startProcess
 SymbolException
+symbolIterator
+symbolProvider
 syntheticSymbol
 targetProcess
 targetSystem
@@ -115,3 +120,5 @@ typedVarArray
 typedVarList
 TypeException
 typeInfo
+typeInfoProvider
+typeInfoProviderIterator

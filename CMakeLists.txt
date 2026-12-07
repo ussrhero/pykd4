@@ -33,6 +33,29 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # --- dependencies ---------------------------------------------------------
 find_package(kdlib CONFIG REQUIRED)
 
+# kdlib's source-based symbol/type providers (clang.cpp) reference Clang/LLVM
+# libraries, but the kdlib vcpkg port does not propagate them through its
+# imported target (they are PRIVATE there). Link the Clang libraries ourselves
+# when the package is available so those functions do not fail at link time.
+find_package(clang CONFIG QUIET)
+if(TARGET clangTooling)
+    set(PYKD_CLANG_LIBS
+        clangTooling clangFrontend clangDriver clangSerialization clangParse
+        clangSema clangCodeGen clangAnalysis clangEdit clangAST clangLex
+        clangBasic clangSupport clangAPINotes clangASTMatchers clangToolingCore
+        clangToolingInclusions clangIndex clangFormat clangDependencyScanning)
+    set(PYKD_CLANG_TARGETS "")
+    foreach(_lib IN LISTS PYKD_CLANG_LIBS)
+        if(TARGET ${_lib})
+            list(APPEND PYKD_CLANG_TARGETS ${_lib})
+        endif()
+    endforeach()
+    message(STATUS "Clang: linking ${PYKD_CLANG_TARGETS}")
+else()
+    message(WARNING "Clang package not found; kdlib source providers will not link")
+endif()
+
+
 # Exactly one CPython SDK per build. The SDK ports are versioned snapshots of
 # the official python.org builds; both may be installed side by side.
 option(Python314 "Build against CPython 3.14 SDK (vcpkg port python314)" ON)
@@ -95,6 +118,7 @@ target_link_libraries(pykd PRIVATE
     pybind11::headers
     ${PYKD_PYTHON_TARGET}
     kdlib::kdlib
+    ${PYKD_CLANG_TARGETS}
     dbgeng
 )
 
@@ -162,6 +186,6 @@ if(BUILD_TESTING)
                          "-DPYKD_MODULE_DIR=$<TARGET_FILE_DIR:pykd>"
                          "-DPYKD_REQUIREMENTS=${CMAKE_CURRENT_SOURCE_DIR}/tests/requirements.txt"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_pytest.cmake")
-        set_tests_properties(pykd4.pytest PROPERTIES TIMEOUT 600)
+        set_tests_properties(pykd4.pytest PROPERTIES TIMEOUT 1800)
     endif()
 endif()

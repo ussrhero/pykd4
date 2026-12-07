@@ -69,6 +69,9 @@ void register_process(py::module_& m);
 // Implemented in src/symbols_impl.cpp.
 void register_symbols(py::module_& m);
 
+// Implemented in src/providers_impl.cpp.
+void register_providers(py::module_& m);
+
 void register_implemented(py::module_& m)
 {
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -192,4 +195,5 @@ void register_implemented(py::module_& m)
     register_typedvar(m);
     register_process(m);
     register_symbols(m);
+    register_providers(m);
 }

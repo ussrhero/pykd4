@@ -86,20 +86,12 @@ struct tag_outputFlag;
 using Stub_outputFlag = Stub<tag_outputFlag, Empty>;
 struct tag_stackFrame;
 using Stub_stackFrame = Stub<tag_stackFrame, Empty>;
-struct tag_symbolIterator;
-using Stub_symbolIterator = Stub<tag_symbolIterator, Empty>;
-struct tag_symbolProvider;
-using Stub_symbolProvider = Stub<tag_symbolProvider, Empty>;
 struct tag_systemVersion;
 using Stub_systemVersion = Stub<tag_systemVersion, Empty>;
 struct tag_targetHeap;
 using Stub_targetHeap = Stub<tag_targetHeap, Empty>;
 struct tag_targetHeapIterator;
 using Stub_targetHeapIterator = Stub<tag_targetHeapIterator, Empty>;
-struct tag_typeInfoProvider;
-using Stub_typeInfoProvider = Stub<tag_typeInfoProvider, Empty>;
-struct tag_typeInfoProviderIterator;
-using Stub_typeInfoProviderIterator = Stub<tag_typeInfoProviderIterator, Empty>;
 struct tag_typedVarIterator;
 using Stub_typedVarIterator = Stub<tag_typedVarIterator, Empty>;
 
@@ -153,11 +145,8 @@ PYBIND11_MODULE(pykd, m)
     m.def("getParam", [](py::args, py::kwargs) { notImplemented("getParam"); });
     m.def("getParams", [](py::args, py::kwargs) { notImplemented("getParams"); });
     m.def("getStack", [](py::args, py::kwargs) { notImplemented("getStack"); });
-    m.def("getSymbolProviderFromSource", [](py::args, py::kwargs) { notImplemented("getSymbolProviderFromSource"); });
     m.def("getSystemVersion", [](py::args, py::kwargs) { notImplemented("getSystemVersion"); });
     m.def("getTypeFromSource", [](py::args, py::kwargs) { notImplemented("getTypeFromSource"); });
-    m.def("getTypeInfoProviderFromPdb", [](py::args, py::kwargs) { notImplemented("getTypeInfoProviderFromPdb"); });
-    m.def("getTypeInfoProviderFromSource", [](py::args, py::kwargs) { notImplemented("getTypeInfoProviderFromSource"); });
     m.def("getVaAttributes", [](py::args, py::kwargs) { notImplemented("getVaAttributes"); });
     m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
     m.def("getVaState", [](py::args, py::kwargs) { notImplemented("getVaState"); });
@@ -624,21 +613,6 @@ PYBIND11_MODULE(pykd, m)
         cls.def("switchTo", [](T&, py::args, py::kwargs) { notImplemented("stackFrame.switchTo"); });
     }
 
-    // --- symbolIterator ---
-    {
-        using T = Stub_symbolIterator;
-        auto cls = py::class_<T>(m, "symbolIterator");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("symbolIterator()"); return T{}; }));
-    }
-
-    // --- symbolProvider ---
-    {
-        using T = Stub_symbolProvider;
-        auto cls = py::class_<T>(m, "symbolProvider");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("symbolProvider()"); return T{}; }));
-        cls.def("iter", [](T&, py::args, py::kwargs) { notImplemented("symbolProvider.iter"); });
-    }
-
     // --- systemVersion ---
     {
         using T = Stub_systemVersion;
@@ -664,22 +638,6 @@ PYBIND11_MODULE(pykd, m)
         using T = Stub_targetHeapIterator;
         auto cls = py::class_<T>(m, "targetHeapIterator");
         cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetHeapIterator()"); return T{}; }));
-    }
-
-    // --- typeInfoProvider ---
-    {
-        using T = Stub_typeInfoProvider;
-        auto cls = py::class_<T>(m, "typeInfoProvider");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfoProvider()"); return T{}; }));
-        cls.def("getTypeByName", [](T&, py::args, py::kwargs) { notImplemented("typeInfoProvider.getTypeByName"); });
-        cls.def("typeIterator", [](T&, py::args, py::kwargs) { notImplemented("typeInfoProvider.typeIterator"); });
-    }
-
-    // --- typeInfoProviderIterator ---
-    {
-        using T = Stub_typeInfoProviderIterator;
-        auto cls = py::class_<T>(m, "typeInfoProviderIterator");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typeInfoProviderIterator()"); return T{}; }));
     }
 
     // --- typedVarIterator ---
