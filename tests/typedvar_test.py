@@ -105,3 +105,30 @@ def test_methods(class_child):
 def test_call_not_ported(class_child):
     with pytest.raises(NotImplementedError):
         class_child.call()
+
+
+def test_module_typed_var(targetapp_module, class_child):
+    assert targetapp_module.typedVar("g_classChild").type().name() == "classChild"
+    by_address = targetapp_module.typedVar(class_child.getAddress())
+    assert by_address.type().name() == "classChild"
+
+
+def test_typed_var_array(targetapp_module, class_child):
+    address = class_child.getAddress()
+    from_module = targetapp_module.typedVarArray(address, "classChild", 2)
+    assert len(from_module) == 2
+    assert from_module[0].type().name() == "classChild"
+
+    from_module_function = pykd.typedVarArray(address, "classChild", 2)
+    assert len(from_module_function) == 2
+
+
+def test_containing_record(targetapp_module, class_child):
+    field_address = class_child.m_childField.getAddress()
+
+    record = pykd.containingRecord(field_address, "classChild", "m_childField")
+    assert record.type().name() == "classChild"
+    assert record.getAddress() == class_child.getAddress()
+
+    module_record = targetapp_module.containingRecord(field_address, "classChild", "m_childField")
+    assert module_record.getAddress() == class_child.getAddress()

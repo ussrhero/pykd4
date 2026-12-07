@@ -24,6 +24,10 @@ struct PyTypeInfo
     kdlib::TypeInfoPtr type;
 };
 
+struct BaseTypesTag
+{
+};
+
 PyTypeInfo wrap(const kdlib::TypeInfoPtr& type)
 {
     return PyTypeInfo{type};
@@ -209,4 +213,55 @@ void register_typeinfo(py::module_& m)
         py::arg("returnType"),
         py::arg("callingConvention") = static_cast<int>(kdlib::CallConv_NearC),
         "Create a synthetic function type");
+
+    // Base type constants: baseTypes.Int4B is a typeInfo for kdlib::loadType("Int4B").
+    auto baseTypes = py::class_<BaseTypesTag>(m, "baseTypes", "base types enumeration");
+    baseTypes.def_property_readonly_static("UInt1B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"UInt1B"));
+    });
+    baseTypes.def_property_readonly_static("UInt2B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"UInt2B"));
+    });
+    baseTypes.def_property_readonly_static("UInt4B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"UInt4B"));
+    });
+    baseTypes.def_property_readonly_static("UInt8B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"UInt8B"));
+    });
+    baseTypes.def_property_readonly_static("Int1B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Int1B"));
+    });
+    baseTypes.def_property_readonly_static("Int2B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Int2B"));
+    });
+    baseTypes.def_property_readonly_static("Int4B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Int4B"));
+    });
+    baseTypes.def_property_readonly_static("Int8B", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Int8B"));
+    });
+    baseTypes.def_property_readonly_static("Long", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Long"));
+    });
+    baseTypes.def_property_readonly_static("ULong", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"ULong"));
+    });
+    baseTypes.def_property_readonly_static("Bool", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Bool"));
+    });
+    baseTypes.def_property_readonly_static("Char", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Char"));
+    });
+    baseTypes.def_property_readonly_static("WChar", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"WChar"));
+    });
+    baseTypes.def_property_readonly_static("VoidPtr", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Void*"));
+    });
+    baseTypes.def_property_readonly_static("Float", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Float"));
+    });
+    baseTypes.def_property_readonly_static("Double", [](py::object) {
+        return makeTypeInfoObject(kdlib::loadType(L"Double"));
+    });
 }

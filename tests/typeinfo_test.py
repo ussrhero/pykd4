@@ -107,3 +107,11 @@ def test_synthetic_struct(child_type):
 def test_get_typed_var_not_ported(child_type):
     with pytest.raises(NotImplementedError):
         child_type.getTypedVar(None)
+
+
+def test_base_types():
+    assert pykd.baseTypes.Int4B.name() == "Int4B"
+    assert pykd.baseTypes.Int4B.size() == 4
+    assert pykd.baseTypes.UInt8B.size() == 8
+    assert pykd.baseTypes.Char.size() == 1
+    assert pykd.baseTypes.VoidPtr.isPointer() is True

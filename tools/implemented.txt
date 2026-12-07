@@ -1,6 +1,8 @@
 ﻿addr64
+baseTypes
 CallException
 compareMemory
+containingRecord
 CPUException
 createStruct
 createUnion
@@ -41,5 +43,7 @@ numVariant
 startProcess
 SymbolException
 typedVar
+typedVarArray
+typedVarList
 TypeException
 typeInfo

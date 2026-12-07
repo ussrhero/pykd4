@@ -44,8 +44,6 @@ struct tag_Location;
 using Stub_Location = Stub<tag_Location, Empty>;
 struct tag_ProcessDebugOptions;
 using Stub_ProcessDebugOptions = Stub<tag_ProcessDebugOptions, Empty>;
-struct tag_baseTypes;
-using Stub_baseTypes = Stub<tag_baseTypes, Empty>;
 struct tag_breakpoint;
 using Stub_breakpoint = Stub<tag_breakpoint, Empty>;
 struct tag_breakpointAccess;
@@ -145,7 +143,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("callFunctionRaw", [](py::args, py::kwargs) { notImplemented("callFunctionRaw"); });
     m.def("changeDebugOptions", [](py::args, py::kwargs) { notImplemented("changeDebugOptions"); });
     m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
-    m.def("containingRecord", [](py::args, py::kwargs) { notImplemented("containingRecord"); });
     m.def("currentTime", [](py::args, py::kwargs) { notImplemented("currentTime"); });
     m.def("dbgCommand", [](py::args, py::kwargs) { notImplemented("dbgCommand"); });
     m.def("dinput", [](py::args, py::kwargs) { notImplemented("dinput"); });
@@ -291,8 +288,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("switchCPUMode", [](py::args, py::kwargs) { notImplemented("switchCPUMode"); });
     m.def("systemUptime", [](py::args, py::kwargs) { notImplemented("systemUptime"); });
     m.def("trace", [](py::args, py::kwargs) { notImplemented("trace"); });
-    m.def("typedVarArray", [](py::args, py::kwargs) { notImplemented("typedVarArray"); });
-    m.def("typedVarList", [](py::args, py::kwargs) { notImplemented("typedVarList"); });
     m.def("writeBytes", [](py::args, py::kwargs) { notImplemented("writeBytes"); });
     m.def("writeCStr", [](py::args, py::kwargs) { notImplemented("writeCStr"); });
     m.def("writeDWords", [](py::args, py::kwargs) { notImplemented("writeDWords"); });
@@ -371,29 +366,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("DebugChildren") = py::int_(4);
         cls.attr("Default") = py::int_(1);
         cls.attr("NoDebugHeap") = py::int_(8);
-    }
-
-    // --- baseTypes ---
-    {
-        using T = Stub_baseTypes;
-        auto cls = py::class_<T>(m, "baseTypes");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("baseTypes()"); return T{}; }));
-        cls.def_property_readonly("Bool", [](T&) -> py::object { notImplemented("baseTypes.Bool"); });
-        cls.def_property_readonly("Char", [](T&) -> py::object { notImplemented("baseTypes.Char"); });
-        cls.def_property_readonly("Double", [](T&) -> py::object { notImplemented("baseTypes.Double"); });
-        cls.def_property_readonly("Float", [](T&) -> py::object { notImplemented("baseTypes.Float"); });
-        cls.def_property_readonly("Int1B", [](T&) -> py::object { notImplemented("baseTypes.Int1B"); });
-        cls.def_property_readonly("Int2B", [](T&) -> py::object { notImplemented("baseTypes.Int2B"); });
-        cls.def_property_readonly("Int4B", [](T&) -> py::object { notImplemented("baseTypes.Int4B"); });
-        cls.def_property_readonly("Int8B", [](T&) -> py::object { notImplemented("baseTypes.Int8B"); });
-        cls.def_property_readonly("Long", [](T&) -> py::object { notImplemented("baseTypes.Long"); });
-        cls.def_property_readonly("UInt1B", [](T&) -> py::object { notImplemented("baseTypes.UInt1B"); });
-        cls.def_property_readonly("UInt2B", [](T&) -> py::object { notImplemented("baseTypes.UInt2B"); });
-        cls.def_property_readonly("UInt4B", [](T&) -> py::object { notImplemented("baseTypes.UInt4B"); });
-        cls.def_property_readonly("UInt8B", [](T&) -> py::object { notImplemented("baseTypes.UInt8B"); });
-        cls.def_property_readonly("ULong", [](T&) -> py::object { notImplemented("baseTypes.ULong"); });
-        cls.def_property_readonly("VoidPtr", [](T&) -> py::object { notImplemented("baseTypes.VoidPtr"); });
-        cls.def_property_readonly("WChar", [](T&) -> py::object { notImplemented("baseTypes.WChar"); });
     }
 
     // --- breakpoint ---

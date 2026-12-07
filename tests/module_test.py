@@ -88,7 +88,9 @@ def test_module_str(targetapp_module):
     assert "Image:" in text
 
 
-def test_module_type_and_stub_parts(targetapp_module):
+def test_module_type_and_typed_var(targetapp_module):
     assert targetapp_module.type("classChild").name() == "classChild"
-    with pytest.raises(NotImplementedError):
-        targetapp_module.typedVar(0)
+    var = targetapp_module.typedVar("g_classChild")
+    assert var.type().name() == "classChild"
+    by_address = targetapp_module.typedVar(var.getAddress())
+    assert by_address.type().name() == "classChild"

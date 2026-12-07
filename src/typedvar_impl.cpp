@@ -101,6 +101,14 @@ py::object makeTypedVarObject(const kdlib::TypedVarPtr& var)
     return py::cast(wrap(var));
 }
 
+py::list makeTypedVarListObject(const kdlib::TypedVarList& vars)
+{
+    py::list result;
+    for (const auto& var : vars)
+        result.append(wrap(var));
+    return result;
+}
+
 void register_typedvar(py::module_& m)
 {
     py::class_<PyTypedVar>(m, "typedVar",
@@ -219,4 +227,34 @@ void register_typedvar(py::module_& m)
              }, py::arg("index"))
         .def("__len__", [](PyTypedVar& self) { return self.var->getElementCount(); })
         .def("__str__", [](PyTypedVar& self) { return self.var->str(); });
+
+    // Free functions: linked lists and counted arrays of typedVar.
+    m.def(
+        "typedVarList",
+        [](unsigned long long address, const std::wstring& typeName,
+           const std::wstring& fieldName) {
+            return makeTypedVarListObject(kdlib::loadTypedVarList(
+                static_cast<kdlib::MEMOFFSET_64>(address), typeName, fieldName));
+        },
+        py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+        "Return a list of typedVar instances for a linked list in the target memory");
+
+    m.def(
+        "typedVarArray",
+        [](unsigned long long address, const std::wstring& typeName, size_t count) {
+            return makeTypedVarListObject(kdlib::loadTypedVarArray(
+                static_cast<kdlib::MEMOFFSET_64>(address), typeName, count));
+        },
+        py::arg("offset"), py::arg("typeName"), py::arg("count"),
+        "Return a list of typedVar instances for a counted array in the target memory");
+
+    m.def(
+        "containingRecord",
+        [](unsigned long long address, const std::wstring& typeName,
+           const std::wstring& fieldName) {
+            return wrap(kdlib::containingRecord(
+                static_cast<kdlib::MEMOFFSET_64>(address), typeName, fieldName));
+        },
+        py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+        "Return typedVar for the record that contains the given field address");
 }

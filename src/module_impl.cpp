@@ -18,6 +18,10 @@ namespace py = pybind11;
 // Implemented in src/typeinfo_impl.cpp.
 py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type);
 
+// Implemented in src/typedvar_impl.cpp.
+py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
+py::list makeTypedVarListObject(const kdlib::TypedVarList& vars);
+
 namespace {
 
 [[noreturn]] void notImplemented(const char* what)
@@ -148,12 +152,43 @@ void register_module(py::module_& m)
                 return makeTypeInfoObject(kdlib::loadType(self.module->getSymbolScope(), name));
              },
              py::arg("typeName"), "Return typeInfo class by type name")
-        .def("typedVar", [](PyModule&, py::args, py::kwargs) { notImplemented("module.typedVar"); })
-        .def("typedVarList", [](PyModule&, py::args, py::kwargs) { notImplemented("module.typedVarList"); })
-        .def("typedVarArray", [](PyModule&, py::args, py::kwargs) { notImplemented("module.typedVarArray"); })
-        .def("containingRecord", [](PyModule&, py::args, py::kwargs) {
-                notImplemented("module.containingRecord");
-             })
+        .def("typedVar", [](PyModule& self, unsigned long long offset) {
+                return makeTypedVarObject(self.module->getTypedVarByAddr(
+                    static_cast<kdlib::MEMOFFSET_64>(offset)));
+             },
+             py::arg("offset"), "Return a typedVar class instance by address")
+        .def("typedVar", [](PyModule& self, const std::wstring& symbolName) {
+                return makeTypedVarObject(self.module->getTypedVarByName(symbolName));
+             },
+             py::arg("symbolName"), "Return a typedVar class instance by symbol name")
+        .def("typedVar", [](PyModule& self, const std::wstring& symbolName,
+                            const std::wstring& prototype) {
+                return makeTypedVarObject(
+                    self.module->getTypedVarWithPrototype(symbolName, prototype));
+             },
+             py::arg("symbolName"), py::arg("prototype"),
+             "Return a typedVar class instance with the given prototype")
+        .def("typedVarList", [](PyModule& self, unsigned long long offset,
+                                const std::wstring& typeName, const std::wstring& fieldName) {
+                return makeTypedVarListObject(self.module->loadTypedVarList(
+                    static_cast<kdlib::MEMOFFSET_64>(offset), typeName, fieldName));
+             },
+             py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+             "Return a list of typedVar instances for a linked list in the target memory")
+        .def("typedVarArray", [](PyModule& self, unsigned long long offset,
+                                 const std::wstring& typeName, size_t count) {
+                return makeTypedVarListObject(self.module->loadTypedVarArray(
+                    static_cast<kdlib::MEMOFFSET_64>(offset), typeName, count));
+             },
+             py::arg("offset"), py::arg("typeName"), py::arg("count"),
+             "Return a list of typedVar instances for a counted array in the target memory")
+        .def("containingRecord", [](PyModule& self, unsigned long long offset,
+                                    const std::wstring& typeName, const std::wstring& fieldName) {
+                return makeTypedVarObject(self.module->containingRecord(
+                    static_cast<kdlib::MEMOFFSET_64>(offset), typeName, fieldName));
+             },
+             py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+             "Return typedVar for the record that contains the given field address")
         .def("getFixedFileInfo", [](PyModule&) { notImplemented("module.getFixedFileInfo"); })
         .def("isInteger", [](PyModule&) { notImplemented("module.isInteger"); })
 
