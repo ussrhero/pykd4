@@ -74,7 +74,7 @@ def test_enum_constants_match_reference():
 
 def test_function_stub_raises_not_implemented():
     with pytest.raises(NotImplementedError):
-        pykd.dprint("not implemented yet")
+        pykd.getLocalProcesses()
 
 
 def test_class_constructor_stub_raises_not_implemented():

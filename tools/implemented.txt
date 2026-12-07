@@ -15,11 +15,21 @@ CPUException
 createStruct
 createUnion
 currentTime
+dbgCommand
 DbgException
+debugEvent
 defineFunction
 deinitialize
 detachAllProcesses
 detachProcess
+din
+dinput
+dout
+dprint
+dprintln
+evalExpr
+exceptionInfo
+expr
 findSymbol
 findSymbolAndDisp
 getCurrentProcess
@@ -35,6 +45,8 @@ getFrameNumber
 getImplicitProcess
 getImplicitThread
 getIP
+getLastEvent
+getLastException
 getLocal
 getLocals
 getModulesList
@@ -42,6 +54,7 @@ getNumberProcesses
 getNumberRegisters
 getNumberThreads
 getOffset
+getOutputMask
 getParam
 getParams
 getProcessExeName
@@ -59,6 +72,7 @@ getSrcPath
 getStack
 getSymbolPath
 getSymbolProviderFromSource
+getSystemVersion
 getTargetProcesses
 getThreadId
 getThreadIdByOffset
@@ -114,8 +128,10 @@ setFrame
 setImplicitProcess
 setImplicitThread
 setIP
+setOutputMask
 setSP
 setSrcPath
+setStatusMessage
 setSymbolPath
 setSymSrvDir
 sizeof
@@ -127,6 +143,7 @@ SymbolException
 symbolIterator
 symbolProvider
 syntheticSymbol
+systemVersion
 targetProcess
 targetSystem
 targetThread

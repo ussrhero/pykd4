@@ -52,16 +52,10 @@ struct tag_callingConvention;
 using Stub_callingConvention = Stub<tag_callingConvention, Empty>;
 struct tag_cpu;
 using Stub_cpu = Stub<tag_cpu, Empty>;
-struct tag_debugEvent;
-using Stub_debugEvent = Stub<tag_debugEvent, Empty>;
 struct tag_debugOptions;
 using Stub_debugOptions = Stub<tag_debugOptions, Empty>;
-struct tag_din;
-using Stub_din = Stub<tag_din, Empty>;
 struct tag_disasm;
 using Stub_disasm = Stub<tag_disasm, Empty>;
-struct tag_dout;
-using Stub_dout = Stub<tag_dout, Empty>;
 struct tag_dumpFormat;
 using Stub_dumpFormat = Stub<tag_dumpFormat, Empty>;
 struct tag_dumpType;
@@ -72,8 +66,6 @@ struct tag_eventResult;
 using Stub_eventResult = Stub<tag_eventResult, Empty>;
 struct tag_eventType;
 using Stub_eventType = Stub<tag_eventType, Empty>;
-struct tag_exceptionInfo;
-using Stub_exceptionInfo = Stub<tag_exceptionInfo, Empty>;
 struct tag_executionStatus;
 using Stub_executionStatus = Stub<tag_executionStatus, Empty>;
 struct tag_memoryProtect;
@@ -84,8 +76,6 @@ struct tag_memoryType;
 using Stub_memoryType = Stub<tag_memoryType, Empty>;
 struct tag_outputFlag;
 using Stub_outputFlag = Stub<tag_outputFlag, Empty>;
-struct tag_systemVersion;
-using Stub_systemVersion = Stub<tag_systemVersion, Empty>;
 struct tag_targetHeap;
 using Stub_targetHeap = Stub<tag_targetHeap, Empty>;
 struct tag_targetHeapIterator;
@@ -117,13 +107,7 @@ PYBIND11_MODULE(pykd, m)
     m.def("callFunctionRaw", [](py::args, py::kwargs) { notImplemented("callFunctionRaw"); });
     m.def("changeDebugOptions", [](py::args, py::kwargs) { notImplemented("changeDebugOptions"); });
     m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
-    m.def("dbgCommand", [](py::args, py::kwargs) { notImplemented("dbgCommand"); });
-    m.def("dinput", [](py::args, py::kwargs) { notImplemented("dinput"); });
-    m.def("dprint", [](py::args, py::kwargs) { notImplemented("dprint"); });
-    m.def("dprintln", [](py::args, py::kwargs) { notImplemented("dprintln"); });
     m.def("enumTagged", [](py::args, py::kwargs) { notImplemented("enumTagged"); });
-    m.def("evalExpr", [](py::args, py::kwargs) { notImplemented("evalExpr"); });
-    m.def("expr", [](py::args, py::kwargs) { notImplemented("expr"); });
     m.def("findMemoryRegion", [](py::args, py::kwargs) { notImplemented("findMemoryRegion"); });
     m.def("getBp", [](py::args, py::kwargs) { notImplemented("getBp"); });
     m.def("getCPUMode", [](py::args, py::kwargs) { notImplemented("getCPUMode"); });
@@ -131,12 +115,8 @@ PYBIND11_MODULE(pykd, m)
     m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
     m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
     m.def("getHostProcessPath", [](py::args, py::kwargs) { notImplemented("getHostProcessPath"); });
-    m.def("getLastEvent", [](py::args, py::kwargs) { notImplemented("getLastEvent"); });
-    m.def("getLastException", [](py::args, py::kwargs) { notImplemented("getLastException"); });
     m.def("getLocalProcesses", [](py::args, py::kwargs) { notImplemented("getLocalProcesses"); });
     m.def("getNumberBreakpoints", [](py::args, py::kwargs) { notImplemented("getNumberBreakpoints"); });
-    m.def("getOutputMask", [](py::args, py::kwargs) { notImplemented("getOutputMask"); });
-    m.def("getSystemVersion", [](py::args, py::kwargs) { notImplemented("getSystemVersion"); });
     m.def("getTypeFromSource", [](py::args, py::kwargs) { notImplemented("getTypeFromSource"); });
     m.def("getVaAttributes", [](py::args, py::kwargs) { notImplemented("getVaAttributes"); });
     m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
@@ -172,7 +152,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("setDWord", [](py::args, py::kwargs) { notImplemented("setDWord"); });
     m.def("setDouble", [](py::args, py::kwargs) { notImplemented("setDouble"); });
     m.def("setFloat", [](py::args, py::kwargs) { notImplemented("setFloat"); });
-    m.def("setOutputMask", [](py::args, py::kwargs) { notImplemented("setOutputMask"); });
     m.def("setPtr", [](py::args, py::kwargs) { notImplemented("setPtr"); });
     m.def("setQWord", [](py::args, py::kwargs) { notImplemented("setQWord"); });
     m.def("setReg", [](py::args, py::kwargs) { notImplemented("setReg"); });
@@ -180,7 +159,6 @@ PYBIND11_MODULE(pykd, m)
     m.def("setSignDWord", [](py::args, py::kwargs) { notImplemented("setSignDWord"); });
     m.def("setSignQWord", [](py::args, py::kwargs) { notImplemented("setSignQWord"); });
     m.def("setSignWord", [](py::args, py::kwargs) { notImplemented("setSignWord"); });
-    m.def("setStatusMessage", [](py::args, py::kwargs) { notImplemented("setStatusMessage"); });
     m.def("setWord", [](py::args, py::kwargs) { notImplemented("setWord"); });
     m.def("sourceStep", [](py::args, py::kwargs) { notImplemented("sourceStep"); });
     m.def("sourceStepOver", [](py::args, py::kwargs) { notImplemented("sourceStepOver"); });
@@ -334,16 +312,6 @@ PYBIND11_MODULE(pykd, m)
         cls.def_property_readonly("sp", [](T&) -> py::object { notImplemented("cpu.sp"); });
     }
 
-    // --- debugEvent ---
-    {
-        using T = Stub_debugEvent;
-        auto cls = py::class_<T>(m, "debugEvent");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("debugEvent()"); return T{}; }));
-        cls.def_property_readonly("process", [](T&) -> py::object { notImplemented("debugEvent.process"); });
-        cls.def_property_readonly("thread", [](T&) -> py::object { notImplemented("debugEvent.thread"); });
-        cls.def_property_readonly("type", [](T&) -> py::object { notImplemented("debugEvent.type"); });
-    }
-
     // --- debugOptions ---
     {
         using T = Stub_debugOptions;
@@ -357,16 +325,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("FinalBreak") = py::int_(64);
         cls.attr("InitialBreak") = py::int_(32);
         cls.attr("PreferDml") = py::int_(262144);
-    }
-
-    // --- din ---
-    {
-        using T = Stub_din;
-        auto cls = py::class_<T>(m, "din");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("din()"); return T{}; }));
-        cls.def_property_readonly("closed", [](T&) -> py::object { notImplemented("din.closed"); });
-        cls.def_property_readonly("encoding", [](T&) -> py::object { notImplemented("din.encoding"); });
-        cls.def("readline", [](T&, py::args, py::kwargs) { notImplemented("din.readline"); });
     }
 
     // --- disasm ---
@@ -387,19 +345,6 @@ PYBIND11_MODULE(pykd, m)
         cls.def("opcode", [](T&, py::args, py::kwargs) { notImplemented("disasm.opcode"); });
         cls.def("opmnemo", [](T&, py::args, py::kwargs) { notImplemented("disasm.opmnemo"); });
         cls.def("reset", [](T&, py::args, py::kwargs) { notImplemented("disasm.reset"); });
-    }
-
-    // --- dout ---
-    {
-        using T = Stub_dout;
-        auto cls = py::class_<T>(m, "dout");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("dout()"); return T{}; }));
-        cls.def_property_readonly("closed", [](T&) -> py::object { notImplemented("dout.closed"); });
-        cls.def_property_readonly("encoding", [](T&) -> py::object { notImplemented("dout.encoding"); });
-        cls.def("flush", [](T&, py::args, py::kwargs) { notImplemented("dout.flush"); });
-        cls.def("isatty", [](T&, py::args, py::kwargs) { notImplemented("dout.isatty"); });
-        cls.def("write", [](T&, py::args, py::kwargs) { notImplemented("dout.write"); });
-        cls.def("writedml", [](T&, py::args, py::kwargs) { notImplemented("dout.writedml"); });
     }
 
     // --- dumpFormat ---
@@ -494,19 +439,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("UnloadModule") = py::int_(8);
     }
 
-    // --- exceptionInfo ---
-    {
-        using T = Stub_exceptionInfo;
-        auto cls = py::class_<T>(m, "exceptionInfo");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("exceptionInfo()"); return T{}; }));
-        cls.def_property_readonly("exceptionAddress", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionAddress"); });
-        cls.def_property_readonly("exceptionCode", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionCode"); });
-        cls.def_property_readonly("exceptionFlags", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionFlags"); });
-        cls.def_property_readonly("exceptionRecord", [](T&) -> py::object { notImplemented("exceptionInfo.exceptionRecord"); });
-        cls.def_property_readonly("firstChance", [](T&) -> py::object { notImplemented("exceptionInfo.firstChance"); });
-        cls.def_property_readonly("parameters", [](T&) -> py::object { notImplemented("exceptionInfo.parameters"); });
-    }
-
     // --- executionStatus ---
     {
         using T = Stub_executionStatus;
@@ -570,18 +502,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("Symbols") = py::int_(512);
         cls.attr("Verbose") = py::int_(8);
         cls.attr("Warning") = py::int_(4);
-    }
-
-    // --- systemVersion ---
-    {
-        using T = Stub_systemVersion;
-        auto cls = py::class_<T>(m, "systemVersion");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("systemVersion()"); return T{}; }));
-        cls.def_property_readonly("buildNumber", [](T&) -> py::object { notImplemented("systemVersion.buildNumber"); });
-        cls.def_property_readonly("buildString", [](T&) -> py::object { notImplemented("systemVersion.buildString"); });
-        cls.def_property_readonly("servicePack", [](T&) -> py::object { notImplemented("systemVersion.servicePack"); });
-        cls.def_property_readonly("win32Major", [](T&) -> py::object { notImplemented("systemVersion.win32Major"); });
-        cls.def_property_readonly("win32Minor", [](T&) -> py::object { notImplemented("systemVersion.win32Minor"); });
     }
 
     // --- targetHeap ---

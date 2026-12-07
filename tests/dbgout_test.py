@@ -1,0 +1,81 @@
+"""Tests for pykd output, last event/exception and systemVersion (batch 6).
+
+Real debugger output (dprint/dprintln) must be checked under a debugger; the
+in-process checks here only guarantee the calls are wired to kdlib and do not
+raise. Verifying the printed text via cdb needs pykd-ext built for Python 3.14
+(release 2.0.0.24 crashes on 3.14, see docs/PORTING.md).
+"""
+
+import pytest
+
+import pykd
+
+
+@pytest.fixture(scope="module")
+def targetapp_module(targetapp_exe):
+    try:
+        pykd.initialize()
+    except pykd.DbgException:
+        pass
+
+    pykd.startProcess(str(targetapp_exe))
+    pykd.go()
+    module = pykd.module("targetapp")
+    module.reload()
+    try:
+        yield module
+    finally:
+        try:
+            pykd.killProcess()
+        except Exception:  # noqa: BLE001 - cleanup best effort
+            pass
+
+
+def test_dprint_does_not_raise(targetapp_module):
+    pykd.dprint("pykd4 dprint test")
+    pykd.dprintln("pykd4 dprintln test")
+    pykd.setStatusMessage("pykd4 status")
+
+
+def test_dbg_command(targetapp_module):
+    # kdlib returns the captured output only when suppressOutput is True;
+    # otherwise the text goes straight to the debugger clients.
+    output = pykd.dbgCommand("lm", True)
+    assert "targetapp" in output.lower()
+    assert pykd.dbgCommand("lm", False) == ""
+
+
+def test_system_version():
+    version = pykd.getSystemVersion()
+    assert version.win32Major >= 6
+    assert version.buildNumber > 0
+    assert version.buildString
+    assert str(version).startswith("Windows")
+
+
+def test_last_event(targetapp_module):
+    event = pykd.getLastEvent()
+    assert isinstance(event.type, int)
+    assert isinstance(event.process, int)
+    assert isinstance(event.thread, int)
+
+
+def test_last_exception(targetapp_module):
+    info = pykd.getLastException()
+    assert isinstance(info.firstChance, bool)
+    assert info.exceptionCode > 0
+    assert info.exceptionAddress > 0
+    assert isinstance(info.parameters, list)
+
+
+def test_output_streams_are_registered():
+    assert hasattr(pykd.dout, "write")
+    assert hasattr(pykd.dout, "writedml")
+    assert hasattr(pykd.din, "readline")
+
+
+def test_not_ported_parts_raise():
+    with pytest.raises(NotImplementedError):
+        pykd.expr("1 + 1")
+    with pytest.raises(NotImplementedError):
+        pykd.getOutputMask()
