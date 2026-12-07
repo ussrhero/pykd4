@@ -84,3 +84,31 @@ def test_session_functions(live):
     assert pykd.getSP() > 0
     assert pykd.getFP() >= 0
     assert len(pykd.getTargetProcesses()) == pykd.getNumberProcesses()
+
+
+def test_extended_session_functions(live):
+    _system, process = live
+    thread = process.currentThread()
+
+    assert pykd.getProcessId(0) == process.id
+    assert isinstance(pykd.getThreadId(0), int)
+    assert pykd.getCurrentProcess() > 0
+    assert pykd.getCurrentThread() > 0
+    assert pykd.getProcessSystemID(process.id) == process.systemID
+    assert pykd.getThreadSystemID(thread.id) == thread.systemID
+    assert pykd.getProcessOffset(process.id) == process.peb
+    assert pykd.getThreadOffset(thread.id) == thread.teb
+    assert pykd.getImplicitProcess() > 0
+    assert pykd.getImplicitThread() > 0
+    assert len(pykd.getModulesList()) == process.getNumberModules()
+    assert len(pykd.getProcessThreads()) == process.getNumberThreads()
+
+    current_ip = pykd.getIP()
+    pykd.setIP(current_ip)
+    assert pykd.getIP() == current_ip
+
+
+def test_number_registers_is_not_implemented_in_kdlib():
+    # kdlib raises ImplementException; the reference pykd surfaces it as DbgException.
+    with pytest.raises(pykd.DbgException):
+        pykd.getNumberRegisters()

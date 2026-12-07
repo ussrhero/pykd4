@@ -289,4 +289,95 @@ void register_process(py::module_& m)
                 result.append(makeTargetProcessObject(kdlib::TargetProcess::getByIndex(i)));
             return result;
          });
+
+    // --- remaining process/thread/session functions -----------------------
+    m.def("getProcessId", [](unsigned long index) {
+            return kdlib::getProcessIdByIndex(index);
+         }, py::arg("index"));
+    m.def("getProcessIdBySystemID", [](unsigned long pid) {
+            return kdlib::getProcessIdBySystemId(pid);
+         }, py::arg("systemID"));
+    m.def("getProcessSystemID", [](long long id) {
+            return kdlib::getProcessSystemId(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
+         }, py::arg("Id") = -1);
+    m.def("getProcessOffset", [](long long id) {
+            return static_cast<unsigned long long>(
+                kdlib::getProcessOffset(static_cast<kdlib::PROCESS_DEBUG_ID>(id)));
+         }, py::arg("Id") = -1);
+    m.def("getCurrentProcess", []() {
+            return static_cast<unsigned long long>(kdlib::getCurrentProcess());
+         });
+    m.def("setCurrentProcess", [](unsigned long long offset) {
+            kdlib::setCurrentProcess(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+    m.def("setCurrentProcessId", [](unsigned long id) { kdlib::setCurrentProcessById(id); },
+          py::arg("id"));
+    m.def("getImplicitProcess", []() {
+            return static_cast<unsigned long long>(kdlib::getImplicitProcessOffset());
+         });
+    m.def("setImplicitProcess", [](unsigned long long offset) {
+            kdlib::setImplicitProcess(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+    m.def("getProcessThreads", []() {
+            py::list result;
+            auto process = kdlib::TargetProcess::getCurrent();
+            for (unsigned long i = 0; i < process->getNumberThreads(); ++i)
+                result.append(process->getThreadByIndex(i)->getId());
+            return result;
+         });
+
+    m.def("getThreadId", [](unsigned long index) {
+            return kdlib::getThreadIdByIndex(index);
+         }, py::arg("index"));
+    m.def("getThreadIdByOffset", [](unsigned long long offset) {
+            return kdlib::getThreadIdByOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+    m.def("getThreadIdBySystemID", [](long long tid) {
+            return kdlib::getThreadIdBySystemId(static_cast<kdlib::THREAD_ID>(tid));
+         }, py::arg("systemID") = -1);
+    m.def("getThreadSystemID", [](long long id) {
+            return kdlib::getThreadSystemId(static_cast<kdlib::THREAD_DEBUG_ID>(id));
+         }, py::arg("id") = -1);
+    m.def("getThreadOffset", [](long long id) {
+            return static_cast<unsigned long long>(
+                kdlib::getThreadOffset(static_cast<kdlib::THREAD_DEBUG_ID>(id)));
+         }, py::arg("id") = -1);
+    m.def("getCurrentThread", []() {
+            return static_cast<unsigned long long>(kdlib::getCurrentThread());
+         });
+    m.def("setCurrentThread", [](unsigned long long offset) {
+            kdlib::setCurrentThread(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+    m.def("setCurrentThreadId", [](unsigned long id) { kdlib::setCurrentThreadById(id); },
+          py::arg("id"));
+    m.def("getImplicitThread", []() {
+            return static_cast<unsigned long long>(kdlib::getImplicitThreadOffset());
+         });
+    m.def("setImplicitThread", [](unsigned long long offset) {
+            kdlib::setImplicitThread(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+
+    m.def("getModulesList", []() {
+            py::list result;
+            auto process = kdlib::TargetProcess::getCurrent();
+            if (!process)
+                return result;
+            for (unsigned long i = 0; i < process->getNumberModules(); ++i)
+                result.append(makeModuleObject(process->getModuleByIndex(i)));
+            return result;
+         });
+    m.def("getNumberRegisters", []() {
+            return kdlib::TargetThread::getCurrent()->getNumberRegisters();
+         });
+    m.def("breakin", []() { kdlib::targetBreak(); });
+
+    m.def("setIP", [](unsigned long long offset) {
+            kdlib::setInstructionOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+    m.def("setSP", [](unsigned long long offset) {
+            kdlib::setStackOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
+    m.def("setFP", [](unsigned long long offset) {
+            kdlib::setFrameOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
+         }, py::arg("offset"));
 }
