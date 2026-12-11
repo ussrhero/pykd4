@@ -15,6 +15,9 @@ namespace py = pybind11;
 // Implemented in src/module_impl.cpp.
 py::object makeModuleObject(const kdlib::ModulePtr& module);
 
+// Implemented in src/breakpoint_impl.cpp.
+py::object makeBreakpointObject(const kdlib::BreakpointPtr& bp);
+
 namespace {
 
 [[noreturn]] void notImplemented(const char* what)
@@ -142,11 +145,14 @@ void register_process(py::module_& m)
         .def("getNumberBreakpoints", [](PyTargetProcess& self) {
                 return self.process->getNumberBreakpoints();
              })
-        .def("getBreakpoint", [](PyTargetProcess&, unsigned long) -> py::object {
-                notImplemented("targetProcess.getBreakpoint");
+        .def("getBreakpoint", [](PyTargetProcess& self, unsigned long index) -> py::object {
+                return makeBreakpointObject(self.process->getBreakpoint(index));
              }, py::arg("index"))
-        .def("breakpoints", [](PyTargetProcess&) -> py::object {
-                notImplemented("targetProcess.breakpoints");
+        .def("breakpoints", [](PyTargetProcess& self) {
+                py::list result;
+                for (unsigned long i = 0; i < self.process->getNumberBreakpoints(); ++i)
+                    result.append(makeBreakpointObject(self.process->getBreakpoint(i)));
+                return result;
              })
         .def("getManagedHeap", [](PyTargetProcess&) -> py::object {
                 notImplemented("targetProcess.getManagedHeap");

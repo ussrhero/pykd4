@@ -7,6 +7,7 @@ attachKernel
 attachProcess
 baseTypes
 breakin
+breakpoint
 CallException
 callExt
 compareMemory
@@ -33,6 +34,7 @@ exceptionInfo
 expr
 findSymbol
 findSymbolAndDisp
+getBp
 getCurrentProcess
 getCurrentProcessId
 getCurrentThread
@@ -51,6 +53,7 @@ getLastException
 getLocal
 getLocals
 getModulesList
+getNumberBreakpoints
 getNumberProcesses
 getNumberRegisters
 getNumberThreads
@@ -116,10 +119,13 @@ numVariant
 pageSize
 popStack
 pushStack
+removeAllBp
+removeBp
 removeExt
 removeSyntheticModule
 removeSyntheticSymbol
 resetFrame
+setBp
 setCurrentProcess
 setCurrentProcessId
 setCurrentThread

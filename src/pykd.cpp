@@ -44,8 +44,6 @@ struct tag_Location;
 using Stub_Location = Stub<tag_Location, Empty>;
 struct tag_ProcessDebugOptions;
 using Stub_ProcessDebugOptions = Stub<tag_ProcessDebugOptions, Empty>;
-struct tag_breakpoint;
-using Stub_breakpoint = Stub<tag_breakpoint, Empty>;
 struct tag_breakpointAccess;
 using Stub_breakpointAccess = Stub<tag_breakpointAccess, Empty>;
 struct tag_callingConvention;
@@ -107,14 +105,12 @@ PYBIND11_MODULE(pykd, m)
     m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
     m.def("enumTagged", [](py::args, py::kwargs) { notImplemented("enumTagged"); });
     m.def("findMemoryRegion", [](py::args, py::kwargs) { notImplemented("findMemoryRegion"); });
-    m.def("getBp", [](py::args, py::kwargs) { notImplemented("getBp"); });
     m.def("getCPUMode", [](py::args, py::kwargs) { notImplemented("getCPUMode"); });
     m.def("getCPUType", [](py::args, py::kwargs) { notImplemented("getCPUType"); });
     m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
     m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
     m.def("getHostProcessPath", [](py::args, py::kwargs) { notImplemented("getHostProcessPath"); });
     m.def("getLocalProcesses", [](py::args, py::kwargs) { notImplemented("getLocalProcesses"); });
-    m.def("getNumberBreakpoints", [](py::args, py::kwargs) { notImplemented("getNumberBreakpoints"); });
     m.def("getTypeFromSource", [](py::args, py::kwargs) { notImplemented("getTypeFromSource"); });
     m.def("getVaAttributes", [](py::args, py::kwargs) { notImplemented("getVaAttributes"); });
     m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
@@ -141,10 +137,7 @@ PYBIND11_MODULE(pykd, m)
     m.def("rdmsr", [](py::args, py::kwargs) { notImplemented("rdmsr"); });
     m.def("reg", [](py::args, py::kwargs) { notImplemented("reg"); });
     m.def("remoteConnect", [](py::args, py::kwargs) { notImplemented("remoteConnect"); });
-    m.def("removeAllBp", [](py::args, py::kwargs) { notImplemented("removeAllBp"); });
-    m.def("removeBp", [](py::args, py::kwargs) { notImplemented("removeBp"); });
     m.def("searchMemory", [](py::args, py::kwargs) { notImplemented("searchMemory"); });
-    m.def("setBp", [](py::args, py::kwargs) { notImplemented("setBp"); });
     m.def("setByte", [](py::args, py::kwargs) { notImplemented("setByte"); });
     m.def("setCPUMode", [](py::args, py::kwargs) { notImplemented("setCPUMode"); });
     m.def("setDWord", [](py::args, py::kwargs) { notImplemented("setDWord"); });
@@ -243,18 +236,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("DebugChildren") = py::int_(4);
         cls.attr("Default") = py::int_(1);
         cls.attr("NoDebugHeap") = py::int_(8);
-    }
-
-    // --- breakpoint ---
-    {
-        using T = Stub_breakpoint;
-        auto cls = py::class_<T>(m, "breakpoint");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("breakpoint()"); return T{}; }));
-        cls.def("detach", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.detach"); });
-        cls.def("getId", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.getId"); });
-        cls.def("getOffset", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.getOffset"); });
-        cls.def("onHit", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.onHit"); });
-        cls.def("remove", [](T&, py::args, py::kwargs) { notImplemented("breakpoint.remove"); });
     }
 
     // --- breakpointAccess ---
