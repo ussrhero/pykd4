@@ -41,6 +41,12 @@ py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type)
     return py::cast(wrap(type));
 }
 
+// Used by callFunctionByAddr() in src/call_impl.cpp.
+kdlib::TypeInfoPtr getTypeInfoPtr(py::handle object)
+{
+    return py::cast<PyTypeInfo&>(object).type;
+}
+
 void register_typeinfo(py::module_& m)
 {
     py::class_<PyTypeInfo>(m, "typeInfo", "Class representing typeInfo")

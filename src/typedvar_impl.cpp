@@ -17,6 +17,9 @@ namespace py = pybind11;
 // Implemented in src/typeinfo_impl.cpp.
 py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type);
 
+// Implemented in src/call_impl.cpp.
+py::object callTypedVarObject(const kdlib::TypedVarPtr& function, py::args args, size_t start);
+
 namespace {
 
 [[noreturn]] void notImplemented(const char* what)
@@ -99,6 +102,12 @@ long long elementOffset(kdlib::TypedVar& var, const std::wstring& name)
 py::object makeTypedVarObject(const kdlib::TypedVarPtr& var)
 {
     return py::cast(wrap(var));
+}
+
+// Used by the call functions in src/call_impl.cpp.
+kdlib::TypedVarPtr getTypedVarPtr(py::handle object)
+{
+    return py::cast<PyTypedVar&>(object).var;
 }
 
 py::list makeTypedVarListObject(const kdlib::TypedVarList& vars)
@@ -211,7 +220,12 @@ void register_typedvar(py::module_& m)
              }, py::arg("name"), "Check if a typedVar object has the specified method")
 
         .def("isInteger", [](PyTypedVar& self) { return self.var->getValue().isInteger(); })
-        .def("call", [](PyTypedVar&, py::args, py::kwargs) { notImplemented("typedVar.call"); })
+        .def("call", [](PyTypedVar& self, py::args args) {
+                return callTypedVarObject(self.var, args, 0);
+             })
+        .def("__call__", [](PyTypedVar& self, py::args args) {
+                return callTypedVarObject(self.var, args, 0);
+             })
 
         .def("__getattr__", [](PyTypedVar& self, const std::wstring& name) -> py::object {
                 try {
@@ -258,3 +272,4 @@ void register_typedvar(py::module_& m)
         py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
         "Return typedVar for the record that contains the given field address");
 }
+

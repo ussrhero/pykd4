@@ -87,6 +87,15 @@ void register_eventhandler(py::module_& m);
 // Implemented in src/breakpoint_impl.cpp.
 void register_breakpoint(py::module_& m);
 
+// Implemented in src/cpu_impl.cpp.
+void register_cpu(py::module_& m);
+
+// Implemented in src/disasm_impl.cpp.
+void register_disasm(py::module_& m);
+
+// Implemented in src/call_impl.cpp.
+void register_call(py::module_& m);
+
 void register_implemented(py::module_& m)
 {
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -216,4 +225,7 @@ void register_implemented(py::module_& m)
     register_expr(m);
     register_eventhandler(m);
     register_breakpoint(m);
+    register_cpu(m);
+    register_disasm(m);
+    register_call(m);
 }

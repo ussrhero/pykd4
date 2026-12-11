@@ -102,8 +102,9 @@ def test_methods(class_child):
     assert class_child.method("childMethod").type().isFunction() is True
 
 
-def test_call_not_ported(class_child):
-    with pytest.raises(NotImplementedError):
+def test_call_non_function_raises(class_child):
+    # typedVar.call() is ported; calling a non-function object fails in kdlib.
+    with pytest.raises(pykd.TypeException):
         class_child.call()
 
 
