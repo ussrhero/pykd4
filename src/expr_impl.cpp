@@ -11,13 +11,13 @@ namespace py = pybind11;
 // Implemented in src/typedvar_impl.cpp.
 py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
 
-namespace {
+// Implemented in src/call_impl.cpp.
+kdlib::TypedValue makeTypedValue(py::handle object);
 
-[[noreturn]] void notImplemented(const char* what)
-{
-    PyErr_Format(PyExc_NotImplementedError, "%s is not implemented yet", what);
-    throw py::error_already_set();
-}
+// Implemented in src/providers_impl.cpp.
+kdlib::TypeInfoProviderPtr getTypeInfoProviderPtr(py::handle object);
+
+namespace {
 
 py::object numVariantToPython(const kdlib::NumVariant& value)
 {
@@ -28,6 +28,33 @@ py::object numVariantToPython(const kdlib::NumVariant& value)
     }
     return py::float_(value.asDouble());
 }
+
+// kdlib::Scope backed by a Python mapping (dict or any object with __getitem__).
+class PyScope : public kdlib::Scope
+{
+public:
+    explicit PyScope(py::object scope) : m_scope(std::move(scope)) {}
+
+    kdlib::TypedValue get(const std::wstring& varName) const override
+    {
+        py::gil_scoped_acquire gil;
+        return makeTypedValue(m_scope[py::cast(varName)]);
+    }
+
+    bool find(const std::wstring& varName, kdlib::TypedValue& value) const override
+    {
+        py::gil_scoped_acquire gil;
+        try {
+            value = makeTypedValue(m_scope[py::cast(varName)]);
+            return true;
+        } catch (const py::error_already_set&) {
+            return false;
+        }
+    }
+
+private:
+    py::object m_scope;
+};
 
 }  // namespace
 
@@ -42,12 +69,14 @@ void register_expr(py::module_& m)
     m.def("evalExpr",
           [](const std::wstring& expression, const py::object& scope,
              const py::object& typeProvider) {
-              if (!scope.is_none())
-                  notImplemented("evalExpr with a custom scope");
-              if (!typeProvider.is_none())
-                  notImplemented("evalExpr with a custom type provider");
+              kdlib::ScopePtr scopePtr =
+                  scope.is_none() ? kdlib::getDefaultScope()
+                                  : kdlib::ScopePtr(new PyScope(scope));
+              kdlib::TypeInfoProviderPtr provider =
+                  typeProvider.is_none() ? kdlib::getDefaultTypeInfoProvider()
+                                         : getTypeInfoProviderPtr(typeProvider);
 
-              return makeTypedVarObject(kdlib::evalExpr(expression).get());
+              return makeTypedVarObject(kdlib::evalExpr(expression, scopePtr, provider).get());
           },
           py::arg("expression"), py::arg("scope") = py::none(),
           py::arg("typeProvider") = py::none(),

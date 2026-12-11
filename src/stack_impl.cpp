@@ -106,6 +106,12 @@ kdlib::TypedVarPtr localByName(kdlib::StackFrame& frame, const std::wstring& nam
 
 }  // namespace
 
+// Used by targetThread::stack() in src/process_impl.cpp.
+py::object makeStackFrameObject(const kdlib::StackFramePtr& frame)
+{
+    return py::cast(wrap(frame));
+}
+
 void register_stack(py::module_& m)
 {
     py::class_<PyStackFrame>(m, "stackFrame", "Class for stack's frame representation")

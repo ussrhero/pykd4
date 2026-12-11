@@ -102,6 +102,18 @@ def test_methods(class_child):
     assert class_child.method("childMethod").type().isFunction() is True
 
 
+def test_module_typed_var_from_storage(targetapp_module, class_child):
+    address = class_child.getAddress()
+
+    by_address = targetapp_module.typedVar("classChild", address)
+    assert by_address.type().name() == "classChild"
+    assert by_address.getAddress() == address
+
+    data = pykd.loadBytes(address, class_child.sizeof())
+    by_buffer = targetapp_module.typedVar("classChild", data)
+    assert by_buffer.type().name() == "classChild"
+
+
 def test_call_non_function_raises(class_child):
     # typedVar.call() is ported; calling a non-function object fails in kdlib.
     with pytest.raises(pykd.TypeException):

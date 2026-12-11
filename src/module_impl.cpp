@@ -21,6 +21,7 @@ py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type);
 // Implemented in src/typedvar_impl.cpp.
 py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
 py::list makeTypedVarListObject(const kdlib::TypedVarList& vars);
+kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::handle storage);
 
 namespace {
 
@@ -179,6 +180,13 @@ void register_module(py::module_& m)
              },
              py::arg("symbolName"), py::arg("prototype"),
              "Return a typedVar class instance with the given prototype")
+        .def("typedVar", [](PyModule& self, const std::wstring& typeName,
+                            const py::object& storage) {
+                const auto type = kdlib::loadType(self.module->getSymbolScope(), typeName);
+                return makeTypedVarObject(loadTypedVarFromStorage(type, storage));
+             },
+             py::arg("typeName"), py::arg("dataStorage"),
+             "Load a typedVar of the given type from an address or a data buffer")
         .def("typedVarList", [](PyModule& self, unsigned long long offset,
                                 const std::wstring& typeName, const std::wstring& fieldName) {
                 return makeTypedVarListObject(self.module->loadTypedVarList(
@@ -206,7 +214,7 @@ void register_module(py::module_& m)
                 return info;
              },
              "Return version information for the module file")
-        .def("isInteger", [](PyModule&) { notImplemented("module.isInteger"); })
+        .def("isInteger", [](PyModule& self) { return self.module->getValue().isInteger(); })
 
         // Reference behaviour: attribute/item lookup returns the symbol offset,
         // falls back to a typeInfo (not ported yet), then raises.

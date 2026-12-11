@@ -47,6 +47,10 @@ kdlib::TypeInfoPtr getTypeInfoPtr(py::handle object)
     return py::cast<PyTypeInfo&>(object).type;
 }
 
+// Implemented in src/typedvar_impl.cpp.
+py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
+kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::handle storage);
+
 void register_typeinfo(py::module_& m)
 {
     py::class_<PyTypeInfo>(m, "typeInfo", "Class representing typeInfo")
@@ -192,8 +196,12 @@ void register_typeinfo(py::module_& m)
              py::arg("name"), py::arg("fieldType"), "Append a field to a synthetic struct/union")
 
         // Needs typedVar (batch 2).
-        .def("getTypedVar", [](PyTypeInfo&, py::object) { notImplemented("typeInfo.getTypedVar"); })
-        .def("isInteger", [](PyTypeInfo&) { notImplemented("typeInfo.isInteger"); })
+        .def("getTypedVar", [](PyTypeInfo& self, const py::object& storage) {
+                return makeTypedVarObject(loadTypedVarFromStorage(self.type, storage));
+             },
+             py::arg("dataStorage"),
+             "Load a typedVar of this type from an address or a data buffer")
+        .def("isInteger", [](PyTypeInfo& self) { return self.type->getValue().isInteger(); })
 
         .def("__str__", [](PyTypeInfo& self) { return self.type->str(); });
 

@@ -70,6 +70,16 @@ def test_target_thread(live):
     assert by_system.id == thread.id
 
 
+def test_target_thread_stack(live):
+    _system, process = live
+    thread = process.currentThread()
+
+    frames = thread.stack()
+    assert frames
+    assert frames[0].ip == thread.ip
+    assert frames[0].sp == thread.sp
+
+
 def test_session_functions(live):
     assert isinstance(pykd.getCurrentProcessId(), int)
     assert isinstance(pykd.getCurrentThreadId(), int)

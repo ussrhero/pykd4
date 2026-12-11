@@ -24,6 +24,9 @@ py::object makeTargetHeapObject(const kdlib::TargetHeapPtr& heap);
 // Implemented in src/typedvar_impl.cpp.
 py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
 
+// Implemented in src/stack_impl.cpp.
+py::object makeStackFrameObject(const kdlib::StackFramePtr& frame);
+
 namespace {
 
 [[noreturn]] void notImplemented(const char* what)
@@ -215,9 +218,13 @@ void register_process(py::module_& m)
 
         .def("isCurrent", [](PyTargetThread& self) { return self.thread->isCurrent(); })
         .def("setCurrent", [](PyTargetThread& self) { self.thread->setCurrent(); })
-        .def("stack", [](PyTargetThread&, bool) -> py::object {
-                notImplemented("targetThread.stack");
-             }, py::arg("inlineFrames") = false);
+        .def("stack", [](PyTargetThread& self, bool inlineFrames) {
+                py::list result;
+                const auto stack = self.thread->getStack(inlineFrames);
+                for (unsigned long i = 0; i < stack->getFrameCount(); ++i)
+                    result.append(makeStackFrameObject(stack->getFrame(i)));
+                return result;
+             }, py::arg("inlineFrames") = false, "Return the thread stack frames");
 
     py::class_<PyTargetSystem>(m, "targetSystem", "Class representing target system")
         .def(py::init([]() { return wrapSystem(kdlib::TargetSystem::getCurrent()); }))

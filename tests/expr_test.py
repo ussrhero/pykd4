@@ -1,4 +1,4 @@
-﻿"""Tests for pykd.expr / pykd.evalExpr and pykd.eventHandler (batch 6b)."""
+"""Tests for pykd.expr / pykd.evalExpr and pykd.eventHandler (batch 6b)."""
 
 import pytest
 
@@ -62,11 +62,12 @@ def test_eval_expr_returns_typed_var(targetapp_module):
     assert "3" in str(value)
 
 
-def test_eval_expr_custom_scope_not_ported(targetapp_module):
-    with pytest.raises(NotImplementedError):
-        pykd.evalExpr("1 + 2", {})
-    with pytest.raises(NotImplementedError):
-        pykd.evalExpr("1 + 2", None, object())
+def test_eval_expr_with_scope(targetapp_module):
+    value = pykd.evalExpr("x + 1", {"x": 41})
+    assert "42" in str(value)
+
+    with pytest.raises(pykd.DbgException):
+        pykd.evalExpr("no_such_var + 1", {})
 
 
 def test_event_handler_default_methods(targetapp_module):

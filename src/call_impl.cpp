@@ -77,6 +77,12 @@ kdlib::TypedValueList toTypedValueList(py::args args, size_t start)
 
 }  // namespace
 
+// Used by evalExpr scope values in src/expr_impl.cpp.
+kdlib::TypedValue makeTypedValue(py::handle object)
+{
+    return toTypedValue(object);
+}
+
 py::object callTypedVarObject(const kdlib::TypedVarPtr& function, py::args args, size_t start)
 {
     auto func = function;

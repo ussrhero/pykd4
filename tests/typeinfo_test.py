@@ -104,9 +104,27 @@ def test_synthetic_struct(child_type):
     assert struct.size() >= field_type.size()
 
 
-def test_get_typed_var_not_ported(child_type):
-    with pytest.raises(NotImplementedError):
-        child_type.getTypedVar(None)
+def test_get_typed_var_from_address(child_type, targetapp_module):
+    address = targetapp_module.offset("g_classChild")
+    value = child_type.getTypedVar(address)
+    assert value.type().name() == "classChild"
+    assert value.getAddress() == address
+
+
+def test_get_typed_var_from_buffer(child_type, targetapp_module):
+    address = targetapp_module.offset("g_classChild")
+    data = pykd.loadBytes(address, child_type.size())
+
+    value = child_type.getTypedVar(data)
+    assert value.type().name() == "classChild"
+    assert value.m_childField.type().name() == "Int4B"
+
+
+def test_type_info_is_integer_matches_reference(child_type):
+    # Reference numVariant::isInteger reads the type's value; a non-constant type
+    # has no value and kdlib raises TypeException.
+    with pytest.raises(pykd.TypeException):
+        child_type.isInteger()
 
 
 def test_base_types():

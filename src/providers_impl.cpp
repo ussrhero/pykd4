@@ -40,6 +40,12 @@ struct PyTypeIterator
 
 }  // namespace
 
+// Used by evalExpr(typeProvider) in src/expr_impl.cpp.
+kdlib::TypeInfoProviderPtr getTypeInfoProviderPtr(py::handle object)
+{
+    return py::cast<PyTypeInfoProvider&>(object).provider;
+}
+
 void register_providers(py::module_& m)
 {
     py::class_<PySymbolIterator>(m, "symbolIterator", "Iterator for symbols")

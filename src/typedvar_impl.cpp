@@ -110,6 +110,39 @@ kdlib::TypedVarPtr getTypedVarPtr(py::handle object)
     return py::cast<PyTypedVar&>(object).var;
 }
 
+// Used by typeInfo.getTypedVar() and module.typedVar(typeName, storage).
+kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::handle storage)
+{
+    if (py::isinstance<py::int_>(storage) && !py::isinstance<py::bool_>(storage))
+        return kdlib::loadTypedVar(type, storage.cast<unsigned long long>());
+
+    std::vector<unsigned char> buffer;
+
+    if (py::isinstance<py::bytes>(storage)) {
+        const std::string data = storage.cast<std::string>();
+        buffer.assign(data.begin(), data.end());
+    } else if (py::isinstance<py::bytearray>(storage)) {
+        char* data = PyByteArray_AsString(storage.ptr());
+        const Py_ssize_t size = PyByteArray_Size(storage.ptr());
+        buffer.assign(reinterpret_cast<unsigned char*>(data),
+                      reinterpret_cast<unsigned char*>(data) + size);
+    } else if (py::isinstance<py::str>(storage)) {
+        throw py::type_error("storage must be an address, bytes or a sequence of ints");
+    } else if (py::isinstance<py::sequence>(storage)) {
+        for (const auto& item : py::reinterpret_borrow<py::sequence>(storage)) {
+            const int value = item.cast<int>();
+            buffer.push_back(static_cast<unsigned char>(value));
+        }
+    } else {
+        throw py::type_error("storage must be an address, bytes or a sequence of ints");
+    }
+
+    if (buffer.empty())
+        throw py::value_error("empty data storage");
+
+    return kdlib::loadTypedVar(type, kdlib::getCacheAccessor(buffer.data(), buffer.size()));
+}
+
 py::list makeTypedVarListObject(const kdlib::TypedVarList& vars)
 {
     py::list result;
