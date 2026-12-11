@@ -28,6 +28,7 @@ dout
 dprint
 dprintln
 evalExpr
+eventHandler
 exceptionInfo
 expr
 findSymbol

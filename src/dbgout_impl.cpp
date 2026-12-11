@@ -1,4 +1,4 @@
-﻿// Hand-written implementation of pykd output (dout/din/dprint), last debug
+// Hand-written implementation of pykd output (dout/din/dprint), last debug
 // event/exception and systemVersion (batch 6 of docs/PORTING.md).
 
 #include <pybind11/pybind11.h>
@@ -35,6 +35,12 @@ struct PyExceptionInfo
 }
 
 }  // namespace
+
+// Used by the eventHandler trampoline in src/eventhandler_impl.cpp.
+py::object makeExceptionInfoObject(const kdlib::ExceptionInfo& info)
+{
+    return py::cast(PyExceptionInfo{info});
+}
 
 void register_dbgout(py::module_& m)
 {
@@ -143,9 +149,10 @@ void register_dbgout(py::module_& m)
             return result;
         });
 
-    // Not ported yet (batch 6b): expression evaluation and output masks.
-    m.def("expr", [](py::args, py::kwargs) -> py::object { notImplemented("expr"); });
-    m.def("evalExpr", [](py::args, py::kwargs) -> py::object { notImplemented("evalExpr"); });
-    m.def("getOutputMask", []() -> py::object { notImplemented("getOutputMask"); });
-    m.def("setOutputMask", [](unsigned long) -> void { notImplemented("setOutputMask"); });
+    m.def("getOutputMask", []() {
+            return static_cast<unsigned long>(kdlib::getOutputFlags());
+         },
+         "Get output mask");
+    m.def("setOutputMask", [](unsigned long mask) { kdlib::setOutputFlags(mask); },
+          py::arg("mask"), "Set output mask");
 }

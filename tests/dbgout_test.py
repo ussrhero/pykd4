@@ -74,8 +74,15 @@ def test_output_streams_are_registered():
     assert hasattr(pykd.din, "readline")
 
 
+def test_output_mask_roundtrip(targetapp_module):
+    mask = pykd.getOutputMask()
+    assert isinstance(mask, int)
+    pykd.setOutputMask(mask)
+    assert pykd.getOutputMask() == mask
+
+
 def test_not_ported_parts_raise():
     with pytest.raises(NotImplementedError):
-        pykd.expr("1 + 1")
+        pykd.getLocalProcesses()
     with pytest.raises(NotImplementedError):
-        pykd.getOutputMask()
+        pykd.enumTagged()

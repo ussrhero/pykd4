@@ -60,8 +60,6 @@ struct tag_dumpFormat;
 using Stub_dumpFormat = Stub<tag_dumpFormat, Empty>;
 struct tag_dumpType;
 using Stub_dumpType = Stub<tag_dumpType, Empty>;
-struct tag_eventHandler;
-using Stub_eventHandler = Stub<tag_eventHandler, Empty>;
 struct tag_eventResult;
 using Stub_eventResult = Stub<tag_eventResult, Empty>;
 struct tag_eventType;
@@ -386,27 +384,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("KernelFull") = py::int_(1026);
         cls.attr("KernelSmall") = py::int_(1024);
         cls.attr("Small") = py::int_(1024);
-    }
-
-    // --- eventHandler ---
-    {
-        using T = Stub_eventHandler;
-        auto cls = py::class_<T>(m, "eventHandler");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("eventHandler()"); return T{}; }));
-        cls.def("onBreakpoint", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onBreakpoint"); });
-        cls.def("onChangeBreakpoints", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onChangeBreakpoints"); });
-        cls.def("onChangeLocalScope", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onChangeLocalScope"); });
-        cls.def("onChangeSymbolPaths", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onChangeSymbolPaths"); });
-        cls.def("onCurrentThreadChange", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onCurrentThreadChange"); });
-        cls.def("onDebugOutput", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onDebugOutput"); });
-        cls.def("onException", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onException"); });
-        cls.def("onExecutionStatusChange", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onExecutionStatusChange"); });
-        cls.def("onLoadModule", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onLoadModule"); });
-        cls.def("onStartInput", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onStartInput"); });
-        cls.def("onStopInput", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onStopInput"); });
-        cls.def("onThreadStart", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onThreadStart"); });
-        cls.def("onThreadStop", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onThreadStop"); });
-        cls.def("onUnloadModule", [](T&, py::args, py::kwargs) { notImplemented("eventHandler.onUnloadModule"); });
     }
 
     // --- eventResult ---
