@@ -1,4 +1,4 @@
-"""Parity tests: the whole reference pykd surface must exist in pykd4.
+﻿"""Parity tests: the whole reference pykd surface must exist in pykd4.
 
 The inventory in docs/api.json is produced from the installed pykd 0.3.4.15
 (tools/dump_api.py). At this stage every name is a stub that raises
@@ -72,11 +72,9 @@ def test_enum_constants_match_reference():
     assert not mismatched, mismatched
 
 
-def test_function_stub_raises_not_implemented():
-    with pytest.raises(NotImplementedError):
-        pykd.getLocalProcesses()
-
 
 def test_class_constructor_stub_raises_not_implemented():
     with pytest.raises(NotImplementedError):
         pykd.CPUType()
+
+

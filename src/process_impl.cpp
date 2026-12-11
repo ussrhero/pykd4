@@ -18,6 +18,12 @@ py::object makeModuleObject(const kdlib::ModulePtr& module);
 // Implemented in src/breakpoint_impl.cpp.
 py::object makeBreakpointObject(const kdlib::BreakpointPtr& bp);
 
+// Implemented in src/heap_impl.cpp.
+py::object makeTargetHeapObject(const kdlib::TargetHeapPtr& heap);
+
+// Implemented in src/typedvar_impl.cpp.
+py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
+
 namespace {
 
 [[noreturn]] void notImplemented(const char* what)
@@ -155,10 +161,11 @@ void register_process(py::module_& m)
                 return result;
              })
         .def("getManagedHeap", [](PyTargetProcess&) -> py::object {
-                notImplemented("targetProcess.getManagedHeap");
+                return makeTargetHeapObject(kdlib::getManagedHeap());
              })
-        .def("getManagedVar", [](PyTargetProcess&, unsigned long long) -> py::object {
-                notImplemented("targetProcess.getManagedVar");
+        .def("getManagedVar", [](PyTargetProcess&, unsigned long long offset) -> py::object {
+                return makeTypedVarObject(kdlib::getManagedVar(
+                    static_cast<kdlib::MEMOFFSET_64>(offset)));
              }, py::arg("offset"))
 
         .def("__str__", [](PyTargetProcess& self) {

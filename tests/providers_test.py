@@ -71,6 +71,16 @@ def test_type_provider_from_pdb(targetapp_module):
 
 
 @pytest.mark.slow
+def test_type_from_source():
+    source_type = pykd.getTypeFromSource(
+        "struct Pykd4Compiled { int a; int b; };", "Pykd4Compiled"
+    )
+    assert source_type.name() == "Pykd4Compiled"
+    assert source_type.size() == 8
+    assert source_type.getNumberFields() == 2
+
+
+@pytest.mark.slow
 def test_symbol_provider_from_source():
     provider = pykd.getSymbolProviderFromSource("int g_pykd4_symbol = 1;")
     iterator = provider.iter("*")

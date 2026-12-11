@@ -96,6 +96,15 @@ void register_disasm(py::module_& m);
 // Implemented in src/call_impl.cpp.
 void register_call(py::module_& m);
 
+// Implemented in src/memory_write_impl.cpp.
+void register_memory_write(py::module_& m);
+
+// Implemented in src/session_impl.cpp.
+void register_session(py::module_& m);
+
+// Implemented in src/heap_impl.cpp.
+void register_heap(py::module_& m);
+
 void register_implemented(py::module_& m)
 {
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -228,4 +237,7 @@ void register_implemented(py::module_& m)
     register_cpu(m);
     register_disasm(m);
     register_call(m);
+    register_memory_write(m);
+    register_session(m);
+    register_heap(m);
 }

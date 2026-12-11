@@ -38,8 +38,6 @@ struct tag_CPUType;
 using Stub_CPUType = Stub<tag_CPUType, Empty>;
 struct tag_FileFlag;
 using Stub_FileFlag = Stub<tag_FileFlag, Empty>;
-struct tag_FixedFileInfo;
-using Stub_FixedFileInfo = Stub<tag_FixedFileInfo, Empty>;
 struct tag_Location;
 using Stub_Location = Stub<tag_Location, Empty>;
 struct tag_ProcessDebugOptions;
@@ -68,12 +66,6 @@ struct tag_memoryType;
 using Stub_memoryType = Stub<tag_memoryType, Empty>;
 struct tag_outputFlag;
 using Stub_outputFlag = Stub<tag_outputFlag, Empty>;
-struct tag_targetHeap;
-using Stub_targetHeap = Stub<tag_targetHeap, Empty>;
-struct tag_targetHeapIterator;
-using Stub_targetHeapIterator = Stub<tag_targetHeapIterator, Empty>;
-struct tag_typedVarIterator;
-using Stub_typedVarIterator = Stub<tag_typedVarIterator, Empty>;
 
 }  // namespace
 
@@ -92,65 +84,6 @@ PYBIND11_MODULE(pykd, m)
     register_implemented(m);
 
     // --- module functions ---------------------------------------------------
-    m.def("bugCheckData", [](py::args, py::kwargs) { notImplemented("bugCheckData"); });
-    m.def("changeDebugOptions", [](py::args, py::kwargs) { notImplemented("changeDebugOptions"); });
-    m.def("closeDump", [](py::args, py::kwargs) { notImplemented("closeDump"); });
-    m.def("enumTagged", [](py::args, py::kwargs) { notImplemented("enumTagged"); });
-    m.def("findMemoryRegion", [](py::args, py::kwargs) { notImplemented("findMemoryRegion"); });
-    m.def("getDebugOptions", [](py::args, py::kwargs) { notImplemented("getDebugOptions"); });
-    m.def("getExecutionStatus", [](py::args, py::kwargs) { notImplemented("getExecutionStatus"); });
-    m.def("getHostProcessPath", [](py::args, py::kwargs) { notImplemented("getHostProcessPath"); });
-    m.def("getLocalProcesses", [](py::args, py::kwargs) { notImplemented("getLocalProcesses"); });
-    m.def("getTypeFromSource", [](py::args, py::kwargs) { notImplemented("getTypeFromSource"); });
-    m.def("getVaAttributes", [](py::args, py::kwargs) { notImplemented("getVaAttributes"); });
-    m.def("getVaProtect", [](py::args, py::kwargs) { notImplemented("getVaProtect"); });
-    m.def("getVaState", [](py::args, py::kwargs) { notImplemented("getVaState"); });
-    m.def("getVaType", [](py::args, py::kwargs) { notImplemented("getVaType"); });
-    m.def("isVaRegionValid", [](py::args, py::kwargs) { notImplemented("isVaRegionValid"); });
-    m.def("isValid", [](py::args, py::kwargs) { notImplemented("isValid"); });
-    m.def("isWindbgExt", [](py::args, py::kwargs) { notImplemented("isWindbgExt"); });
-    m.def("loadTaggedBuffer", [](py::args, py::kwargs) { notImplemented("loadTaggedBuffer"); });
-    m.def("ptrByte", [](py::args, py::kwargs) { notImplemented("ptrByte"); });
-    m.def("ptrDWord", [](py::args, py::kwargs) { notImplemented("ptrDWord"); });
-    m.def("ptrDouble", [](py::args, py::kwargs) { notImplemented("ptrDouble"); });
-    m.def("ptrFloat", [](py::args, py::kwargs) { notImplemented("ptrFloat"); });
-    m.def("ptrMWord", [](py::args, py::kwargs) { notImplemented("ptrMWord"); });
-    m.def("ptrPtr", [](py::args, py::kwargs) { notImplemented("ptrPtr"); });
-    m.def("ptrQWord", [](py::args, py::kwargs) { notImplemented("ptrQWord"); });
-    m.def("ptrSignByte", [](py::args, py::kwargs) { notImplemented("ptrSignByte"); });
-    m.def("ptrSignDWord", [](py::args, py::kwargs) { notImplemented("ptrSignDWord"); });
-    m.def("ptrSignMWord", [](py::args, py::kwargs) { notImplemented("ptrSignMWord"); });
-    m.def("ptrSignQWord", [](py::args, py::kwargs) { notImplemented("ptrSignQWord"); });
-    m.def("ptrSignWord", [](py::args, py::kwargs) { notImplemented("ptrSignWord"); });
-    m.def("ptrSize", [](py::args, py::kwargs) { notImplemented("ptrSize"); });
-    m.def("ptrWord", [](py::args, py::kwargs) { notImplemented("ptrWord"); });
-    m.def("remoteConnect", [](py::args, py::kwargs) { notImplemented("remoteConnect"); });
-    m.def("searchMemory", [](py::args, py::kwargs) { notImplemented("searchMemory"); });
-    m.def("setByte", [](py::args, py::kwargs) { notImplemented("setByte"); });
-    m.def("setDWord", [](py::args, py::kwargs) { notImplemented("setDWord"); });
-    m.def("setDouble", [](py::args, py::kwargs) { notImplemented("setDouble"); });
-    m.def("setFloat", [](py::args, py::kwargs) { notImplemented("setFloat"); });
-    m.def("setPtr", [](py::args, py::kwargs) { notImplemented("setPtr"); });
-    m.def("setQWord", [](py::args, py::kwargs) { notImplemented("setQWord"); });
-    m.def("setSignByte", [](py::args, py::kwargs) { notImplemented("setSignByte"); });
-    m.def("setSignDWord", [](py::args, py::kwargs) { notImplemented("setSignDWord"); });
-    m.def("setSignQWord", [](py::args, py::kwargs) { notImplemented("setSignQWord"); });
-    m.def("setSignWord", [](py::args, py::kwargs) { notImplemented("setSignWord"); });
-    m.def("setWord", [](py::args, py::kwargs) { notImplemented("setWord"); });
-    m.def("systemUptime", [](py::args, py::kwargs) { notImplemented("systemUptime"); });
-    m.def("writeBytes", [](py::args, py::kwargs) { notImplemented("writeBytes"); });
-    m.def("writeCStr", [](py::args, py::kwargs) { notImplemented("writeCStr"); });
-    m.def("writeDWords", [](py::args, py::kwargs) { notImplemented("writeDWords"); });
-    m.def("writeDoubles", [](py::args, py::kwargs) { notImplemented("writeDoubles"); });
-    m.def("writeDump", [](py::args, py::kwargs) { notImplemented("writeDump"); });
-    m.def("writeFloats", [](py::args, py::kwargs) { notImplemented("writeFloats"); });
-    m.def("writeQWords", [](py::args, py::kwargs) { notImplemented("writeQWords"); });
-    m.def("writeSignBytes", [](py::args, py::kwargs) { notImplemented("writeSignBytes"); });
-    m.def("writeSignDWords", [](py::args, py::kwargs) { notImplemented("writeSignDWords"); });
-    m.def("writeSignQWords", [](py::args, py::kwargs) { notImplemented("writeSignQWords"); });
-    m.def("writeSignWords", [](py::args, py::kwargs) { notImplemented("writeSignWords"); });
-    m.def("writeWStr", [](py::args, py::kwargs) { notImplemented("writeWStr"); });
-    m.def("writeWords", [](py::args, py::kwargs) { notImplemented("writeWords"); });
 
     // --- CPUType ---
     {
@@ -174,26 +107,6 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("PreRelease") = py::int_(2);
         cls.attr("PrivateBuild") = py::int_(8);
         cls.attr("SpecialBuild") = py::int_(32);
-    }
-
-    // --- FixedFileInfo ---
-    {
-        using T = Stub_FixedFileInfo;
-        auto cls = py::class_<T>(m, "FixedFileInfo");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("FixedFileInfo()"); return T{}; }));
-        cls.def_property_readonly("FileDateLS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileDateLS"); });
-        cls.def_property_readonly("FileDateMS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileDateMS"); });
-        cls.def_property_readonly("FileFlags", [](T&) -> py::object { notImplemented("FixedFileInfo.FileFlags"); });
-        cls.def_property_readonly("FileFlagsMask", [](T&) -> py::object { notImplemented("FixedFileInfo.FileFlagsMask"); });
-        cls.def_property_readonly("FileOS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileOS"); });
-        cls.def_property_readonly("FileSubtype", [](T&) -> py::object { notImplemented("FixedFileInfo.FileSubtype"); });
-        cls.def_property_readonly("FileType", [](T&) -> py::object { notImplemented("FixedFileInfo.FileType"); });
-        cls.def_property_readonly("FileVersionLS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileVersionLS"); });
-        cls.def_property_readonly("FileVersionMS", [](T&) -> py::object { notImplemented("FixedFileInfo.FileVersionMS"); });
-        cls.def_property_readonly("ProductVersionLS", [](T&) -> py::object { notImplemented("FixedFileInfo.ProductVersionLS"); });
-        cls.def_property_readonly("ProductVersionMS", [](T&) -> py::object { notImplemented("FixedFileInfo.ProductVersionMS"); });
-        cls.def_property_readonly("Signature", [](T&) -> py::object { notImplemented("FixedFileInfo.Signature"); });
-        cls.def_property_readonly("StrucVersion", [](T&) -> py::object { notImplemented("FixedFileInfo.StrucVersion"); });
     }
 
     // --- Location ---
@@ -407,27 +320,5 @@ PYBIND11_MODULE(pykd, m)
         cls.attr("Symbols") = py::int_(512);
         cls.attr("Verbose") = py::int_(8);
         cls.attr("Warning") = py::int_(4);
-    }
-
-    // --- targetHeap ---
-    {
-        using T = Stub_targetHeap;
-        auto cls = py::class_<T>(m, "targetHeap");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetHeap()"); return T{}; }));
-        cls.def("entries", [](T&, py::args, py::kwargs) { notImplemented("targetHeap.entries"); });
-    }
-
-    // --- targetHeapIterator ---
-    {
-        using T = Stub_targetHeapIterator;
-        auto cls = py::class_<T>(m, "targetHeapIterator");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("targetHeapIterator()"); return T{}; }));
-    }
-
-    // --- typedVarIterator ---
-    {
-        using T = Stub_typedVarIterator;
-        auto cls = py::class_<T>(m, "typedVarIterator");
-        cls.def(py::init([](py::args, py::kwargs) -> T { notImplemented("typedVarIterator()"); return T{}; }));
     }
 }

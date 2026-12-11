@@ -220,6 +220,15 @@ void register_typeinfo(py::module_& m)
         py::arg("callingConvention") = static_cast<int>(kdlib::CallConv_NearC),
         "Create a synthetic function type");
 
+    m.def(
+        "getTypeFromSource",
+        [](const std::wstring& sourceCode, const std::wstring& typeName,
+           const std::wstring& compileOptions) {
+            return wrap(kdlib::compileType(sourceCode, typeName, compileOptions));
+        },
+        py::arg("sourceCode"), py::arg("typeName"), py::arg("compileOptions") = L"",
+        "Create a typeInfo from C/C++ source code");
+
     // Base type constants: baseTypes.Int4B is a typeInfo for kdlib::loadType("Int4B").
     auto baseTypes = py::class_<BaseTypesTag>(m, "baseTypes", "base types enumeration");
     baseTypes.def_property_readonly_static("UInt1B", [](py::object) {

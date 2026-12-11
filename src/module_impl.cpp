@@ -35,6 +35,11 @@ struct PyModule
     kdlib::ModulePtr module;
 };
 
+struct PyFixedFileInfo
+{
+    kdlib::FixedFileInfo info{};
+};
+
 bool containsSymbol(kdlib::Module& module, const std::wstring& name)
 {
     if (!module.enumSymbols(name).empty())
@@ -195,7 +200,12 @@ void register_module(py::module_& m)
              },
              py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
              "Return typedVar for the record that contains the given field address")
-        .def("getFixedFileInfo", [](PyModule&) { notImplemented("module.getFixedFileInfo"); })
+        .def("getFixedFileInfo", [](PyModule& self) {
+                PyFixedFileInfo info;
+                self.module->getFixedFileInfo(info.info);
+                return info;
+             },
+             "Return version information for the module file")
         .def("isInteger", [](PyModule&) { notImplemented("module.isInteger"); })
 
         // Reference behaviour: attribute/item lookup returns the symbol offset,
@@ -229,4 +239,45 @@ void register_module(py::module_& m)
                 stream << L"Symbols: " << self.module->getSymFile();
                 return stream.str();
              });
+
+    py::class_<PyFixedFileInfo>(m, "FixedFileInfo", "Version information for a file")
+        .def_property_readonly("Signature", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.Signature);
+        })
+        .def_property_readonly("StrucVersion", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.StrucVersion);
+        })
+        .def_property_readonly("FileVersionMS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileVersionMS);
+        })
+        .def_property_readonly("FileVersionLS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileVersionLS);
+        })
+        .def_property_readonly("ProductVersionMS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.ProductVersionMS);
+        })
+        .def_property_readonly("ProductVersionLS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.ProductVersionLS);
+        })
+        .def_property_readonly("FileFlagsMask", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileFlagsMask);
+        })
+        .def_property_readonly("FileFlags", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileFlags);
+        })
+        .def_property_readonly("FileOS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileOS);
+        })
+        .def_property_readonly("FileType", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileType);
+        })
+        .def_property_readonly("FileSubtype", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileSubtype);
+        })
+        .def_property_readonly("FileDateMS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileDateMS);
+        })
+        .def_property_readonly("FileDateLS", [](PyFixedFileInfo& self) {
+            return static_cast<unsigned long>(self.info.FileDateLS);
+        });
 }

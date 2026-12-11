@@ -1,4 +1,4 @@
-"""Tests for pykd output, last event/exception and systemVersion (batch 6).
+﻿"""Tests for pykd output, last event/exception and systemVersion (batch 6).
 
 Real debugger output (dprint/dprintln) must be checked under a debugger; the
 in-process checks here only guarantee the calls are wired to kdlib and do not
@@ -81,8 +81,5 @@ def test_output_mask_roundtrip(targetapp_module):
     assert pykd.getOutputMask() == mask
 
 
-def test_not_ported_parts_raise():
-    with pytest.raises(NotImplementedError):
-        pykd.getLocalProcesses()
-    with pytest.raises(NotImplementedError):
-        pykd.enumTagged()
+
+
