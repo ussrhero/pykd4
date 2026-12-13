@@ -1,4 +1,4 @@
-﻿// Hand-written implementation of pykd.typeInfo (batch 1 of docs/PORTING.md).
+// Hand-written implementation of pykd.typeInfo (batch 1 of docs/PORTING.md).
 //
 // Wraps kdlib::TypeInfoPtr. Members that need typedVar (getTypedVar) or are not
 // available in kdlib raise NotImplementedError; everything else maps 1:1.
@@ -136,16 +136,26 @@ void register_typeinfo(py::module_& m)
         .def("baseClass", [](PyTypeInfo& self, const std::wstring& name) {
                 return wrap(self.type->getBaseClass(name));
              }, py::arg("name"), "Return base class typeInfo")
+        .def("baseClass", [](PyTypeInfo& self, size_t index) {
+                return wrap(self.type->getBaseClass(index));
+             }, py::arg("index"), "Return base class typeInfo by index")
         .def("baseClassOffset", [](PyTypeInfo& self, const std::wstring& name) {
                 return static_cast<long long>(self.type->getBaseClassOffset(name));
              }, py::arg("name"), "Return offset of the base class")
+        .def("baseClassOffset", [](PyTypeInfo& self, size_t index) {
+                return static_cast<long long>(self.type->getBaseClassOffset(index));
+             }, py::arg("index"), "Return offset of the base class by index")
         .def("baseClasses", [](PyTypeInfo& self) {
                 py::list result;
-                for (size_t i = 0; i < self.type->getBaseClassesCount(); ++i)
-                    result.append(wrap(self.type->getBaseClass(i)));
+                for (size_t i = 0; i < self.type->getBaseClassesCount(); ++i) {
+                    const auto base = self.type->getBaseClass(i);
+                    result.append(py::make_tuple(
+                        base->getName(),
+                        static_cast<long long>(self.type->getBaseClassOffset(i)), wrap(base)));
+                }
                 return result;
              },
-             "Return list of base classes")
+             "Return list of (name, offset, typeInfo) for base classes")
         .def("getNumberBaseClasses", [](PyTypeInfo& self) {
                 return self.type->getBaseClassesCount();
              })
@@ -153,6 +163,9 @@ void register_typeinfo(py::module_& m)
         .def("method", [](PyTypeInfo& self, const std::wstring& name) {
                 return wrap(self.type->getMethod(name));
              }, py::arg("name"), "Return method typeInfo by name")
+        .def("method", [](PyTypeInfo& self, size_t index) {
+                return wrap(self.type->getMethod(index));
+             }, py::arg("index"), "Return method typeInfo by index")
         .def("methodName", [](PyTypeInfo& self, size_t index) {
                 return self.type->getMethodName(index);
              }, py::arg("index"), "Return method name by index")
@@ -165,12 +178,11 @@ void register_typeinfo(py::module_& m)
              "Return list of methods")
         .def("members", [](PyTypeInfo& self) {
                 py::list result;
-                for (size_t i = 0; i < self.type->getElementCount(); ++i)
-                    result.append(py::make_tuple(self.type->getElementName(i),
-                                                 wrap(self.type->getElement(i))));
-                for (size_t i = 0; i < self.type->getMethodsCount(); ++i)
-                    result.append(py::make_tuple(self.type->getMethodName(i),
-                                                 wrap(self.type->getMethod(i))));
+                for (size_t i = 0; i < self.type->getElementCount(); ++i) {
+                    if (!self.type->isInheritedMember(i))
+                        result.append(py::make_tuple(self.type->getElementName(i),
+                                                     wrap(self.type->getElement(i))));
+                }
                 return result;
              },
              "Return list of (member_name, typeInfo) for fields and methods")
@@ -223,8 +235,12 @@ void register_typeinfo(py::module_& m)
 
     typeInfoClass
         .def("__len__", [](PyTypeInfo& self) { return self.type->getElementCount(); })
-        .def("__getitem__", [](PyTypeInfo& self, size_t index) {
-                return wrap(self.type->getElement(index));
+        .def("__getitem__", [](PyTypeInfo& self, size_t index) -> py::object {
+                try {
+                    return makeTypeInfoObject(self.type->getElement(index));
+                } catch (const kdlib::DbgException&) {
+                    throw py::index_error("index out of range");
+                }
              }, py::arg("index"))
         .def("__getitem__", [fieldOrMethod](PyTypeInfo& self, const std::wstring& name) -> py::object {
                 py::object value = fieldOrMethod(self, name);

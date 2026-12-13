@@ -63,9 +63,12 @@ def test_static_field(child_type):
 def test_base_classes(child_type):
     assert child_type.getNumberBaseClasses() == 2
     bases = child_type.baseClasses()
-    assert [base.name() for base in bases] == ["classBase1", "classBase2"]
+    assert [name for name, _offset, _type in bases] == ["classBase1", "classBase2"]
+    assert all(isinstance(base, pykd.typeInfo) for _name, _offset, base in bases)
     assert child_type.baseClass("classBase1").name() == "classBase1"
+    assert child_type.baseClass(0).name() == "classBase1"
     assert isinstance(child_type.baseClassOffset("classBase1"), int)
+    assert child_type.baseClassOffset(0) == child_type.baseClassOffset("classBase1")
 
 
 def test_methods(child_type):

@@ -60,11 +60,19 @@ void addNumVariantDunders(Class& cls, Getter getValue)
         return checked(op(value.ptr()));
     };
 
-    cls.def("__eq__", [rich](PyT& self, const py::object& other) {
-        return rich(self, other, Py_EQ);
+    cls.def("__eq__", [valueOf](PyT& self, const py::object& other) -> py::object {
+        try {
+            return checked(PyObject_RichCompare(valueOf(self).ptr(), other.ptr(), Py_EQ));
+        } catch (const kdlib::DbgException&) {
+            return py::bool_(false);
+        }
     }, py::is_operator());
-    cls.def("__ne__", [rich](PyT& self, const py::object& other) {
-        return rich(self, other, Py_NE);
+    cls.def("__ne__", [valueOf](PyT& self, const py::object& other) -> py::object {
+        try {
+            return checked(PyObject_RichCompare(valueOf(self).ptr(), other.ptr(), Py_NE));
+        } catch (const kdlib::DbgException&) {
+            return py::bool_(true);
+        }
     }, py::is_operator());
     cls.def("__lt__", [rich](PyT& self, const py::object& other) {
         return rich(self, other, Py_LT);
