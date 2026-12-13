@@ -62,7 +62,12 @@ def test_breakpoint_callback(session):
 
     bp = pykd.setBp(frame.ret, Callback())
     try:
-        pykd.go()
+        # The first go() may stop again on the initial breakpoint exception;
+        # continue until the return address is executed.
+        for _attempt in range(5):
+            pykd.go()
+            if hits:
+                break
         assert hits == [1]
     finally:
         bp.remove()

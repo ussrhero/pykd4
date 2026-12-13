@@ -77,14 +77,6 @@ void register_heap(py::module_& m)
                 if (!self.enumerator->next(address, name, size))
                     throw py::stop_iteration();
                 return py::make_tuple(static_cast<unsigned long long>(address), name, size);
-             })
-        .def("next", [](PyHeapIterator& self) {
-                kdlib::MEMOFFSET_64 address = 0;
-                std::wstring name;
-                size_t size = 0;
-                if (!self.enumerator->next(address, name, size))
-                    throw py::stop_iteration();
-                return py::make_tuple(static_cast<unsigned long long>(address), name, size);
              });
 
     py::class_<PyTargetHeap>(m, "targetHeap", "Class representing heap in the target process")
@@ -109,11 +101,6 @@ void register_heap(py::module_& m)
         .def("__iter__", [](PyTypedVarIterator& self) -> PyTypedVarIterator& { return self; },
              py::return_value_policy::reference_internal)
         .def("__next__", [](PyTypedVarIterator& self) -> py::object {
-                if (self.index >= static_cast<size_t>(py::len(self.values)))
-                    throw py::stop_iteration();
-                return self.values[self.index++];
-             })
-        .def("next", [](PyTypedVarIterator& self) -> py::object {
                 if (self.index >= static_cast<size_t>(py::len(self.values)))
                     throw py::stop_iteration();
                 return self.values[self.index++];

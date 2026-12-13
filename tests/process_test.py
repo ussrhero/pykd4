@@ -118,7 +118,8 @@ def test_extended_session_functions(live):
     assert pykd.getIP() == current_ip
 
 
-def test_number_registers_is_not_implemented_in_kdlib():
-    # kdlib raises ImplementException; the reference pykd surfaces it as DbgException.
-    with pytest.raises(pykd.DbgException):
-        pykd.getNumberRegisters()
+def test_number_registers():
+    # Uses the global kdlib::getRegisterNumber (dbgeng IDebugRegisters).
+    count = pykd.getNumberRegisters()
+    assert count > 0
+    assert pykd.reg(0) == pykd.reg(pykd.getRegisterName(0))

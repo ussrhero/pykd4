@@ -7,6 +7,8 @@
 
 #include <kdlib/kdlib.h>
 
+#include "callback_result.h"
+
 #include <string>
 
 namespace py = pybind11;
@@ -36,17 +38,25 @@ public:
     kdlib::DebugCallbackResult onHit() override
     {
         py::gil_scoped_acquire gil;
-        if (!callback || callback.is_none())
-            return kdlib::DebugCallbackNoChange;
 
         try {
-            py::object method = callback.attr("onHit");
-            py::object result = method();
-            if (result.is_none())
-                return kdlib::DebugCallbackNoChange;
-            return static_cast<kdlib::DebugCallbackResult>(result.cast<int>());
+            py::object result;
+
+            if (callback && !callback.is_none()) {
+                if (py::hasattr(callback, "onHit"))
+                    result = callback.attr("onHit")();
+                else
+                    result = callback();
+            } else {
+                py::function override = py::get_override(this, "onHit");
+                if (!override)
+                    return kdlib::DebugCallbackBreak;
+                result = override();
+            }
+
+            return pykd4::toCallbackResult(result);
         } catch (const py::error_already_set&) {
-            return kdlib::DebugCallbackNoChange;
+            return kdlib::DebugCallbackBreak;
         }
     }
 
@@ -63,12 +73,37 @@ public:
 // Used by targetProcess::getBreakpoint()/breakpoints() in src/process_impl.cpp.
 py::object makeBreakpointObject(const kdlib::BreakpointPtr& bp)
 {
-    return py::cast(new PyBreakpoint(bp, py::object(), true));
+    return py::cast(new PyBreakpoint(bp, py::object(), true), py::return_value_policy::take_ownership);
 }
 
 void register_breakpoint(py::module_& m)
 {
     py::class_<PyBreakpoint>(m, "breakpoint", "Class representing breakpoint")
+        .def(py::init([](unsigned long long offset) {
+                 auto* breakpoint = new PyBreakpoint(nullptr, py::object(), false);
+                 try {
+                     breakpoint->bp = kdlib::softwareBreakPointSet(
+                         static_cast<kdlib::MEMOFFSET_64>(offset), breakpoint);
+                 } catch (...) {
+                     delete breakpoint;
+                     throw;
+                 }
+                 return breakpoint;
+             }),
+             py::arg("offset"))
+        .def(py::init([](unsigned long long offset, size_t size, int accessType) {
+                 auto* breakpoint = new PyBreakpoint(nullptr, py::object(), false);
+                 try {
+                     breakpoint->bp = kdlib::hardwareBreakPointSet(
+                         static_cast<kdlib::MEMOFFSET_64>(offset), size,
+                         static_cast<kdlib::ACCESS_TYPE>(accessType), breakpoint);
+                 } catch (...) {
+                     delete breakpoint;
+                     throw;
+                 }
+                 return breakpoint;
+             }),
+             py::arg("offset"), py::arg("size"), py::arg("accessType"))
         .def("getId", [](PyBreakpoint& self) {
                 if (!self.bp)
                     throw py::value_error("breakpoint is removed");
@@ -82,16 +117,18 @@ void register_breakpoint(py::module_& m)
         .def("onHit", [](PyBreakpoint& self) { return self.onHit(); },
              "Called when the breakpoint is hit; override in a subclass")
         .def("remove", [](PyBreakpoint& self) {
-                if (self.bp) {
-                    auto owned = self.bp;
-                    self.bp.reset();
-                    owned->remove();
-                }
+                if (!self.bp)
+                    throw kdlib::DbgException("breakpoint is already removed");
+                auto owned = self.bp;
+                self.bp.reset();
+                owned->remove();
              }, "Remove the breakpoint")
         .def("detach", [](PyBreakpoint& self) -> py::object {
-                if (!self.bp)
-                    throw py::value_error("breakpoint is removed");
-                return py::cast(new PyBreakpoint(self.bp, py::object(), true));
+                if (!self.bp || self.weak)
+                    throw kdlib::DbgException("breakpoint is already detached");
+                self.weak = true;
+                return py::cast(new PyBreakpoint(self.bp, py::object(), true),
+                                py::return_value_policy::take_ownership);
              }, "Detach the breakpoint from the Python object")
         .def("__str__", [](PyBreakpoint& self) {
                 if (!self.bp)
@@ -103,7 +140,7 @@ void register_breakpoint(py::module_& m)
 
     m.def("getBp", [](unsigned long index) {
             auto bp = kdlib::getBreakpointByIndex(index);
-            return py::cast(new PyBreakpoint(bp, py::object(), true));
+            return py::cast(new PyBreakpoint(bp, py::object(), true), py::return_value_policy::take_ownership);
          }, py::arg("index"), "Return breakpoint by index");
 
     m.def("setBp",
@@ -116,7 +153,7 @@ void register_breakpoint(py::module_& m)
                   delete breakpoint;
                   throw;
               }
-              return py::cast(breakpoint);
+              return py::cast(breakpoint, py::return_value_policy::take_ownership);
           },
           py::arg("offset"), py::arg("callback") = py::none(),
           "Set a software breakpoint");
@@ -142,5 +179,11 @@ void register_breakpoint(py::module_& m)
             }
          });
 }
+
+
+
+
+
+
 
 

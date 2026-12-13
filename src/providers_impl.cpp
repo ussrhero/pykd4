@@ -60,28 +60,12 @@ void register_providers(py::module_& m)
                 const auto type = self.enumerator->getType();
                 return py::make_tuple(name, static_cast<unsigned long long>(offset),
                                       makeTypeInfoObject(type));
-             })
-        .def("next", [](PySymbolIterator& self) -> py::object {
-                if (!self.enumerator->Next())
-                    throw py::stop_iteration();
-
-                const auto name = self.enumerator->getName();
-                const auto offset = self.enumerator->getOffset();
-                const auto type = self.enumerator->getType();
-                return py::make_tuple(name, static_cast<unsigned long long>(offset),
-                                      makeTypeInfoObject(type));
              });
 
     py::class_<PyTypeIterator>(m, "typeInfoProviderIterator", "Iterator for type provider")
         .def("__iter__", [](PyTypeIterator& self) -> PyTypeIterator& { return self; },
              py::return_value_policy::reference_internal)
         .def("__next__", [](PyTypeIterator& self) -> py::object {
-                const auto type = self.enumerator->Next();
-                if (!type)
-                    throw py::stop_iteration();
-                return makeTypeInfoObject(type);
-             })
-        .def("next", [](PyTypeIterator& self) -> py::object {
                 const auto type = self.enumerator->Next();
                 if (!type)
                     throw py::stop_iteration();
@@ -107,6 +91,13 @@ void register_providers(py::module_& m)
              }, py::arg("mask") = L"", "Return type iterator with the specified mask")
         .def("__iter__", [](PyTypeInfoProvider& self) {
                 return PyTypeIterator{self.provider->getTypeEnumerator()};
+             })
+        .def("__getattr__", [](PyTypeInfoProvider& self, const std::wstring& name) -> py::object {
+                try {
+                    return makeTypeInfoObject(self.provider->getTypeByName(name));
+                } catch (const kdlib::DbgException&) {
+                    throw py::attribute_error("no such type");
+                }
              });
 
     m.def("getSymbolProviderFromSource",

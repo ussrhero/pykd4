@@ -147,6 +147,11 @@ void register_dbgout(py::module_& m)
             for (unsigned long i = 0; i < self.info.parameterCount; ++i)
                 result.append(self.info.parameters[i]);
             return result;
+        })
+        .def("__str__", [](PyExceptionInfo& self) {
+            return "exception 0x" + std::to_string(self.info.exceptionCode) +
+                   " at 0x" + std::to_string(self.info.exceptionAddress) +
+                   (self.info.firstChance ? " (first chance)" : " (second chance)");
         });
 
     m.def("getOutputMask", []() {

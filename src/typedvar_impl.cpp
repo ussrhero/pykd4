@@ -9,6 +9,8 @@
 
 #include <kdlib/kdlib.h>
 
+#include "num_dunders.h"
+
 #include <string>
 #include <vector>
 
@@ -110,6 +112,16 @@ kdlib::TypedVarPtr getTypedVarPtr(py::handle object)
     return py::cast<PyTypedVar&>(object).var;
 }
 
+// Converts a Python value to kdlib::TypedValue (typedVar, number or bool).
+kdlib::TypedValue makeTypedValueFromObject(const py::object& object)
+{
+    try {
+        return kdlib::TypedValue(getTypedVarPtr(object));
+    } catch (const py::cast_error&) {
+    }
+    return kdlib::TypedValue(toVariant(object));
+}
+
 // Used by typeInfo.getTypedVar() and module.typedVar(typeName, storage).
 kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::handle storage)
 {
@@ -153,7 +165,7 @@ py::list makeTypedVarListObject(const kdlib::TypedVarList& vars)
 
 void register_typedvar(py::module_& m)
 {
-    py::class_<PyTypedVar>(m, "typedVar",
+    auto typedVarClass = py::class_<PyTypedVar>(m, "typedVar",
                            "Class of non-primitive type object, child class of typeClass")
         .def(py::init([](const std::wstring& name) { return wrap(kdlib::loadTypedVar(name)); }),
              py::arg("name"))
@@ -275,6 +287,45 @@ void register_typedvar(py::module_& m)
         .def("__len__", [](PyTypedVar& self) { return self.var->getElementCount(); })
         .def("__str__", [](PyTypedVar& self) { return self.var->str(); });
 
+    typedVarClass
+        .def("__setattr__", [](PyTypedVar& self, const std::wstring& name,
+                               const py::object& value) {
+                try {
+                    self.var->setElement(name, makeTypedValueFromObject(value));
+                } catch (const kdlib::DbgException&) {
+                    throw py::attribute_error("cannot set typedVar attribute");
+                }
+             })
+        .def("__setitem__", [](PyTypedVar& self, size_t index, const py::object& value) {
+                self.var->setElement(index, makeTypedValueFromObject(value));
+             }, py::arg("index"), py::arg("value"))
+        .def("__setitem__", [](PyTypedVar& self, const std::wstring& name,
+                               const py::object& value) {
+                self.var->setElement(name, makeTypedValueFromObject(value));
+             }, py::arg("name"), py::arg("value"))
+        .def("__dir__", [](PyTypedVar& self) {
+                py::list names;
+                for (size_t i = 0; i < self.var->getElementCount(); ++i)
+                    names.append(self.var->getElementName(i));
+                return names;
+             })
+        .def("__iter__", [](PyTypedVar& self) {
+                py::list values;
+                for (size_t i = 0; i < self.var->getElementCount(); ++i)
+                    values.append(wrap(self.var->getElement(i)));
+                return py::iter(values);
+             })
+        .def("__contains__", [](PyTypedVar& self, const std::wstring& name) {
+                return hasField(*self.var, name);
+             })
+        .def("__bool__", [](PyTypedVar& self) {
+                return !pykd4::numVariantIsZero(self.var->getValue());
+             });
+
+    pykd4::addNumVariantDunders<PyTypedVar>(typedVarClass, [](PyTypedVar& self) {
+        return self.var->getValue();
+    });
+
     // Free functions: linked lists and counted arrays of typedVar.
     m.def(
         "typedVarList",
@@ -305,4 +356,5 @@ void register_typedvar(py::module_& m)
         py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
         "Return typedVar for the record that contains the given field address");
 }
+
 

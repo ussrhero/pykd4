@@ -1,4 +1,4 @@
-// Hand-written implementation of pykd.typeInfo (batch 1 of docs/PORTING.md).
+﻿// Hand-written implementation of pykd.typeInfo (batch 1 of docs/PORTING.md).
 //
 // Wraps kdlib::TypeInfoPtr. Members that need typedVar (getTypedVar) or are not
 // available in kdlib raise NotImplementedError; everything else maps 1:1.
@@ -6,6 +6,8 @@
 #include <pybind11/pybind11.h>
 
 #include <kdlib/kdlib.h>
+
+#include "num_dunders.h"
 
 #include <string>
 
@@ -53,7 +55,7 @@ kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::h
 
 void register_typeinfo(py::module_& m)
 {
-    py::class_<PyTypeInfo>(m, "typeInfo", "Class representing typeInfo")
+    auto typeInfoClass = py::class_<PyTypeInfo>(m, "typeInfo", "Class representing typeInfo")
         .def(py::init([](const std::wstring& name) { return wrap(kdlib::loadType(name)); }),
              py::arg("name"))
 
@@ -205,6 +207,64 @@ void register_typeinfo(py::module_& m)
 
         .def("__str__", [](PyTypeInfo& self) { return self.type->str(); });
 
+    const auto fieldOrMethod = [](PyTypeInfo& self, const std::wstring& name) -> py::object {
+        try {
+            if (auto field = self.type->getElement(name))
+                return makeTypeInfoObject(field);
+        } catch (const kdlib::DbgException&) {
+        }
+        try {
+            if (auto method = self.type->getMethod(name))
+                return makeTypeInfoObject(method);
+        } catch (const kdlib::DbgException&) {
+        }
+        return py::object();
+    };
+
+    typeInfoClass
+        .def("__len__", [](PyTypeInfo& self) { return self.type->getElementCount(); })
+        .def("__getitem__", [](PyTypeInfo& self, size_t index) {
+                return wrap(self.type->getElement(index));
+             }, py::arg("index"))
+        .def("__getitem__", [fieldOrMethod](PyTypeInfo& self, const std::wstring& name) -> py::object {
+                py::object value = fieldOrMethod(self, name);
+                if (!value)
+                    throw py::key_error("no such field or method");
+                return value;
+             }, py::arg("name"))
+        .def("__getattr__", [fieldOrMethod](PyTypeInfo& self, const std::wstring& name) -> py::object {
+                py::object value = fieldOrMethod(self, name);
+                if (!value)
+                    throw py::attribute_error("no such field or method");
+                return value;
+             })
+        .def("__dir__", [](PyTypeInfo& self) {
+                py::list names;
+                for (size_t i = 0; i < self.type->getElementCount(); ++i)
+                    names.append(self.type->getElementName(i));
+                for (size_t i = 0; i < self.type->getMethodsCount(); ++i)
+                    names.append(self.type->getMethodName(i));
+                return names;
+             })
+        .def("__contains__", [](PyTypeInfo& self, const std::wstring& name) {
+                try {
+                    if (self.type->getElement(name))
+                        return true;
+                } catch (const kdlib::DbgException&) {
+                }
+                try {
+                    if (self.type->getMethod(name))
+                        return true;
+                } catch (const kdlib::DbgException&) {
+                }
+                return false;
+             })
+        .def("__bool__", [](PyTypeInfo&) { return true; });
+
+    pykd4::addNumVariantDunders<PyTypeInfo>(typeInfoClass, [](PyTypeInfo& self) {
+        return self.type->getValue();
+    });
+
     // Type factories available in the reference API.
     m.def(
         "createStruct",
@@ -288,3 +348,4 @@ void register_typeinfo(py::module_& m)
         return makeTypeInfoObject(kdlib::loadType(L"Double"));
     });
 }
+

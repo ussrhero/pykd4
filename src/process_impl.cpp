@@ -1,4 +1,4 @@
-// Hand-written implementation of pykd.targetSystem / targetProcess / targetThread
+﻿// Hand-written implementation of pykd.targetSystem / targetProcess / targetThread
 // and the session/process functions (batch 3 of docs/PORTING.md).
 //
 // Classes without ported counterparts (breakpoint, targetHeap, stack) are
@@ -87,7 +87,7 @@ void register_process(py::module_& m)
     py::class_<PyTargetProcess>(m, "targetProcess", "Class representing target process")
         .def(py::init([]() { return wrapProcess(kdlib::TargetProcess::getCurrent()); }))
         .def(py::init([](unsigned long id) {
-                 return wrapProcess(kdlib::TargetProcess::getById(id));
+                 return wrapProcess(kdlib::TargetProcess::getByIndex(id));
              }),
              py::arg("id"))
 
@@ -178,7 +178,7 @@ void register_process(py::module_& m)
     py::class_<PyTargetThread>(m, "targetThread", "Class representing target thread")
         .def(py::init([]() { return wrapThread(kdlib::TargetThread::getCurrent()); }))
         .def(py::init([](unsigned long id) {
-                 return wrapThread(kdlib::TargetThread::getById(id));
+                 return wrapThread(kdlib::TargetThread::getByIndex(id));
              }),
              py::arg("id"))
 
@@ -224,7 +224,11 @@ void register_process(py::module_& m)
                 for (unsigned long i = 0; i < stack->getFrameCount(); ++i)
                     result.append(makeStackFrameObject(stack->getFrame(i)));
                 return result;
-             }, py::arg("inlineFrames") = false, "Return the thread stack frames");
+             }, py::arg("inlineFrames") = false, "Return the thread stack frames")
+        .def("__str__", [](PyTargetThread& self) {
+                return "thread " + std::to_string(self.thread->getSystemId()) +
+                       " ip=0x" + std::to_string(self.thread->getInstructionOffset());
+             });
 
     py::class_<PyTargetSystem>(m, "targetSystem", "Class representing target system")
         .def(py::init([]() { return wrapSystem(kdlib::TargetSystem::getCurrent()); }))
@@ -272,6 +276,9 @@ void register_process(py::module_& m)
                 for (unsigned long i = 0; i < self.system->getNumberProcesses(); ++i)
                     result.append(makeTargetProcessObject(self.system->getProcessByIndex(i)));
                 return result;
+             })
+        .def("__str__", [](PyTargetSystem& self) {
+                return self.system->getDescription();
              });
 
     // --- session / process functions -------------------------------------
@@ -295,9 +302,6 @@ void register_process(py::module_& m)
     m.def("getProcessExeName", [](long long id) {
             return kdlib::getProcessExecutableName(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
          }, py::arg("Id") = -1);
-    m.def("getRegisterName", [](unsigned long index) {
-            return kdlib::getRegisterName(index);
-         }, py::arg("index"));
 
     m.def("getIP", []() { return static_cast<unsigned long long>(kdlib::getInstructionOffset()); });
     m.def("getSP", []() { return static_cast<unsigned long long>(kdlib::getStackOffset()); });
@@ -386,9 +390,6 @@ void register_process(py::module_& m)
                 result.append(makeModuleObject(process->getModuleByIndex(i)));
             return result;
          });
-    m.def("getNumberRegisters", []() {
-            return kdlib::TargetThread::getCurrent()->getNumberRegisters();
-         });
     m.def("breakin", []() { kdlib::targetBreak(); });
 
     m.def("setIP", [](unsigned long long offset) {
@@ -401,3 +402,4 @@ void register_process(py::module_& m)
             kdlib::setFrameOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
          }, py::arg("offset"));
 }
+

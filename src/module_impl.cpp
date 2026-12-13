@@ -1,4 +1,4 @@
-// Hand-written implementation of pykd.module (ported from the reference pykd).
+﻿// Hand-written implementation of pykd.module (ported from the reference pykd).
 //
 // The class wraps a kdlib::ModulePtr. Methods whose result types are already
 // implemented (addresses, names, symbols, versions) work; methods that need
@@ -8,6 +8,8 @@
 #include <pybind11/pybind11.h>
 
 #include <kdlib/kdlib.h>
+
+#include "num_dunders.h"
 
 #include <iomanip>
 #include <sstream>
@@ -58,7 +60,7 @@ py::object makeModuleObject(const kdlib::ModulePtr& module)
 
 void register_module(py::module_& m)
 {
-    py::class_<PyModule>(m, "module", "Class representing executable module")
+    auto moduleClass = py::class_<PyModule>(m, "module", "Class representing executable module")
         // module(name) and module(offset) are the two reference constructors.
         .def(
             py::init([](const std::wstring& name) { return PyModule{kdlib::loadModule(name)}; }),
@@ -248,6 +250,10 @@ void register_module(py::module_& m)
                 return stream.str();
              });
 
+    pykd4::addNumVariantDunders<PyModule>(moduleClass, [](PyModule& self) {
+        return self.module->getValue();
+    });
+
     py::class_<PyFixedFileInfo>(m, "FixedFileInfo", "Version information for a file")
         .def_property_readonly("Signature", [](PyFixedFileInfo& self) {
             return static_cast<unsigned long>(self.info.Signature);
@@ -289,3 +295,4 @@ void register_module(py::module_& m)
             return static_cast<unsigned long>(self.info.FileDateLS);
         });
 }
+

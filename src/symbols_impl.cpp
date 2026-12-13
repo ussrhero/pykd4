@@ -64,6 +64,10 @@ void register_symbols(py::module_& m)
         })
         .def_property_readonly("symbolId", [](PySyntheticSymbol& self) {
             return static_cast<unsigned long>(self.symbol.symbolId);
+        })
+        .def("__str__", [](PySyntheticSymbol& self) {
+            return "synthetic symbol 0x" + std::to_string(self.symbol.symbolId) +
+                   " in module 0x" + std::to_string(self.symbol.moduleBase);
         });
 
     m.def(

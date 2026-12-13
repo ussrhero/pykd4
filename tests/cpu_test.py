@@ -56,10 +56,11 @@ def test_registers_by_name_and_index(targetapp_module):
         pykd.setReg("rax", original)
 
 
-def test_number_registers_not_implemented_in_kdlib(targetapp_module):
-    # kdlib's CPUContext::getRegisterNumber is NOT_IMPLEMENTED.
-    with pytest.raises(pykd.DbgException):
-        pykd.getNumberRegisters()
+def test_number_registers(targetapp_module):
+    # Global kdlib::getRegisterNumber goes through IDebugRegisters::GetNumberRegisters.
+    count = pykd.getNumberRegisters()
+    assert count > 0
+    assert pykd.getRegisterName(count - 1)
 
 
 def test_disasm(targetapp_module):

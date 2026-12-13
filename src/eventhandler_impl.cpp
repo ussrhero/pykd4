@@ -8,6 +8,8 @@
 
 #include <kdlib/kdlib.h>
 
+#include "callback_result.h"
+
 #include <string>
 
 namespace py = pybind11;
@@ -86,9 +88,7 @@ private:
             return kdlib::DebugCallbackNoChange;
 
         py::object result = override(std::forward<Args>(args)...);
-        if (result.is_none())
-            return kdlib::DebugCallbackNoChange;
-        return static_cast<kdlib::DebugCallbackResult>(result.cast<int>());
+        return pykd4::toCallbackResult(result);
     }
 
     template <typename... Args>
@@ -142,6 +142,7 @@ void register_eventhandler(py::module_& m)
         .def("onStartInput", [](kdlib::EventHandler&) {})
         .def("onStopInput", [](kdlib::EventHandler&) {});
 }
+
 
 
 
