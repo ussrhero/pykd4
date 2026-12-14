@@ -120,7 +120,7 @@ def main() -> int:
     parser.add_argument("--python-tag", required=True,
                         help="CPython tag: cp314 or cp315")
     parser.add_argument("--version", default=None, help="wheel version (default: CMake project version)")
-    parser.add_argument("--output", default=str(REPO_ROOT / "dist"), type=Path)
+    parser.add_argument("--output", default=str(REPO_ROOT / "build" / "dist"), type=Path)
     parser.add_argument("--debuggers", default=str(DEFAULT_DEBUGGERS), type=Path,
                         help="Debuggers x64 directory (dbgeng.dll and friends)")
     args = parser.parse_args()

@@ -32,6 +32,15 @@ foreach(_required
     endif()
 endforeach()
 
+# pip/venv temporary files must stay inside the build tree, never in the
+# repository root (pip creates pip-install-*, pip-ephem-wheel-cache-* etc. in
+# the temp directory; if TEMP is unset it falls back to the current directory).
+get_filename_component(_build_dir "${PYKD_VENV_DIR}" DIRECTORY)
+set(_tmp_dir "${_build_dir}/tmp")
+file(MAKE_DIRECTORY "${_tmp_dir}")
+set(ENV{TMP} "${_tmp_dir}")
+set(ENV{TEMP} "${_tmp_dir}")
+
 set(_venv_python "${PYKD_VENV_DIR}/Scripts/python.exe")
 
 if(NOT EXISTS "${_venv_python}")
