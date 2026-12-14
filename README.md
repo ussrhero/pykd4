@@ -24,6 +24,17 @@ Bootstrap: заложены репозиторий, план и решения �
 * [docs/PLAN.md](docs/PLAN.md) — план, этапы, риски.
 * [docs/API.md](docs/API.md) — инвентаризация публичного API (заполняется на M1).
 
+## Сборка wheel
+
+```powershell
+py -3.14 tools\build_wheel.py --build-dir build\py314\Release --python-tag cp314
+py -3.15 tools\build_wheel.py --build-dir build\py315\Release --python-tag cp315
+```
+
+Колёса кладутся в `dist/`. Внутри — пакет `pykd` с `pykd.pyd` и рантайм-DLL
+(`msdia140`, `dbgeng`, `dbghelp`, `DbgModel`, `symsrv`, `srcsrv`, `libz`, `zstd`).
+Дистрибутив называется `pykd4`, версия берётся из `CMakeLists.txt`.
+
 ## Ссылки
 
 * pykd (эталон API): <https://gitflic.ru/project/ussrhero/pykd>

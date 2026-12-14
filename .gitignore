@@ -44,3 +44,6 @@ __pycache__/
 # OS
 Thumbs.db
 desktop.ini
+
+# Built wheels
+dist/
