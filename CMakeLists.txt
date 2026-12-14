@@ -109,7 +109,8 @@ if(MSVC)
     # /FS — several cl.exe instances share one .pdb during a full rebuild;
     # /bigobj — pybind11 translation units with many bound classes.
     target_compile_options(pykd PRIVATE /Zc:preprocessor /permissive- /FS /utf-8 /bigobj)
-    target_compile_definitions(pykd PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_compile_definitions(pykd PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
+    PYKD_VERSION="${PROJECT_VERSION}")
 endif()
 
 target_include_directories(pykd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

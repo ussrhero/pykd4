@@ -107,6 +107,11 @@ void register_heap(py::module_& m);
 
 void register_implemented(py::module_& m)
 {
+#ifndef PYKD_VERSION
+#define PYKD_VERSION "4.0.0"
+#endif
+    m.attr("__version__") = PYKD_VERSION;
+
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
     g_memoryException =
         createException("pykd.MemoryException", "Target memory access exception class", g_dbgException);

@@ -1,4 +1,4 @@
-﻿"""Parity tests: the whole reference pykd surface must exist in pykd4.
+"""Parity tests: the whole reference pykd surface must exist in pykd4.
 
 The inventory in docs/api.json is produced from the installed pykd 0.3.4.15
 (tools/dump_api.py). At this stage every name is a stub that raises
@@ -21,6 +21,11 @@ import pykd
 
 API_PATH = Path(__file__).resolve().parents[1] / "docs" / "api.json"
 API = json.loads(API_PATH.read_text(encoding="utf-8"))
+
+
+def test_module_version():
+    assert pykd.__version__ == "4.0.0"
+
 
 # Runtime types that represent real pykd members (see tools/gen_stubs.py).
 MEMBER_TYPES = {"function", "property", "typeInfo"}
