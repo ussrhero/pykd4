@@ -1,4 +1,4 @@
-﻿"""Tests for pykd output, last event/exception and systemVersion (batch 6).
+"""Tests for pykd output, last event/exception and systemVersion (batch 6).
 
 Real debugger output (dprint/dprintln) must be checked under a debugger; the
 in-process checks here only guarantee the calls are wired to kdlib and do not
@@ -31,10 +31,35 @@ def targetapp_module(targetapp_exe):
             pass
 
 
-def test_dprint_does_not_raise(targetapp_module):
-    pykd.dprint("pykd4 dprint test")
-    pykd.dprintln("pykd4 dprintln test")
-    pykd.setStatusMessage("pykd4 status")
+def test_dprint_writes_to_stdout():
+    import contextlib
+    import io
+
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        pykd.dprint("hello")
+        pykd.dprintln(" world")
+    assert buffer.getvalue() == "hello world\n"
+
+
+def test_dprint_dml_uses_writedml():
+    import contextlib
+
+    class Stream:
+        def __init__(self):
+            self.calls = []
+
+        def write(self, text):
+            self.calls.append(("write", text))
+
+        def writedml(self, text):
+            self.calls.append(("dml", text))
+
+    stream = Stream()
+    with contextlib.redirect_stdout(stream):
+        pykd.dprint("plain")
+        pykd.dprint("<b>x</b>", True)
+    assert stream.calls == [("write", "plain"), ("dml", "<b>x</b>")]
 
 
 def test_dbg_command(targetapp_module):

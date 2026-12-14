@@ -44,11 +44,26 @@ py::object makeExceptionInfoObject(const kdlib::ExceptionInfo& info)
 
 void register_dbgout(py::module_& m)
 {
-    m.def("dprint", [](const std::wstring& text, bool dml) { kdlib::dprint(text, dml); },
-          py::arg("str"), py::arg("dml") = false, "Print a string to the debugger output");
-    m.def("dprintln", [](const std::wstring& text, bool dml) { kdlib::dprintln(text, dml); },
-          py::arg("str"), py::arg("dml") = false,
-          "Print a string followed by a newline to the debugger output");
+    // Reference pykd writes dprint/dprintln to Python's sys.stdout (so it works
+    // in the REPL and in scripts), using writedml when available and dml is set.
+    const auto writeToStdout = [](const std::wstring& text, bool dml) {
+        // NB: cannot name this variable `stdout` - windows.h defines it as a macro.
+        py::object stream = py::module_::import("sys").attr("stdout");
+        if (dml && py::hasattr(stream, "writedml"))
+            stream.attr("writedml")(text);
+        else
+            stream.attr("write")(text);
+    };
+
+    m.def("dprint", [writeToStdout](const std::wstring& text, bool dml) {
+            writeToStdout(text, dml);
+         },
+         py::arg("str"), py::arg("dml") = false, "Print a string to stdout");
+    m.def("dprintln", [writeToStdout](const std::wstring& text, bool dml) {
+            writeToStdout(text + L"\n", dml);
+         },
+         py::arg("str"), py::arg("dml") = false,
+         "Print a string followed by a newline to stdout");
     m.def("dinput", [](const std::wstring& text) { kdlib::dinput(text); },
           py::arg("str"), "Request a line of input from the debugger");
     m.def("setStatusMessage", [](const std::wstring& text) { kdlib::setStatusMessage(text); },
