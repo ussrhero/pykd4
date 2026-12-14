@@ -121,5 +121,5 @@ def test_invalid_address_raises_memory_exception(targetapp_module):
         pykd.loadSignBytes(0xDEADBEEF, 5)
 
 
-def test_addr64():
+def test_addr64(targetapp_module):
     assert isinstance(pykd.addr64(0x1234), int)

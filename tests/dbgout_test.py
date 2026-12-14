@@ -70,7 +70,7 @@ def test_dbg_command(targetapp_module):
     assert pykd.dbgCommand("lm", False) == ""
 
 
-def test_system_version():
+def test_system_version(targetapp_module):
     version = pykd.getSystemVersion()
     assert version.win32Major >= 6
     assert version.buildNumber > 0

@@ -118,7 +118,7 @@ def test_extended_session_functions(live):
     assert pykd.getIP() == current_ip
 
 
-def test_number_registers():
+def test_number_registers(live):
     # Uses the global kdlib::getRegisterNumber (dbgeng IDebugRegisters).
     count = pykd.getNumberRegisters()
     assert count > 0

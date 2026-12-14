@@ -175,18 +175,18 @@ if(BUILD_TESTING)
     elseif(NOT PYKD_PYTHON_MINOR)
         message(WARNING "Unknown CPython version; pytest is not registered with CTest")
     else()
-        # The launcher selects the interpreter (py -3.14 / py -3.15); the
-        # script creates an isolated venv for it and installs pytest from
-        # tests/requirements.txt, so a system interpreter without pytest works.
-        add_test(NAME pykd4.pytest
-                 COMMAND "${CMAKE_COMMAND}"
-                         "-DPYKD_PY_LAUNCHER=${PYKD_PY_LAUNCHER}"
-                         "-DPYKD_PYTHON_VERSION=${PYKD_PYTHON_MINOR}"
-                         "-DPYKD_VENV_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-venv"
-                         "-DPYKD_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
-                         "-DPYKD_MODULE_DIR=$<TARGET_FILE_DIR:pykd>"
-                         "-DPYKD_REQUIREMENTS=${CMAKE_CURRENT_SOURCE_DIR}/tests/requirements.txt"
-                         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_pytest.cmake")
-        set_tests_properties(pykd4.pytest PROPERTIES TIMEOUT 1800)
+        # The list of tests is requested from pytest (--collect-only) and every
+        # test is registered as an individual CTest test, so CMake Tools /
+        # Test Explorer in VS Code shows and runs them one by one. The venv is
+        # bootstrapped by the Windows "py" launcher matching the SDK this build
+        # targets: "py -3.14" / "py -3.15".
+        include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Pytest.cmake")
+        pytest_discover_tests(
+            TARGET pykd
+            PY_LAUNCHER "${PYKD_PY_LAUNCHER}"
+            PYTHON_VERSION "${PYKD_PYTHON_MINOR}"
+            VENV_DIR "${CMAKE_CURRENT_BINARY_DIR}/test-venv"
+            SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}"
+            REQUIREMENTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/requirements.txt")
     endif()
 endif()

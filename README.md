@@ -1,4 +1,4 @@
-﻿# pykd4
+# pykd4
 
 PyKD 4 — новая реализация [pykd](https://gitflic.ru/project/ussrhero/pykd) для WinDbg.
 
@@ -34,6 +34,26 @@ py -3.15 tools\build_wheel.py --build-dir build\py315\Release --python-tag cp315
 Колёса кладутся в `build/dist/`. Внутри — пакет `pykd` с `pykd.pyd` и рантайм-DLL
 (`msdia140`, `dbgeng`, `dbghelp`, `DbgModel`, `symsrv`, `srcsrv`, `libz`, `zstd`).
 Дистрибутив называется `pykd4`, версия берётся из `CMakeLists.txt`.
+
+## Тесты
+
+CMake запрашивает список тестов у pytest (`pytest --collect-only`) и регистрирует
+каждый тест отдельным CTest-тестом, поэтому CMake Tools в VS Code показывает их в
+Testing-панели и запускает по одному с полным выводом.
+
+```powershell
+ctest --preset py314
+ctest --preset py315
+```
+
+Тесты запускаются параллельно (`execution.jobs = 8` в test-пресетах). В VS Code
+CMake Tools по умолчанию выполняет их последовательно — включите параллельный
+запуск в настройках: `"cmake.ctest.allowParallelJobs": true` и
+`"cmake.ctest.parallelJobs": 0` (0 — по числу ядер).
+
+Интерпретатор и venv выбираются по пресету (`py -3.14`/`py -3.15`,
+`build/<preset>/test-venv`). Медленные тесты (компиляция clang/DIA) помечены
+`slow` и по умолчанию исключены; полный набор: `pytest -m slow`.
 
 ## Ссылки
 

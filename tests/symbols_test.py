@@ -49,12 +49,12 @@ def test_get_offset_and_sizeof(targetapp_module):
     assert pykd.sizeof("targetapp!helloStr") == 6
 
 
-def test_symbol_paths_are_set():
+def test_symbol_paths_are_set(targetapp_module):
     assert pykd.getSymbolPath()
     assert pykd.getExtensionSearchPath()
 
 
-def test_source_path_roundtrip():
+def test_source_path_roundtrip(targetapp_module):
     original = pykd.getSrcPath()
     try:
         pykd.setSrcPath(r"C:\pykd4_src_path")
@@ -66,7 +66,7 @@ def test_source_path_roundtrip():
         pykd.setSrcPath(original)
 
 
-def test_source_file_and_line():
+def test_source_file_and_line(targetapp_module):
     source_file = pykd.getSourceFile()
     assert source_file.lower().endswith("targetapp.cpp")
     assert os.path.isfile(source_file)
@@ -86,7 +86,7 @@ def test_synthetic_symbol(targetapp_module):
         pykd.removeSyntheticSymbol(symbol)
 
 
-def test_synthetic_module():
+def test_synthetic_module(targetapp_module):
     base = 0x7FF000000000
     pykd.addSyntheticModule(base, 0x1000, "pykd4_synthetic_module", r"C:\pykd4_synthetic.exe")
     try:

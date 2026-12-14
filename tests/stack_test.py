@@ -80,14 +80,14 @@ def test_current_frame_management(frames):
     assert pykd.getFrameNumber() == 0
 
 
-def test_stack_allocation():
+def test_stack_allocation(targetapp_module):
     allocated = pykd.stackAlloc(8)
     assert allocated > 0
     assert pykd.stackFree(8) > 0
     assert pykd.isLocalKernelDebuggerEnabled() in (True, False)
 
 
-def test_push_pop_stack():
+def test_push_pop_stack(targetapp_module):
     # pushInStack is implemented in kdlib; popFromStack is NOT_IMPLEMENTED and
     # surfaces as DbgException.
     pykd.pushStack(42)

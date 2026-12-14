@@ -1,4 +1,4 @@
-{
+﻿{
   "version": 6,
   "cmakeMinimumRequired": {
     "major": 3,
@@ -26,7 +26,7 @@
     {
       "name": "py314",
       "inherits": "base",
-      "displayName": "pykd — CPython 3.14 (.pyd)",
+      "displayName": "pykd â€” CPython 3.14 (.pyd)",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "Python314": "ON",
@@ -36,7 +36,7 @@
     {
       "name": "py315",
       "inherits": "base",
-      "displayName": "pykd — CPython 3.15 (.pyd)",
+      "displayName": "pykd â€” CPython 3.15 (.pyd)",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "Python314": "OFF",
@@ -66,6 +66,7 @@
         "outputOnFailure": true
       },
       "execution": {
+        "jobs": 8,
         "noTestsAction": "error",
         "stopOnFailure": false
       }
@@ -79,6 +80,7 @@
         "outputOnFailure": true
       },
       "execution": {
+        "jobs": 8,
         "noTestsAction": "error",
         "stopOnFailure": false
       }
