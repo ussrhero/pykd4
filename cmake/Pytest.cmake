@@ -23,7 +23,9 @@ function(pytest_discover_tests)
     endforeach()
 
     set(_venv_python "${ARG_VENV_DIR}/Scripts/python.exe")
+    set(_locations_file "${CMAKE_CURRENT_BINARY_DIR}/pytest_locations.txt")
     set(_discovered FALSE)
+    file(REMOVE "${_locations_file}")
 
     execute_process(
         COMMAND "${CMAKE_COMMAND}"
@@ -38,7 +40,9 @@ function(pytest_discover_tests)
 
     if(_venv_rc EQUAL 0)
         execute_process(
-            COMMAND "${_venv_python}" -m pytest --collect-only -q
+            COMMAND "${CMAKE_COMMAND}" -E env
+                    "PYKD_TEST_LOCATIONS=${_locations_file}"
+                    "${_venv_python}" -m pytest --collect-only -q
                     -o addopts= -p no:cacheprovider
                     -m "not slow" --ignore=tests/legacy tests
             WORKING_DIRECTORY "${ARG_SOURCE_DIR}"
@@ -78,14 +82,55 @@ function(pytest_discover_tests)
         return()
     endif()
 
+    # Source locations from pytest (nodeid -> file:line) for the CTest
+    # DEF_SOURCE_LINE property, which VS Code CMake Tools uses for "Go to test".
+    set(_location_records "")
+    if(EXISTS "${_locations_file}")
+        file(STRINGS "${_locations_file}" _location_lines)
+        foreach(_line IN LISTS _location_lines)
+            string(REPLACE "\t" ";" _parts "${_line}")
+            list(LENGTH _parts _part_count)
+            if(_part_count GREATER_EQUAL 3)
+                list(GET _parts 0 _node)
+                list(GET _parts 1 _file)
+                list(GET _parts 2 _line_no)
+                list(APPEND _location_records "${_node}|${_file}|${_line_no}")
+            endif()
+        endforeach()
+    endif()
+
     foreach(_test IN LISTS _tests)
         add_test(NAME "${_test}"
-                 COMMAND "${_venv_python}" -m pytest -q "${_test}")
-        set_tests_properties("${_test}" PROPERTIES
-            WORKING_DIRECTORY "${ARG_SOURCE_DIR}"
-            ENVIRONMENT "PYKD_MODULE_DIR=$<TARGET_FILE_DIR:${ARG_TARGET}>;PYKD_BUILD_CONFIG=$<CONFIG>"
-            LABELS "pytest"
-            TIMEOUT 300)
+                 COMMAND "${_venv_python}" -m pytest -q -o addopts=
+                         --no-header --tb=short --color=no -p no:cacheprovider
+                         "${_test}")
+
+        set(_source_line "")
+        foreach(_record IN LISTS _location_records)
+            string(REPLACE "|" ";" _parts "${_record}")
+            list(GET _parts 0 _node)
+            if(_node STREQUAL "${_test}")
+                list(GET _parts 1 _file)
+                list(GET _parts 2 _line_no)
+                set(_source_line "${_file}:${_line_no}")
+                break()
+            endif()
+        endforeach()
+
+        if(_source_line)
+            set_tests_properties("${_test}" PROPERTIES
+                WORKING_DIRECTORY "${ARG_SOURCE_DIR}"
+                ENVIRONMENT "PYKD_MODULE_DIR=$<TARGET_FILE_DIR:${ARG_TARGET}>;PYKD_BUILD_CONFIG=$<CONFIG>"
+                LABELS "pytest"
+                TIMEOUT 300
+                DEF_SOURCE_LINE "${_source_line}")
+        else()
+            set_tests_properties("${_test}" PROPERTIES
+                WORKING_DIRECTORY "${ARG_SOURCE_DIR}"
+                ENVIRONMENT "PYKD_MODULE_DIR=$<TARGET_FILE_DIR:${ARG_TARGET}>;PYKD_BUILD_CONFIG=$<CONFIG>"
+                LABELS "pytest"
+                TIMEOUT 300)
+        endif()
     endforeach()
 
     list(LENGTH _tests _test_count)

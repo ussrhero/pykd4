@@ -123,3 +123,25 @@ def pytest_configure(config: pytest.Config) -> None:
         f"  cmake --build build/{PYTHON_TAG} --config {BUILD_CONFIG}\n"
         "or point PYKD_MODULE_DIR at the directory that contains pykd.pyd."
     )
+
+
+def pytest_collection_modifyitems(items) -> None:
+    """Write node id -> source location when CMake asks for test discovery.
+
+    pytest_discover_tests() runs collection with PYKD_TEST_LOCATIONS set and
+    uses the result to fill the CTest DEF_SOURCE_LINE property, which VS Code
+    CMake Tools uses for "Go to test".
+    """
+    target = os.environ.get("PYKD_TEST_LOCATIONS")
+    if not target:
+        return
+
+    lines = []
+    for item in items:
+        path = getattr(item, "path", None) or Path(str(item.fspath))
+        location = getattr(item, "location", (None, None, None))
+        # pytest reports the line 0-based; CMake/CTest and VS Code expect 1-based.
+        lineno = (location[1] or 0) + 1
+        lines.append(f"{item.nodeid}\t{Path(path).resolve().as_posix()}\t{lineno}")
+
+    Path(target).write_text("\n".join(lines) + "\n", encoding="utf-8")
