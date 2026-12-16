@@ -11,7 +11,7 @@ PyKD 4 — новая реализация [pykd](https://gitflic.ru/project/uss
 | Сборка | CMake ≥ 3.30 + `CMakePresets.json` |
 | Зависимости | vcpkg (manifest mode), реестр [cpprepo](https://gitflic.ru/project/cpprepo/vcpkg) |
 | Отладчик | [kdlibcpp](https://gitflic.ru/project/ussrhero/kdlibcpp) 1.3.2 (vcpkg-порт `kdlibcpp`) |
-| Биндинги | [pybind11](https://github.com/pybind/pybind11) 3.1.0 (порт `pybind11`) |
+| Биндинги | [pybind11](https://github.com/pybind/pybind11) 3.1.0 (порт `pybind11-nopython`) |
 
 Старый pykd остаётся в `C:\Users\ALEX\source\repos\pykd` как эталон API и **не изменяется**.
 
