@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -28,9 +29,18 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BUILD_ROOT = REPO_ROOT / "build"
 
-# py314 for 3.14, py315 for 3.15, ... — matches the configure preset names.
+# pykd4 for 3.14, py315 for 3.15, ... — matches the configure preset names.
 PYTHON_TAG = f"py{sys.version_info.major}{sys.version_info.minor}"
 BUILD_CONFIG = os.environ.get("PYKD_BUILD_CONFIG", "Release")
+
+# Keep pytest's temporary files (tmp_path) inside the build tree. If the
+# process TEMP is not writable, Python falls back to the current directory and
+# pollutes the repository root with pytest-of-<user>.
+_TMP_DIR = BUILD_ROOT / PYTHON_TAG / "tmp"
+_TMP_DIR.mkdir(parents=True, exist_ok=True)
+os.environ["TMP"] = str(_TMP_DIR)
+os.environ["TEMP"] = str(_TMP_DIR)
+tempfile.tempdir = None
 
 _BIN_DIRS = (
     Path(r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64"),

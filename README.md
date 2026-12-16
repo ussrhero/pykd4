@@ -31,9 +31,33 @@ py -3.14 tools\build_wheel.py --build-dir build\py314\Release --python-tag cp314
 py -3.15 tools\build_wheel.py --build-dir build\py315\Release --python-tag cp315
 ```
 
-Колёса кладутся в `build/dist/`. Внутри — пакет `pykd` с `pykd.pyd` и рантайм-DLL
-(`msdia140`, `dbgeng`, `dbghelp`, `DbgModel`, `symsrv`, `srcsrv`, `libz`, `zstd`).
+Колёса кладутся в `build/dist/`. Внутри — пакет `pykd` с `pykd.pyd`, рантайм-DLL
+(`msdia140`, `dbgeng`, `dbghelp`, `DbgModel`, `symsrv`, `srcsrv`, `libz`, `zstd`),
+bootstrapper `pykd.dll` (из pykd-ext) и модуль установки `pykd.windbg`.
 Дистрибутив называется `pykd4`, версия берётся из `CMakeLists.txt`.
+
+### Установка в WinDbg
+
+```powershell
+python -m pykd.windbg install
+```
+
+Команда находит x64-каталоги расширений WinDbg (`...\Debuggers\x64\winext` и
+`%LocalAppData%\Dbg\EngineExtensions`), копирует туда `pykd.dll` и печатает
+команды для WinDbg (`.load pykd`, `!pykd.info`, `!pykd.py -3.14 ...`).
+Если каталогов нет или нет прав на запись, DLL кладётся в
+`%LocalAppData%\pykd4\windbg` и печатается `.load` с полным путём. Опции:
+`--extension-dir DIR` (свой каталог), `--dry-run`, `--dll PATH`.
+
+Важно: pykd-ext ищет Python в реестре (`SOFTWARE\Python\PythonCore`), поэтому
+`pykd4` должен быть установлен в зарегистрированный системный интерпретатор
+(не venv); команда выводит список найденных интерпретаторов и предупреждение,
+если текущий Python не подходит. В WinDbg версия выбирается через
+`!pykd.py -3.14 ...` или `!pykd.info`.
+
+Для сборки колеса нужен собранный `pykd.dll` из соседнего репозитория
+pykd-ext (по умолчанию `..\pykd-ext\build\release\Release\pykd.dll`,
+переопределяется `--pykd-ext`); его MIT-лицензия включается в пакет.
 
 ## Тесты
 

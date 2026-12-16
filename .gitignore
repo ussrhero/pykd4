@@ -50,3 +50,6 @@ dist/
 
 # pip temp dirs accidentally created in the repo root
 /pip-*/
+
+# pytest temp dirs accidentally created in the repo root
+/pytest-of-*/
