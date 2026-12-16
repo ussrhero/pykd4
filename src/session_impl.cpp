@@ -1,6 +1,8 @@
 // Hand-written implementation of pykd session/dump/host functions (batch 9c).
 
 #include <pybind11/pybind11.h>
+
+#include "gil.h"
 #include <pybind11/stl.h>
 
 #include <kdlib/kdlib.h>
@@ -15,32 +17,44 @@ namespace py = pybind11;
 void register_session(py::module_& m)
 {
     m.def("getExecutionStatus", []() {
+            pykd4::AutoRestorePyState release;
             return static_cast<int>(kdlib::targetExecutionStatus());
          }, "Return the target execution status");
 
     m.def("getDebugOptions", []() {
+            pykd4::AutoRestorePyState release;
             return static_cast<unsigned long>(kdlib::getDebugOptions());
          }, "Return the debug options");
     m.def("changeDebugOptions", [](unsigned long addOptions, unsigned long removeOptions) {
+            pykd4::AutoRestorePyState release;
             kdlib::changeDebugOptions(addOptions, removeOptions);
          }, py::arg("addOptions"), py::arg("removeOptions"));
 
     m.def("writeDump", [](const std::wstring& fileName, bool smallDump) {
+            pykd4::AutoRestorePyState release;
             kdlib::writeDump(fileName, smallDump);
          }, py::arg("fileName"), py::arg("smallDump"));
     m.def("closeDump", [](long long id) {
+            pykd4::AutoRestorePyState release;
             kdlib::closeDump(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
          }, py::arg("id") = -1);
 
     m.def("remoteConnect", [](const std::wstring& options) {
+            pykd4::AutoRestorePyState release;
             kdlib::remote_initialize(options);
          }, py::arg("connectOptions"));
 
-    m.def("systemUptime", []() { return kdlib::getSystemUptime(); });
+    m.def("systemUptime", []() {
+            pykd4::AutoRestorePyState release;
+            return kdlib::getSystemUptime();
+         });
 
     m.def("bugCheckData", []() {
             kdlib::SystemCrashInfo crashInfo{};
-            kdlib::getSystemCrashInfo(crashInfo);
+            {
+                pykd4::AutoRestorePyState release;
+                kdlib::getSystemCrashInfo(crashInfo);
+            }
 
             py::list result;
             result.append(crashInfo.code);
@@ -51,7 +65,10 @@ void register_session(py::module_& m)
 
     m.def("getLocalProcesses", []() {
             std::vector<kdlib::LiveProcessInfo> processes;
-            kdlib::getLiveProcessesList(processes);
+            {
+                pykd4::AutoRestorePyState release;
+                kdlib::getLiveProcessesList(processes);
+            }
 
             py::list result;
             for (const auto& process : processes)

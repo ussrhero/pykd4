@@ -5,6 +5,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include "callback_result.h"
@@ -37,7 +39,7 @@ public:
 
     kdlib::DebugCallbackResult onHit() override
     {
-        py::gil_scoped_acquire gil;
+        pykd4::AutoAcquirePyState gil;
 
         try {
             py::object result;

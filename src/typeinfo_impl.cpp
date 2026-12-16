@@ -5,6 +5,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include "num_dunders.h"
@@ -308,7 +310,12 @@ void register_typeinfo(py::module_& m)
         "getTypeFromSource",
         [](const std::wstring& sourceCode, const std::wstring& typeName,
            const std::wstring& compileOptions) {
-            return wrap(kdlib::compileType(sourceCode, typeName, compileOptions));
+            kdlib::TypeInfoPtr type;
+            {
+                pykd4::AutoRestorePyState release;
+                type = kdlib::compileType(sourceCode, typeName, compileOptions);
+            }
+            return wrap(type);
         },
         py::arg("sourceCode"), py::arg("typeName"), py::arg("compileOptions") = L"",
         "Create a typeInfo from C/C++ source code");

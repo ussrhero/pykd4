@@ -1,10 +1,12 @@
-﻿// Hand-written implementation of pykd.targetSystem / targetProcess / targetThread
+// Hand-written implementation of pykd.targetSystem / targetProcess / targetThread
 // and the session/process functions (batch 3 of docs/PORTING.md).
 //
 // Classes without ported counterparts (breakpoint, targetHeap, stack) are
 // registered as NotImplementedError members so the API parity test stays green.
 
 #include <pybind11/pybind11.h>
+
+#include "gil.h"
 
 #include <kdlib/kdlib.h>
 
@@ -283,10 +285,12 @@ void register_process(py::module_& m)
 
     // --- session / process functions -------------------------------------
     m.def("attachProcess", [](unsigned long pid, unsigned long debugOptions) {
+            pykd4::AutoRestorePyState release;
             return static_cast<unsigned long>(kdlib::attachProcess(
                 pid, static_cast<kdlib::ProcessDebugFlags>(debugOptions)));
          }, py::arg("pid"), py::arg("debugOptions") = 1, "Attach debugger to an existing process");
     m.def("attachKernel", [](const std::wstring& connectOptions) {
+            pykd4::AutoRestorePyState release;
             kdlib::attachKernel(connectOptions);
          }, py::arg("connectOptions") = L"", "Connect the debugger engine to a kernel target");
 
@@ -390,7 +394,10 @@ void register_process(py::module_& m)
                 result.append(makeModuleObject(process->getModuleByIndex(i)));
             return result;
          });
-    m.def("breakin", []() { kdlib::targetBreak(); });
+    m.def("breakin", []() {
+            pykd4::AutoRestorePyState release;
+            kdlib::targetBreak();
+         });
 
     m.def("setIP", [](unsigned long long offset) {
             kdlib::setInstructionOffset(static_cast<kdlib::MEMOFFSET_64>(offset));

@@ -7,6 +7,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include <string>
@@ -102,22 +104,37 @@ void register_providers(py::module_& m)
 
     m.def("getSymbolProviderFromSource",
           [](const std::wstring& source, const std::wstring& options) {
-              return PySymbolProvider{kdlib::getSymbolProviderFromSource(source, options)};
+              kdlib::SymbolProviderPtr provider;
+              {
+                  pykd4::AutoRestorePyState release;
+                  provider = kdlib::getSymbolProviderFromSource(source, options);
+              }
+              return PySymbolProvider{provider};
           },
           py::arg("source"), py::arg("compileOptions") = L"",
           "Return a symbol provider for the given source code");
 
     m.def("getTypeInfoProviderFromSource",
           [](const std::wstring& source, const std::wstring& options) {
-              return PyTypeInfoProvider{kdlib::getTypeInfoProviderFromSource(source, options)};
+              kdlib::TypeInfoProviderPtr provider;
+              {
+                  pykd4::AutoRestorePyState release;
+                  provider = kdlib::getTypeInfoProviderFromSource(source, options);
+              }
+              return PyTypeInfoProvider{provider};
           },
           py::arg("source"), py::arg("compileOptions") = L"",
           "Return a type info provider for the given source code");
 
     m.def("getTypeInfoProviderFromPdb",
           [](const std::wstring& pdbFile, unsigned long long loadBase) {
-              return PyTypeInfoProvider{kdlib::getTypeInfoProviderFromPdb(
-                  pdbFile, static_cast<kdlib::MEMOFFSET_64>(loadBase))};
+              kdlib::TypeInfoProviderPtr provider;
+              {
+                  pykd4::AutoRestorePyState release;
+                  provider = kdlib::getTypeInfoProviderFromPdb(
+                      pdbFile, static_cast<kdlib::MEMOFFSET_64>(loadBase));
+              }
+              return PyTypeInfoProvider{provider};
           },
           py::arg("pdbFile"), py::arg("loadBase") = 0,
           "Return a type info provider for the given PDB file");

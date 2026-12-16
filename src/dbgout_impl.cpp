@@ -3,6 +3,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include <string>
@@ -64,15 +66,25 @@ void register_dbgout(py::module_& m)
          },
          py::arg("str"), py::arg("dml") = false,
          "Print a string followed by a newline to stdout");
-    m.def("dinput", [](const std::wstring& text) { kdlib::dinput(text); },
+    m.def("dinput", [](const std::wstring& text) {
+            pykd4::AutoRestorePyState release;
+            kdlib::dinput(text);
+         },
           py::arg("str"), "Request a line of input from the debugger");
-    m.def("setStatusMessage", [](const std::wstring& text) { kdlib::setStatusMessage(text); },
+    m.def("setStatusMessage", [](const std::wstring& text) {
+            pykd4::AutoRestorePyState release;
+            kdlib::setStatusMessage(text);
+         },
           py::arg("str"), "Set the status bar message");
 
     py::class_<kdlib::DbgOut>(m, "dout", "Debugger output stream")
-        .def("write", [](kdlib::DbgOut& self, const std::wstring& text) { self.write(text); },
+        .def("write", [](kdlib::DbgOut& self, const std::wstring& text) {
+                pykd4::AutoRestorePyState release;
+                self.write(text);
+             },
              py::arg("str"))
         .def("writedml", [](kdlib::DbgOut& self, const std::wstring& text) {
+                pykd4::AutoRestorePyState release;
                 self.writedml(text);
              }, py::arg("str"))
         .def("flush", [](kdlib::DbgOut&) {})
@@ -81,12 +93,16 @@ void register_dbgout(py::module_& m)
         .def_property_readonly("encoding", [](kdlib::DbgOut&) { return std::string("utf-8"); });
 
     py::class_<kdlib::DbgIn>(m, "din", "Debugger input stream")
-        .def("readline", [](kdlib::DbgIn& self) { return self.readline(); })
+        .def("readline", [](kdlib::DbgIn& self) {
+                pykd4::AutoRestorePyState release;
+                return self.readline();
+             })
         .def_property_readonly("closed", [](kdlib::DbgIn&) { return false; })
         .def_property_readonly("encoding", [](kdlib::DbgIn&) { return std::string("utf-8"); });
 
     m.def("dbgCommand", [](const std::wstring& command, bool suppressOutput,
                            unsigned long /*outputMask*/) {
+            pykd4::AutoRestorePyState release;
             return kdlib::debugCommand(command, suppressOutput);
          },
          py::arg("command"), py::arg("suppressOutput") = false, py::arg("outputMask") = 0,

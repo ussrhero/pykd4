@@ -1,10 +1,12 @@
-﻿// Hand-written implementation of pykd.eventHandler (batch 6b).
+// Hand-written implementation of pykd.eventHandler (batch 6b).
 //
 // kdlib::EventHandler registers itself as a debug-events callback in its
 // constructor and unregisters in the destructor. Python subclasses override the
 // methods; the trampoline forwards each virtual call back into Python.
 
 #include <pybind11/pybind11.h>
+
+#include "gil.h"
 
 #include <kdlib/kdlib.h>
 
@@ -26,23 +28,27 @@ public:
 
     kdlib::DebugCallbackResult onBreakpoint(kdlib::BREAKPOINT_ID bpId) override
     {
+        pykd4::AutoAcquirePyState gil;
         return callResult("onBreakpoint", py::int_(bpId));
     }
 
     kdlib::DebugCallbackResult onException(const kdlib::ExceptionInfo& info) override
     {
+        pykd4::AutoAcquirePyState gil;
         return callResult("onException", makeExceptionInfoObject(info));
     }
 
     kdlib::DebugCallbackResult onModuleLoad(kdlib::MEMOFFSET_64 offset,
                                             const std::wstring& name) override
     {
+        pykd4::AutoAcquirePyState gil;
         return callResult("onLoadModule", py::int_(offset), py::cast(name));
     }
 
     kdlib::DebugCallbackResult onModuleUnload(kdlib::MEMOFFSET_64 offset,
                                               const std::wstring& name) override
     {
+        pykd4::AutoAcquirePyState gil;
         return callResult("onUnloadModule", py::int_(offset), py::cast(name));
     }
 
@@ -58,11 +64,13 @@ public:
 
     void onExecutionStatusChange(kdlib::ExecutionStatus status) override
     {
+        pykd4::AutoAcquirePyState gil;
         callVoid("onExecutionStatusChange", py::int_(static_cast<int>(status)));
     }
 
     void onCurrentThreadChange(kdlib::THREAD_DEBUG_ID threadId) override
     {
+        pykd4::AutoAcquirePyState gil;
         callVoid("onCurrentThreadChange", py::int_(threadId));
     }
 
@@ -74,6 +82,7 @@ public:
 
     void onDebugOutput(const std::wstring& text, kdlib::OutputFlag flag) override
     {
+        pykd4::AutoAcquirePyState gil;
         callVoid("onDebugOutput", py::cast(text), py::int_(static_cast<int>(flag)));
     }
 
@@ -81,7 +90,7 @@ private:
     template <typename... Args>
     kdlib::DebugCallbackResult callResult(const char* name, Args&&... args)
     {
-        py::gil_scoped_acquire gil;
+        pykd4::AutoAcquirePyState gil;
         py::function override =
             py::get_override(static_cast<const kdlib::EventHandler*>(this), name);
         if (!override)
@@ -94,7 +103,7 @@ private:
     template <typename... Args>
     void callVoid(const char* name, Args&&... args)
     {
-        py::gil_scoped_acquire gil;
+        pykd4::AutoAcquirePyState gil;
         py::function override =
             py::get_override(static_cast<const kdlib::EventHandler*>(this), name);
         if (override)

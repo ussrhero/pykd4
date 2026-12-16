@@ -12,6 +12,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include <exception>
@@ -156,6 +158,7 @@ void register_implemented(py::module_& m)
     m.def(
         "startProcess",
         [](const std::wstring& commandLine, unsigned long debugOptions) {
+            pykd4::AutoRestorePyState release;
             return static_cast<unsigned long>(
                 kdlib::startProcess(commandLine, static_cast<kdlib::ProcessDebugFlags>(debugOptions)));
         },
@@ -166,6 +169,7 @@ void register_implemented(py::module_& m)
     m.def(
         "loadDump",
         [](const std::wstring& fileName) {
+            pykd4::AutoRestorePyState release;
             return static_cast<unsigned long>(kdlib::loadDump(fileName));
         },
         py::arg("fileName"),
@@ -176,54 +180,84 @@ void register_implemented(py::module_& m)
     // owns the engine, so they map one-to-one.
     m.def(
         "initialize",
-        []() { return kdlib::initialize(); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            return kdlib::initialize();
+        },
         "Initialize the local debug engine, only for console mode");
 
     m.def(
         "deinitialize",
-        []() { kdlib::uninitialize(); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            kdlib::uninitialize();
+        },
         "Deinitialize the debug engine, only for console mode");
 
     m.def(
         "go",
-        []() { return static_cast<int>(kdlib::targetGo()); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::targetGo());
+        },
         "Go debugging");
 
     m.def(
         "killProcess",
-        [](long long id) { kdlib::terminateProcess(static_cast<kdlib::PROCESS_DEBUG_ID>(id)); },
+        [](long long id) {
+            pykd4::AutoRestorePyState release;
+            kdlib::terminateProcess(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
+        },
         py::arg("id") = -1,
         "Stop debugging and terminate the current process");
 
     m.def(
         "killAllProcesses",
-        []() { kdlib::terminateAllProcesses(); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            kdlib::terminateAllProcesses();
+        },
         "Detach from all processes and terminate them");
 
     m.def(
         "detachProcess",
-        [](long long id) { kdlib::detachProcess(static_cast<kdlib::PROCESS_DEBUG_ID>(id)); },
+        [](long long id) {
+            pykd4::AutoRestorePyState release;
+            kdlib::detachProcess(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
+        },
         py::arg("id") = -1,
         "Detach from the current process");
 
     m.def(
         "detachAllProcesses",
-        []() { kdlib::detachAllProcesses(); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            kdlib::detachAllProcesses();
+        },
         "Detach from all processes");
 
     m.def(
         "isDumpAnalyzing",
-        []() { return kdlib::isDumpAnalyzing(); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            return kdlib::isDumpAnalyzing();
+        },
         "True when the current target is a crash dump");
 
     m.def(
         "getDumpType",
-        []() { return static_cast<int>(kdlib::getDumpType()); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::getDumpType());
+        },
         "Type of the dump being analyzed");
 
     m.def(
         "getDumpFormat",
-        []() { return static_cast<unsigned long>(kdlib::getDumpFormat()); },
+        []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<unsigned long>(kdlib::getDumpFormat());
+        },
         "Format flags of the dump being analyzed");
 
     register_module(m);

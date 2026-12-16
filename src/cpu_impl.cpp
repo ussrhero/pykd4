@@ -3,6 +3,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include <string>
@@ -125,10 +127,25 @@ void register_cpu(py::module_& m)
             kdlib::setMSR(index, value);
          }, py::arg("index"), py::arg("value"));
 
-    m.def("step", []() { return static_cast<int>(kdlib::targetStep()); });
-    m.def("stepout", []() { return static_cast<int>(kdlib::targetStepOut()); });
-    m.def("trace", []() { return static_cast<int>(kdlib::targetStepIn()); });
-    m.def("sourceStep", []() { return static_cast<int>(kdlib::sourceStepIn()); });
-    m.def("sourceStepOver", []() { return static_cast<int>(kdlib::sourceStepOver()); });
+    m.def("step", []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::targetStep());
+         });
+    m.def("stepout", []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::targetStepOut());
+         });
+    m.def("trace", []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::targetStepIn());
+         });
+    m.def("sourceStep", []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::sourceStepIn());
+         });
+    m.def("sourceStepOver", []() {
+            pykd4::AutoRestorePyState release;
+            return static_cast<int>(kdlib::sourceStepOver());
+         });
 }
 

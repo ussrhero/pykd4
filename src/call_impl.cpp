@@ -3,6 +3,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include <string>
@@ -89,7 +91,12 @@ py::object callTypedVarObject(const kdlib::TypedVarPtr& function, py::args args,
     if (func->getType()->isPointer())
         func = func->deref();
 
-    const auto result = func->call(toTypedValueList(args, start));
+    const auto values = toTypedValueList(args, start);
+    kdlib::TypedValue result;
+    {
+        pykd4::AutoRestorePyState release;
+        result = func->call(values);
+    }
     if (result.getType()->isVoid())
         return py::none();
     return numVariantToPython(result.getValue());
@@ -110,8 +117,12 @@ void register_call(py::module_& m)
             const auto typeInfo = getTypeInfoPtr(args[0]);
             const auto address =
                 args[1].cast<unsigned long long>();
-            const auto function = kdlib::loadTypedVar(
-                typeInfo, static_cast<kdlib::MEMOFFSET_64>(address));
+            kdlib::TypedVarPtr function;
+            {
+                pykd4::AutoRestorePyState release;
+                function = kdlib::loadTypedVar(
+                    typeInfo, static_cast<kdlib::MEMOFFSET_64>(address));
+            }
             return callTypedVarObject(function, args, 2);
          });
 
@@ -125,9 +136,13 @@ void register_call(py::module_& m)
                 convention = static_cast<kdlib::CallingConventionType>(
                     kwargs["callingConvention"].cast<int>());
 
-            const auto result = kdlib::callRaw(
-                static_cast<kdlib::MEMOFFSET_64>(address), convention,
-                toTypedValueList(args, 1));
+            const auto values = toTypedValueList(args, 1);
+            kdlib::TypedValue result;
+            {
+                pykd4::AutoRestorePyState release;
+                result = kdlib::callRaw(
+                    static_cast<kdlib::MEMOFFSET_64>(address), convention, values);
+            }
             if (result.getType()->isVoid())
                 return py::none();
             return numVariantToPython(result.getValue());

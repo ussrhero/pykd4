@@ -2,6 +2,8 @@
 
 #include <pybind11/pybind11.h>
 
+#include "gil.h"
+
 #include <kdlib/kdlib.h>
 
 #include <string>
@@ -37,13 +39,13 @@ public:
 
     kdlib::TypedValue get(const std::wstring& varName) const override
     {
-        py::gil_scoped_acquire gil;
+        pykd4::AutoAcquirePyState gil;
         return makeTypedValue(m_scope[py::cast(varName)]);
     }
 
     bool find(const std::wstring& varName, kdlib::TypedValue& value) const override
     {
-        py::gil_scoped_acquire gil;
+        pykd4::AutoAcquirePyState gil;
         try {
             value = makeTypedValue(m_scope[py::cast(varName)]);
             return true;
