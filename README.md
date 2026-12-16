@@ -26,6 +26,21 @@ Bootstrap: заложены репозиторий, план и решения �
 
 ## Сборка wheel
 
+pykd-ext подключён как git submodule в `external/pykd-ext`. Клонируйте репозиторий
+с `--recurse-submodules` (или выполните `git submodule update --init --recursive`),
+затем соберите модуль и bootstrapper вместе:
+
+```powershell
+cmake --preset py314
+cmake --build build\py314 --config Release
+```
+
+`cmake --build` собирает `pykd.pyd` и `pykd.dll` (bootstrapper pykd-ext) в один
+каталог `build/<preset>/Release`. Сборку bootstrapper можно отключить опцией
+`-DPYKD_BUILD_WINDBG_EXT=OFF`.
+
+Колёса:
+
 ```powershell
 py -3.14 tools\build_wheel.py --build-dir build\py314\Release --python-tag cp314
 py -3.15 tools\build_wheel.py --build-dir build\py315\Release --python-tag cp315
@@ -33,7 +48,7 @@ py -3.15 tools\build_wheel.py --build-dir build\py315\Release --python-tag cp315
 
 Колёса кладутся в `build/dist/`. Внутри — пакет `pykd` с `pykd.pyd`, рантайм-DLL
 (`msdia140`, `dbgeng`, `dbghelp`, `DbgModel`, `symsrv`, `srcsrv`, `libz`, `zstd`),
-bootstrapper `pykd.dll` (из pykd-ext) и модуль установки `pykd.windbg`.
+bootstrapper `pykd.dll` и модуль установки `pykd.windbg`.
 Дистрибутив называется `pykd4`, версия берётся из `CMakeLists.txt`.
 
 ### Установка в WinDbg
@@ -55,9 +70,9 @@ python -m pykd.windbg install
 если текущий Python не подходит. В WinDbg версия выбирается через
 `!pykd.py -3.14 ...` или `!pykd.info`.
 
-Для сборки колеса нужен собранный `pykd.dll` из соседнего репозитория
-pykd-ext (по умолчанию `..\pykd-ext\build\release\Release\pykd.dll`,
-переопределяется `--pykd-ext`); его MIT-лицензия включается в пакет.
+`pykd.dll` берётся из того же build-каталога (`build/<preset>/Release/pykd.dll`)
+и собирается из submodule `external/pykd-ext`; путь переопределяется `--pykd-ext`.
+MIT-лицензия pykd-ext включается в пакет из `external/pykd-ext/LICENSE`.
 
 ## Тесты
 

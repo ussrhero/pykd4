@@ -22,9 +22,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DEBUGGERS = Path(r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64")
-DEFAULT_PYKD_EXT = (
-    REPO_ROOT.parent / "pykd-ext" / "build" / "release" / "Release" / "pykd.dll"
-)
+DEFAULT_PYKD_EXT_LICENSE = REPO_ROOT / "external" / "pykd-ext" / "LICENSE"
 
 # DLLs produced next to pykd.pyd by the build (DIA + LLVM runtime).
 BUILD_DLLS = ("msdia140.dll", "libz.dll", "zstd.dll")
@@ -50,14 +48,9 @@ def add_file(files: dict[str, bytes], arcname: str, data: bytes) -> None:
     files[arcname] = data
 
 
-def default_pykd_ext_license(pykd_ext: Path) -> Path | None:
-    """LICENSE file of the pykd-ext checkout the bootstrapper was built from."""
-    parents = pykd_ext.parents
-    if len(parents) > 3:
-        candidate = parents[3] / "LICENSE"
-        if candidate.is_file():
-            return candidate
-    return None
+def default_pykd_ext_license() -> Path | None:
+    """LICENSE of the pykd-ext submodule the bootstrapper is built from."""
+    return DEFAULT_PYKD_EXT_LICENSE if DEFAULT_PYKD_EXT_LICENSE.is_file() else None
 
 
 def build_wheel(build_dir: Path, python_tag: str, version: str, output: Path,
@@ -89,7 +82,10 @@ def build_wheel(build_dir: Path, python_tag: str, version: str, output: Path,
         add_file(files, f"pykd/{name}", source.read_bytes())
 
     if not pykd_ext.is_file():
-        raise SystemExit(f"pykd-ext bootstrapper not found: {pykd_ext}")
+        raise SystemExit(
+            f"pykd-ext bootstrapper not found: {pykd_ext}\n"
+            "Build pykd4 (it builds pykd.dll from the external/pykd-ext submodule) "
+            "or pass --pykd-ext.")
     add_file(files, "pykd/pykd.dll", pykd_ext.read_bytes())
     add_file(files, "pykd/windbg.py",
              (REPO_ROOT / "packaging" / "pykd" / "windbg.py").read_bytes())
@@ -147,21 +143,22 @@ def main() -> int:
     parser.add_argument("--output", default=str(REPO_ROOT / "build" / "dist"), type=Path)
     parser.add_argument("--debuggers", default=str(DEFAULT_DEBUGGERS), type=Path,
                         help="Debuggers x64 directory (dbgeng.dll and friends)")
-    parser.add_argument("--pykd-ext", default=DEFAULT_PYKD_EXT, type=Path,
-                        help="pykd-ext bootstrapper DLL (default: sibling pykd-ext checkout)")
+    parser.add_argument("--pykd-ext", default=None, type=Path,
+                        help="pykd-ext bootstrapper DLL (default: pykd.dll in --build-dir)")
     parser.add_argument("--pykd-ext-license", default=None, type=Path,
-                        help="pykd-ext license file (default: LICENSE next to the pykd-ext checkout)")
+                        help="pykd-ext license file (default: external/pykd-ext/LICENSE)")
     args = parser.parse_args()
 
     if not re.fullmatch(r"cp31[45]", args.python_tag):
         parser.error("--python-tag must be cp314 or cp315")
 
+    pykd_ext = args.pykd_ext if args.pykd_ext is not None else args.build_dir / "pykd.dll"
     pykd_ext_license = args.pykd_ext_license
     if pykd_ext_license is None:
-        pykd_ext_license = default_pykd_ext_license(args.pykd_ext)
+        pykd_ext_license = default_pykd_ext_license()
     version = args.version or project_version()
     wheel = build_wheel(args.build_dir, args.python_tag, version, args.output,
-                        args.debuggers, args.pykd_ext, pykd_ext_license)
+                        args.debuggers, pykd_ext, pykd_ext_license)
     print(wheel)
     return 0
 

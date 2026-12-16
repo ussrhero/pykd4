@@ -6,6 +6,8 @@
   "license": "MIT",
   "supports": "windows & !uwp",
   "dependencies": [
+    "boost-headers",
+    "boost-tokenizer",
     "kdlibcpp",
     "pybind11",
     "python314",

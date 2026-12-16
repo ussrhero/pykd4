@@ -16,7 +16,7 @@
 
 cmake_minimum_required(VERSION 3.30)
 
-project(pykd4 VERSION 4.0.0 LANGUAGES CXX)
+project(pykd4 VERSION 4.0.0 LANGUAGES CXX RC)
 
 if(NOT WIN32)
     message(FATAL_ERROR "pykd4 targets WinDbg on Windows only")
@@ -155,6 +155,26 @@ if(PYKD_MSDIA140 AND EXISTS "${PYKD_MSDIA140}")
     message(STATUS "DIA: ${PYKD_MSDIA140}")
 else()
     message(WARNING "msdia140.dll not found; module symbols will report 'no symbols'")
+endif()
+
+# --- pykd-ext bootstrapper --------------------------------------------------
+# WinDbg loads pykd.dll (the pykd-ext bootstrapper), which then hosts Python
+# and imports pykd.pyd. The source is a git submodule (external/pykd-ext) so
+# the module and the bootstrapper are built together. The DLL is placed next
+# to pykd.pyd in the build tree for tools/build_wheel.py.
+option(PYKD_BUILD_WINDBG_EXT
+       "Build the pykd-ext WinDbg bootstrapper from external/pykd-ext" ON)
+if(PYKD_BUILD_WINDBG_EXT)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/pykd-ext/CMakeLists.txt")
+        add_subdirectory(external/pykd-ext)
+        set_target_properties(pykd_ext PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+        add_dependencies(pykd pykd_ext)
+    else()
+        message(WARNING
+            "pykd-ext submodule is missing; pykd.dll will not be built. "
+            "Run: git submodule update --init --recursive")
+    endif()
 endif()
 
 # --- tests ----------------------------------------------------------------

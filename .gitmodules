@@ -1,0 +1,3 @@
+[submodule "external/pykd-ext"]
+	path = external/pykd-ext
+	url = https://gitflic.ru/project/ussrhero/pykd-ext.git
