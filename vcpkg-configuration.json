@@ -2,6 +2,6 @@
   "default-registry": {
     "kind": "git",
     "repository": "https://gitflic.ru/project/cpprepo/vcpkg",
-    "baseline": "0b24fbc67b68ab6d18c1016516c1c819e9479b18"
+    "baseline": "6c1affb71da46e8cc7748e6b12ea31a5eb5b08bd"
   }
 }

@@ -85,9 +85,10 @@ if(MSVC)
     # /Zc:preprocessor and /permissive- — required by kdlibcpp headers;
     # /FS — several cl.exe instances share one .pdb during a full rebuild;
     # /bigobj — pybind11 translation units with many bound classes.
-    target_compile_options(pykd PRIVATE /Zc:preprocessor /permissive- /FS /utf-8 /bigobj)
+    target_compile_options(pykd PRIVATE /Zc:preprocessor /permissive- /FS /utf-8 /bigobj /Zi)
     target_compile_definitions(pykd PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
     PYKD_VERSION="${PROJECT_VERSION}")
+    target_link_options(pykd PRIVATE /DEBUG /OPT:REF)
 endif()
 
 target_include_directories(pykd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -107,13 +108,25 @@ set_target_properties(pykd PROPERTIES
     PREFIX ""
     OUTPUT_NAME "pykd"
     SUFFIX ".pyd"
+    PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
+    COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
 )
 
 # kdlib loads PDB symbol information through DIA and looks for msdia140.dll
 # next to the module that links it (i.e. next to pykd.pyd). Without it
 # module.symfile() reports "no symbols" and symbol lookups fail.
+# Prefer the msdia140.dll shipped by the kdlibcpp vcpkg package (same pinned
+# version kdlibcpp uses); fall back to the Visual Studio DIA SDK otherwise.
 set(PYKD_MSDIA140 "" CACHE FILEPATH "Path to msdia140.dll copied next to pykd.pyd")
-if(MSVC AND NOT PYKD_MSDIA140)
+if(MSVC AND VCPKG_INSTALLED_DIR AND VCPKG_TARGET_TRIPLET)
+    set(_kdlibcpp_bin_dir "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
+else()
+    set(_kdlibcpp_bin_dir "")
+endif()
+if(MSVC AND _kdlibcpp_bin_dir AND EXISTS "${_kdlibcpp_bin_dir}/msdia140.dll")
+    set(PYKD_MSDIA140 "${_kdlibcpp_bin_dir}/msdia140.dll"
+        CACHE FILEPATH "Path to msdia140.dll copied next to pykd.pyd" FORCE)
+elseif(MSVC AND NOT PYKD_MSDIA140)
     file(GLOB _kdlib_msdia_candidates
         "C:/Program Files/Microsoft Visual Studio/*/*/DIA SDK/bin/amd64/msdia140.dll"
         "C:/Program Files (x86)/Microsoft Visual Studio/*/*/DIA SDK/bin/amd64/msdia140.dll")

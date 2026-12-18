@@ -1,4 +1,4 @@
-﻿// Hand-written implementation of pykd.module (ported from the reference pykd).
+// Hand-written implementation of pykd.module (ported from the reference pykd).
 //
 // The class wraps a kdlib::ModulePtr. Methods whose result types are already
 // implemented (addresses, names, symbols, versions) work; methods that need
@@ -12,6 +12,7 @@
 #include "num_dunders.h"
 
 #include <iomanip>
+#include <set>
 #include <sstream>
 #include <string>
 
@@ -127,9 +128,13 @@ void register_module(py::module_& m)
 
         .def("enumSymbols", [](PyModule& self, const std::wstring& mask) {
                 py::list result;
-                for (const auto& item : self.module->enumSymbols(mask))
-                    result.append(py::make_tuple(item.first,
-                                                  static_cast<unsigned long long>(item.second)));
+                std::set<std::pair<std::wstring, unsigned long long>> seen;
+                for (const auto& item : self.module->enumSymbols(mask)) {
+                    const auto offset = static_cast<unsigned long long>(item.second);
+                    if (!seen.emplace(item.first, offset).second)
+                        continue;
+                    result.append(py::make_tuple(item.first, offset));
+                }
                 return result;
              },
              py::arg("mask") = L"*", "Return list of tuple ( symbolname, offset )")
@@ -219,10 +224,14 @@ void register_module(py::module_& m)
         .def("isInteger", [](PyModule& self) { return self.module->getValue().isInteger(); })
 
         // Reference behaviour: attribute/item lookup returns the symbol offset,
-        // falls back to a typeInfo (not ported yet), then raises.
+        // then falls back to a typeInfo, then raises.
         .def("__getattr__", [](PyModule& self, const std::wstring& name) -> py::object {
                 try {
                     return py::int_(self.module->getSymbolVa(name));
+                } catch (const kdlib::DbgException&) {
+                }
+                try {
+                    return makeTypeInfoObject(self.module->getTypeByName(name));
                 } catch (const kdlib::DbgException&) {
                 }
                 PyErr_SetString(PyExc_AttributeError, "module has no such symbol or type");
@@ -231,6 +240,10 @@ void register_module(py::module_& m)
         .def("__getitem__", [](PyModule& self, const std::wstring& name) -> py::object {
                 try {
                     return py::int_(self.module->getSymbolVa(name));
+                } catch (const kdlib::DbgException&) {
+                }
+                try {
+                    return makeTypeInfoObject(self.module->getTypeByName(name));
                 } catch (const kdlib::DbgException&) {
                 }
                 PyErr_SetString(PyExc_KeyError, "module has no such symbol or type");

@@ -114,6 +114,73 @@ def test_module_typed_var_from_storage(targetapp_module, class_child):
     assert by_buffer.type().name() == "classChild"
 
 
+def test_global_typed_var_constructors_from_storage(targetapp_module, class_child):
+    address = class_child.getAddress()
+    type_info = targetapp_module.type("classChild")
+    data = pykd.loadBytes(address, class_child.sizeof())
+
+    by_type_info_address = pykd.typedVar(type_info, address)
+    assert by_type_info_address.type().name() == "classChild"
+    assert by_type_info_address.getAddress() == address
+
+    for storage in (data, list(data)):
+        by_type_info_buffer = pykd.typedVar(type_info, storage)
+        assert by_type_info_buffer.type().name() == "classChild"
+
+        by_type_name_buffer = pykd.typedVar("targetapp!classChild", storage)
+        assert by_type_name_buffer.type().name() == "classChild"
+
+    by_sequence = pykd.typedVar("UInt4B", [0x11, 0x22, 0x33, 0x44])
+    assert int(by_sequence) == 0x44332211
+
+
+def test_typed_var_from_typed_var_and_module(targetapp_module, class_child):
+    type_info = targetapp_module.type("classChild")
+    address = class_child.getAddress()
+
+    by_typed_var = pykd.typedVar(type_info, class_child)
+    assert by_typed_var.type().name() == "classChild"
+    assert by_typed_var.getAddress() == address
+
+    from_module = targetapp_module.typedVar("classChild", class_child)
+    assert from_module.type().name() == "classChild"
+    assert from_module.getAddress() == address
+
+
+def test_string_keys_and_method_attributes(class_child):
+    field = class_child["m_childField"]
+    assert field.getAddress() == class_child.getAddress() + 28
+    assert class_child.childMethod.type().isFunction() is True
+    assert class_child["childMethod"].type().isFunction() is True
+
+    with pytest.raises(KeyError):
+        _ = class_child["no_such_field"]
+
+
+def test_eval_scope_from_typed_var(class_child):
+    assert eval("m_childField * 17", globals(), class_child) == int(class_child.m_childField) * 17
+    assert int(pykd.evalExpr("m_childField", class_child)) == int(class_child.m_childField)
+
+
+def test_location(class_child):
+    assert class_child.getLocation() == (pykd.Location.Memory, class_child.getAddress())
+
+
+def test_mutable_sequence_write_back(targetapp_module):
+    data = [0] * 64
+    var = pykd.typedVar("targetapp!classChild", data)
+    var.setField("m_childField", 0x11223344)
+    assert int.from_bytes(bytes(data[28:32]), "little") == 0x11223344
+    assert var.rawBytes() == data
+
+
+def test_typed_var_array_type_info(targetapp_module, class_child):
+    type_info = targetapp_module.type("classChild")
+    values = pykd.typedVarArray(class_child.getAddress(), type_info, 2)
+    assert len(values) == 2
+    assert values[0].type().name() == "classChild"
+
+
 def test_call_non_function_raises(class_child):
     # typedVar.call() is ported; calling a non-function object fails in kdlib.
     with pytest.raises(pykd.TypeException):

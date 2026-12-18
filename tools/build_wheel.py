@@ -1,9 +1,9 @@
 """Build pykd4 wheels for a given built pykd.pyd.
 
-The wheel installs the ``pykd`` package with the extension module, the runtime
-DLLs it needs (DIA, dbgeng set and LLVM's zlib/zstd), the pykd-ext bootstrapper
-(``pykd.dll``) and the ``pykd.windbg`` installer module. The layout follows
-the reference pykd wheel: debugger DLLs live next to pykd.pyd.
+The wheel installs the ``pykd`` package with the extension module, the
+debugger/DIA DLLs shipped by the kdlibcpp vcpkg package, the pykd-ext
+bootstrapper (``pykd.dll``) and the ``pykd.windbg`` installer module. The
+layout follows the reference pykd wheel: debugger DLLs live next to pykd.pyd.
 
 Usage:
     py -3.14 tools/build_wheel.py --build-dir build/py314/Release --python-tag cp314
@@ -21,14 +21,18 @@ import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DEBUGGERS = Path(r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64")
 DEFAULT_PYKD_EXT_LICENSE = REPO_ROOT / "external" / "pykd-ext" / "LICENSE"
 
-# DLLs produced next to pykd.pyd by the build (DIA + LLVM runtime).
-BUILD_DLLS = ("msdia140.dll", "libz.dll", "zstd.dll")
-
-# Debugger engine DLLs (same set the reference pykd wheel ships).
-DEBUGGER_DLLS = ("dbgeng.dll", "dbghelp.dll", "DbgModel.dll", "symsrv.dll", "srcsrv.dll")
+# Debugger engine/DIA DLLs shipped by the kdlibcpp vcpkg package (1.3.4+
+# installs its pinned bin/x64 payload into <triplet>/bin).
+DEBUGGER_DLLS = (
+    "dbgeng.dll",
+    "dbghelp.dll",
+    "DbgModel.dll",
+    "symsrv.dll",
+    "srcsrv.dll",
+    "msdia140.dll",
+)
 
 
 def project_version() -> str:
@@ -69,16 +73,10 @@ def build_wheel(build_dir: Path, python_tag: str, version: str, output: Path,
              (REPO_ROOT / "packaging" / "pykd" / "__init__.py").read_bytes())
     add_file(files, "pykd/pykd.pyd", pyd.read_bytes())
 
-    for name in BUILD_DLLS:
-        source = build_dir / name
-        if not source.is_file():
-            raise SystemExit(f"required runtime DLL not found: {source}")
-        add_file(files, f"pykd/{name}", source.read_bytes())
-
     for name in DEBUGGER_DLLS:
         source = debuggers / name
         if not source.is_file():
-            raise SystemExit(f"debugger DLL not found: {source}")
+            raise SystemExit(f"kdlibcpp debugger DLL not found: {source}")
         add_file(files, f"pykd/{name}", source.read_bytes())
 
     if not pykd_ext.is_file():
@@ -141,8 +139,9 @@ def main() -> int:
                         help="CPython tag: cp314 or cp315")
     parser.add_argument("--version", default=None, help="wheel version (default: CMake project version)")
     parser.add_argument("--output", default=str(REPO_ROOT / "build" / "dist"), type=Path)
-    parser.add_argument("--debuggers", default=str(DEFAULT_DEBUGGERS), type=Path,
-                        help="Debuggers x64 directory (dbgeng.dll and friends)")
+    parser.add_argument("--debuggers", default=None, type=Path,
+                        help="kdlibcpp package bin directory with debugger/DIA DLLs "
+                             "(default: <build-dir>/../vcpkg_installed/x64-windows/bin)")
     parser.add_argument("--pykd-ext", default=None, type=Path,
                         help="pykd-ext bootstrapper DLL (default: pykd.dll in --build-dir)")
     parser.add_argument("--pykd-ext-license", default=None, type=Path,
@@ -153,12 +152,16 @@ def main() -> int:
         parser.error("--python-tag must be cp314 or cp315")
 
     pykd_ext = args.pykd_ext if args.pykd_ext is not None else args.build_dir / "pykd.dll"
+    debuggers = args.debuggers
+    if debuggers is None:
+        debuggers = (args.build_dir.parent / "vcpkg_installed"
+                     / "x64-windows" / "bin")
     pykd_ext_license = args.pykd_ext_license
     if pykd_ext_license is None:
         pykd_ext_license = default_pykd_ext_license()
     version = args.version or project_version()
     wheel = build_wheel(args.build_dir, args.python_tag, version, args.output,
-                        args.debuggers, pykd_ext, pykd_ext_license)
+                        debuggers, pykd_ext, pykd_ext_license)
     print(wheel)
     return 0
 

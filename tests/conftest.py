@@ -42,10 +42,17 @@ os.environ["TMP"] = str(_TMP_DIR)
 os.environ["TEMP"] = str(_TMP_DIR)
 tempfile.tempdir = None
 
-_BIN_DIRS = (
-    Path(r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64"),
-    Path(r"C:\Program Files (x86)\Windows Kits\10\DIA SDK\bin\amd64"),
-)
+# Debugger runtime DLLs are taken from the kdlibcpp vcpkg package (1.3.4+
+# installs its pinned bin/x64 there), so tests use the same binaries as
+# kdlibcpp and the wheel. Fall back to the system SDK only for old baselines.
+_KDLIBCPP_BIN_DIR = BUILD_ROOT / PYTHON_TAG / "vcpkg_installed" / "x64-windows" / "bin"
+if _KDLIBCPP_BIN_DIR.is_dir():
+    _BIN_DIRS = (_KDLIBCPP_BIN_DIR,)
+else:
+    _BIN_DIRS = (
+        Path(r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64"),
+        Path(r"C:\Program Files (x86)\Windows Kits\10\DIA SDK\bin\amd64"),
+    )
 
 # Handles returned by os.add_dll_directory must stay alive while the extension
 # is loaded, so keep them in a module-level list.

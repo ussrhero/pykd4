@@ -82,6 +82,17 @@ def test_module_enumeration(targetapp_module):
     assert "classChild" in types
 
 
+def test_module_enumeration_deduplicates_pairs(targetapp_module):
+    symbols = targetapp_module.enumSymbols("hello*Str")
+    assert len(symbols) == 2
+    assert len(symbols) == len(set(symbols))
+
+
+def test_module_type_attribute_and_item(targetapp_module):
+    assert targetapp_module["classChild"].name() == "classChild"
+    assert targetapp_module.classChild.name() == "classChild"
+
+
 def test_module_str(targetapp_module):
     text = str(targetapp_module)
     assert "Module: targetapp" in text

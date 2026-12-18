@@ -9,15 +9,19 @@
 
 #include <kdlib/kdlib.h>
 
+#include "gil.h"
 #include "num_dunders.h"
 
+#include <cstring>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace py = pybind11;
 
 // Implemented in src/typeinfo_impl.cpp.
 py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type);
+kdlib::TypeInfoPtr getTypeInfoPtr(py::handle object);
 
 // Implemented in src/call_impl.cpp.
 py::object callTypedVarObject(const kdlib::TypedVarPtr& function, py::args args, size_t start);
@@ -98,6 +102,309 @@ long long elementOffset(kdlib::TypedVar& var, const std::wstring& name)
     }
 }
 
+// Backs typedVar objects created from a Python sequence (list/bytearray/...).
+// Reads and writes go through the Python object, so mutating the typedVar is
+// reflected back into a mutable sequence, matching the reference accessor.
+class PythonSequenceAccessor : public kdlib::DataAccessor
+{
+public:
+    PythonSequenceAccessor(py::object sequence, size_t startPos = 0)
+        : sequence_(std::move(sequence)), startPos_(startPos) {}
+
+    size_t getLength() const override
+    {
+        try {
+            pykd4::AutoAcquirePyState gil;
+            return static_cast<size_t>(py::len(sequence_));
+        } catch (const py::error_already_set&) {
+            throw kdlib::DbgException("python accessor error");
+        }
+    }
+
+    unsigned char readByte(size_t pos = 0) const override
+    {
+        return readValue<unsigned char>(pos);
+    }
+    void writeByte(unsigned char value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    char readSignByte(size_t pos = 0) const override
+    {
+        return readValue<char>(pos);
+    }
+    void writeSignByte(char value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    unsigned short readWord(size_t pos = 0) const override
+    {
+        return readValue<unsigned short>(pos);
+    }
+    void writeWord(unsigned short value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    short readSignWord(size_t pos = 0) const override
+    {
+        return readValue<short>(pos);
+    }
+    void writeSignWord(short value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    unsigned long readDWord(size_t pos = 0) const override
+    {
+        return readValue<unsigned long>(pos);
+    }
+    void writeDWord(unsigned long value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    long readSignDWord(size_t pos = 0) const override
+    {
+        return readValue<long>(pos);
+    }
+    void writeSignDWord(long value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    unsigned long long readQWord(size_t pos = 0) const override
+    {
+        return readValue<unsigned long long>(pos);
+    }
+    void writeQWord(unsigned long long value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    long long readSignQWord(size_t pos = 0) const override
+    {
+        return readValue<long long>(pos);
+    }
+    void writeSignQWord(long long value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    float readFloat(size_t pos = 0) const override
+    {
+        return readValue<float>(pos);
+    }
+    void writeFloat(float value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    double readDouble(size_t pos = 0) const override
+    {
+        return readValue<double>(pos);
+    }
+    void writeDouble(double value, size_t pos = 0) override
+    {
+        writeValue(value, pos);
+    }
+
+    void readBytes(std::vector<unsigned char>& dataRange, size_t count,
+                   size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeBytes(const std::vector<unsigned char>& dataRange,
+                    size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readWords(std::vector<unsigned short>& dataRange, size_t count,
+                   size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeWords(const std::vector<unsigned short>& dataRange,
+                    size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readDWords(std::vector<unsigned long>& dataRange, size_t count,
+                    size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeDWords(const std::vector<unsigned long>& dataRange,
+                     size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readQWords(std::vector<unsigned long long>& dataRange, size_t count,
+                    size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeQWords(const std::vector<unsigned long long>& dataRange,
+                     size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readSignBytes(std::vector<char>& dataRange, size_t count,
+                       size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeSignBytes(const std::vector<char>& dataRange,
+                        size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readSignWords(std::vector<short>& dataRange, size_t count,
+                       size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeSignWords(const std::vector<short>& dataRange,
+                        size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readSignDWords(std::vector<long>& dataRange, size_t count,
+                        size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeSignDWords(const std::vector<long>& dataRange,
+                         size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readSignQWords(std::vector<long long>& dataRange, size_t count,
+                        size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeSignQWords(const std::vector<long long>& dataRange,
+                         size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readFloats(std::vector<float>& dataRange, size_t count,
+                    size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeFloats(const std::vector<float>& dataRange,
+                     size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    void readDoubles(std::vector<double>& dataRange, size_t count,
+                     size_t pos = 0) const override
+    {
+        readValues(dataRange, count, pos);
+    }
+    void writeDoubles(const std::vector<double>& dataRange,
+                      size_t pos = 0) override
+    {
+        writeValues(dataRange, pos);
+    }
+
+    kdlib::DataAccessorPtr copy(size_t startOffset = 0, size_t length = -1) override
+    {
+        (void)length;
+        pykd4::AutoAcquirePyState gil;
+        return kdlib::DataAccessorPtr(
+            new PythonSequenceAccessor(sequence_, startPos_ + startOffset));
+    }
+
+    std::wstring getLocationAsStr() const override
+    {
+        return L"python byte sequence";
+    }
+
+    kdlib::MEMOFFSET_64 getAddress() const override
+    {
+        throw kdlib::DbgException("python accessor error");
+    }
+
+    kdlib::VarStorage getStorageType() const override
+    {
+        throw kdlib::DbgException("python accessor error");
+    }
+
+    std::wstring getRegisterName() const override
+    {
+        throw kdlib::DbgException("python accessor error");
+    }
+
+private:
+    template <typename T>
+    T readValue(size_t pos) const
+    {
+        try {
+            pykd4::AutoAcquirePyState gil;
+            unsigned long long raw = 0;
+            const size_t base = startPos_ + pos * sizeof(T);
+            for (size_t i = sizeof(T); i > 0; --i) {
+                py::object item = sequence_[py::int_(base + i - 1)];
+                raw = (raw << 8) + item.cast<unsigned char>();
+            }
+            T result;
+            std::memcpy(&result, &raw, sizeof(T));
+            return result;
+        } catch (const py::error_already_set&) {
+            throw kdlib::DbgException("python accessor error");
+        }
+    }
+
+    template <typename T>
+    void writeValue(T value, size_t pos)
+    {
+        try {
+            pykd4::AutoAcquirePyState gil;
+            unsigned long long raw = 0;
+            std::memcpy(&raw, &value, sizeof(T));
+            const size_t base = startPos_ + pos * sizeof(T);
+            for (size_t i = 0; i < sizeof(T); ++i) {
+                sequence_[py::int_(base + i)] =
+                    py::int_(static_cast<unsigned char>((raw >> (8 * i)) & 0xFF));
+            }
+        } catch (const py::error_already_set&) {
+            throw kdlib::DbgException("python accessor error");
+        }
+    }
+
+    template <typename T>
+    void readValues(std::vector<T>& dataRange, size_t count, size_t pos) const
+    {
+        dataRange.resize(count);
+        for (size_t i = 0; i < count; ++i)
+            dataRange[i] = readValue<T>(pos + i);
+    }
+
+    template <typename T>
+    void writeValues(const std::vector<T>& dataRange, size_t pos)
+    {
+        for (size_t i = 0; i < dataRange.size(); ++i)
+            writeValue(dataRange[i], pos + i);
+    }
+
+    py::object sequence_;
+    size_t startPos_;
+};
+
 }  // namespace
 
 // Used by typeInfo.getTypedVar() and module.typedVar() in later batches.
@@ -128,31 +435,30 @@ kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::h
     if (py::isinstance<py::int_>(storage) && !py::isinstance<py::bool_>(storage))
         return kdlib::loadTypedVar(type, storage.cast<unsigned long long>());
 
-    std::vector<unsigned char> buffer;
-
-    if (py::isinstance<py::bytes>(storage)) {
-        const std::string data = storage.cast<std::string>();
-        buffer.assign(data.begin(), data.end());
-    } else if (py::isinstance<py::bytearray>(storage)) {
-        char* data = PyByteArray_AsString(storage.ptr());
-        const Py_ssize_t size = PyByteArray_Size(storage.ptr());
-        buffer.assign(reinterpret_cast<unsigned char*>(data),
-                      reinterpret_cast<unsigned char*>(data) + size);
-    } else if (py::isinstance<py::str>(storage)) {
-        throw py::type_error("storage must be an address, bytes or a sequence of ints");
-    } else if (py::isinstance<py::sequence>(storage)) {
-        for (const auto& item : py::reinterpret_borrow<py::sequence>(storage)) {
-            const int value = item.cast<int>();
-            buffer.push_back(static_cast<unsigned char>(value));
-        }
-    } else {
-        throw py::type_error("storage must be an address, bytes or a sequence of ints");
+    // Reference pykd extracts MEMOFFSET_64 first: for an aggregate typedVar
+    // __int__ is its address, so module.typedVar(type, otherTypedVar) copies
+    // from that address instead of treating the object as a byte sequence.
+    if (py::isinstance<PyTypedVar>(storage)) {
+        PyObject* integer = PyNumber_Long(storage.ptr());
+        if (!integer)
+            throw py::error_already_set();
+        const unsigned long long address =
+            py::reinterpret_steal<py::object>(integer).cast<unsigned long long>();
+        return kdlib::loadTypedVar(type, static_cast<kdlib::MEMOFFSET_64>(address));
     }
 
-    if (buffer.empty())
+    if (py::isinstance<py::str>(storage))
+        throw py::type_error("storage must be an address, bytes or a sequence of ints");
+
+    if (!py::isinstance<py::sequence>(storage))
+        throw py::type_error("storage must be an address, bytes or a sequence of ints");
+
+    if (py::len(storage) == 0)
         throw py::value_error("empty data storage");
 
-    return kdlib::loadTypedVar(type, kdlib::getCacheAccessor(buffer.data(), buffer.size()));
+    return kdlib::loadTypedVar(
+        type, kdlib::DataAccessorPtr(
+                  new PythonSequenceAccessor(py::reinterpret_borrow<py::object>(storage))));
 }
 
 py::list makeTypedVarListObject(const kdlib::TypedVarList& vars)
@@ -178,6 +484,21 @@ void register_typedvar(py::module_& m)
                  return wrap(kdlib::loadTypedVar(name, prototype));
              }),
              py::arg("name"), py::arg("prototype"))
+        .def(py::init([](const std::wstring& typeName, const py::object& dataStorage) {
+                 if (py::isinstance<py::int_>(dataStorage) &&
+                     !py::isinstance<py::bool_>(dataStorage))
+                     return wrap(kdlib::loadTypedVar(
+                         typeName, static_cast<kdlib::MEMOFFSET_64>(
+                                       dataStorage.cast<unsigned long long>())));
+                 return wrap(loadTypedVarFromStorage(
+                     kdlib::loadType(typeName), dataStorage));
+             }),
+             py::arg("typeName"), py::arg("dataStorage"))
+        .def(py::init([](py::handle typeInfo, const py::object& dataStorage) {
+                 return wrap(loadTypedVarFromStorage(
+                     getTypeInfoPtr(typeInfo), dataStorage));
+             }),
+             py::arg("typeInfo"), py::arg("dataStorage"))
 
         .def("getAddress", [](PyTypedVar& self) {
                 return static_cast<unsigned long long>(self.var->getAddress());
@@ -190,9 +511,14 @@ void register_typedvar(py::module_& m)
         .def("getDebugEnd", [](PyTypedVar& self) {
                 return static_cast<unsigned long long>(self.var->getDebugEnd());
              })
-        .def("getLocation", [](PyTypedVar& self) {
-                return static_cast<int>(self.var->getStorage());
-             })
+        .def("getLocation", [](PyTypedVar& self) -> py::tuple {
+                const kdlib::VarStorage storage = self.var->getStorage();
+                if (storage == kdlib::RegisterVar)
+                    return py::make_tuple(static_cast<int>(storage),
+                                          self.var->getRegisterName());
+                return py::make_tuple(static_cast<int>(storage),
+                                      static_cast<unsigned long long>(self.var->getAddress()));
+             }, "Return location of the variable as (storage, address/register)")
 
         .def("field", [](PyTypedVar& self, const std::wstring& name) {
                 return wrap(self.var->getElement(name));
@@ -241,7 +567,14 @@ void register_typedvar(py::module_& m)
 
         .def("rawBytes", [](PyTypedVar& self) {
                 const auto size = self.var->getSize();
-                return kdlib::loadBytes(self.var->getAddress(), static_cast<unsigned long>(size));
+                const auto accessor = kdlib::getCacheAccessor(size);
+                self.var->writeBytes(accessor);
+                std::vector<unsigned char> bytes;
+                accessor->readBytes(bytes, size);
+                py::list result;
+                for (const auto value : bytes)
+                    result.append(static_cast<unsigned int>(value));
+                return result;
              }, "Return list of bytes")
 
         .def("setField", [](PyTypedVar& self, const std::wstring& name, const py::object& value) {
@@ -273,9 +606,18 @@ void register_typedvar(py::module_& m)
              })
 
         .def("__getattr__", [](PyTypedVar& self, const std::wstring& name) -> py::object {
+                if (name == L"__name__") {
+                    PyErr_SetString(PyExc_AttributeError, "no __name__ attribute");
+                    throw py::error_already_set();
+                }
                 try {
                     if (auto field = self.var->getElement(name))
                         return makeTypedVarObject(field);
+                } catch (const kdlib::DbgException&) {
+                }
+                try {
+                    if (auto method = self.var->getMethod(name))
+                        return makeTypedVarObject(method);
                 } catch (const kdlib::DbgException&) {
                 }
                 PyErr_SetString(PyExc_AttributeError, "typedVar has no such field");
@@ -284,6 +626,20 @@ void register_typedvar(py::module_& m)
         .def("__getitem__", [](PyTypedVar& self, size_t index) {
                 return wrap(self.var->getElement(index));
              }, py::arg("index"))
+        .def("__getitem__", [](PyTypedVar& self, const std::wstring& name) -> py::object {
+                try {
+                    if (auto field = self.var->getElement(name))
+                        return makeTypedVarObject(field);
+                } catch (const kdlib::DbgException&) {
+                }
+                try {
+                    if (auto method = self.var->getMethod(name))
+                        return makeTypedVarObject(method);
+                } catch (const kdlib::DbgException&) {
+                }
+                PyErr_SetString(PyExc_KeyError, "typed var has no such field");
+                throw py::error_already_set();
+             }, py::arg("name"))
         .def("__len__", [](PyTypedVar& self) { return self.var->getElementCount(); })
         .def("__str__", [](PyTypedVar& self) { return self.var->str(); });
 
@@ -338,12 +694,33 @@ void register_typedvar(py::module_& m)
         "Return a list of typedVar instances for a linked list in the target memory");
 
     m.def(
+        "typedVarList",
+        [](unsigned long long address, py::handle typeInfo,
+           const std::wstring& fieldName) {
+            auto type = getTypeInfoPtr(typeInfo);
+            return makeTypedVarListObject(kdlib::loadTypedVarList(
+                static_cast<kdlib::MEMOFFSET_64>(address), type, fieldName));
+        },
+        py::arg("offset"), py::arg("typeInfo"), py::arg("fieldName"),
+        "Return a list of typedVar instances for a linked list in the target memory");
+
+    m.def(
         "typedVarArray",
         [](unsigned long long address, const std::wstring& typeName, size_t count) {
             return makeTypedVarListObject(kdlib::loadTypedVarArray(
                 static_cast<kdlib::MEMOFFSET_64>(address), typeName, count));
         },
         py::arg("offset"), py::arg("typeName"), py::arg("count"),
+        "Return a list of typedVar instances for a counted array in the target memory");
+
+    m.def(
+        "typedVarArray",
+        [](unsigned long long address, py::handle typeInfo, size_t count) {
+            auto type = getTypeInfoPtr(typeInfo);
+            return makeTypedVarListObject(kdlib::loadTypedVarArray(
+                static_cast<kdlib::MEMOFFSET_64>(address), type, count));
+        },
+        py::arg("offset"), py::arg("typeInfo"), py::arg("count"),
         "Return a list of typedVar instances for a counted array in the target memory");
 
     m.def(

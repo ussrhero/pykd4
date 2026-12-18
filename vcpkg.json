@@ -9,6 +9,11 @@
     "boost-headers",
     "boost-tokenizer",
     "kdlibcpp",
+    {
+      "name": "llvm",
+      "default-features": false,
+      "features": ["clang", "default-targets"]
+    },
     "pybind11-nopython",
     "python314",
     "python315"
