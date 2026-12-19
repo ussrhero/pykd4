@@ -16,7 +16,7 @@
 
 cmake_minimum_required(VERSION 3.30)
 
-project(pykd4 VERSION 4.0.0 LANGUAGES CXX RC)
+project(pykd4 VERSION 4.0.1 LANGUAGES CXX RC)
 
 if(NOT WIN32)
     message(FATAL_ERROR "pykd4 targets WinDbg on Windows only")

@@ -24,7 +24,7 @@ API = json.loads(API_PATH.read_text(encoding="utf-8"))
 
 
 def test_module_version():
-    assert pykd.__version__ == "4.0.0"
+    assert pykd.__version__ == "4.0.1"
 
 
 def test_module_legacy_attributes():
