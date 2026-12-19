@@ -10,14 +10,13 @@
 
 #include <kdlib/kdlib.h>
 
+#include "numvariant.h"
+
 namespace py = pybind11;
 
 namespace {
 
-struct PyNumVariant
-{
-    kdlib::NumVariant value;
-};
+using pykd4::PyNumVariant;
 
 [[noreturn]] void raiseOverflow(const char* message)
 {
@@ -61,7 +60,7 @@ kdlib::NumVariant toVariant(const py::object& object)
 
 py::object toPython(const PyNumVariant& self)
 {
-    const kdlib::NumVariant& value = self.value;
+    const kdlib::NumVariant value = self.getValue();
     if (value.isInteger()) {
         if (value.isSigned())
             return py::int_(value.asLongLong());
@@ -113,7 +112,7 @@ void register_variant(py::module_& m)
         .def(py::init([](const py::object& value) { return PyNumVariant{toVariant(value)}; }),
              py::arg("value"))
 
-        .def("isInteger", [](PyNumVariant& self) { return self.value.isInteger(); },
+        .def("isInteger", [](PyNumVariant& self) { return self.getValue().isInteger(); },
              "Return True for integer values")
 
         .def("__eq__", [](PyNumVariant& self, const py::object& other) {
@@ -226,6 +225,6 @@ void register_variant(py::module_& m)
                     throw py::error_already_set();
                 return static_cast<long long>(hash);
              })
-        .def("__str__", [](PyNumVariant& self) { return self.value.asStr(); })
-        .def("__repr__", [](PyNumVariant& self) { return self.value.asStr(); });
+        .def("__str__", [](PyNumVariant& self) { return self.getValue().asStr(); })
+        .def("__repr__", [](PyNumVariant& self) { return self.getValue().asStr(); });
 }

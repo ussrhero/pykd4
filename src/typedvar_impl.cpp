@@ -11,6 +11,7 @@
 
 #include "gil.h"
 #include "num_dunders.h"
+#include "numvariant.h"
 
 #include <cstring>
 #include <string>
@@ -34,9 +35,13 @@ namespace {
     throw py::error_already_set();
 }
 
-struct PyTypedVar
+struct PyTypedVar : pykd4::PyNumVariant
 {
     kdlib::TypedVarPtr var;
+
+    explicit PyTypedVar(kdlib::TypedVarPtr var_) : var(std::move(var_)) {}
+
+    kdlib::NumVariant getValue() const override { return var->getValue(); }
 };
 
 PyTypedVar wrap(const kdlib::TypedVarPtr& var)
@@ -471,8 +476,8 @@ py::list makeTypedVarListObject(const kdlib::TypedVarList& vars)
 
 void register_typedvar(py::module_& m)
 {
-    auto typedVarClass = py::class_<PyTypedVar>(m, "typedVar",
-                           "Class of non-primitive type object, child class of typeClass")
+    auto typedVarClass = py::class_<PyTypedVar, pykd4::PyNumVariant>(m, "typedVar",
+        "Class of non-primitive type object, child class of typeClass")
         .def(py::init([](const std::wstring& name) { return wrap(kdlib::loadTypedVar(name)); }),
              py::arg("name"))
         .def(py::init([](const std::wstring& typeName, unsigned long long address) {
@@ -597,7 +602,6 @@ void register_typedvar(py::module_& m)
                 }
              }, py::arg("name"), "Check if a typedVar object has the specified method")
 
-        .def("isInteger", [](PyTypedVar& self) { return self.var->getValue().isInteger(); })
         .def("call", [](PyTypedVar& self, py::args args) {
                 return callTypedVarObject(self.var, args, 0);
              })
@@ -678,10 +682,6 @@ void register_typedvar(py::module_& m)
                 return !pykd4::numVariantIsZero(self.var->getValue());
              });
 
-    pykd4::addNumVariantDunders<PyTypedVar>(typedVarClass, [](PyTypedVar& self) {
-        return self.var->getValue();
-    });
-
     // Free functions: linked lists and counted arrays of typedVar.
     m.def(
         "typedVarList",
@@ -733,5 +733,3 @@ void register_typedvar(py::module_& m)
         py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
         "Return typedVar for the record that contains the given field address");
 }
-
-

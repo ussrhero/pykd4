@@ -347,9 +347,9 @@ void register_implemented(py::module_& m)
         },
         "Format flags of the dump being analyzed");
 
+    register_variant(m);
     register_module(m);
     register_memory(m);
-    register_variant(m);
     register_typeinfo(m);
     register_typedvar(m);
     register_process(m);

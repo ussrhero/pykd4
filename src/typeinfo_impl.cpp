@@ -9,9 +9,10 @@
 
 #include <kdlib/kdlib.h>
 
-#include "num_dunders.h"
+#include "numvariant.h"
 
 #include <string>
+#include <utility>
 
 namespace py = pybind11;
 
@@ -23,9 +24,13 @@ namespace {
     throw py::error_already_set();
 }
 
-struct PyTypeInfo
+struct PyTypeInfo : pykd4::PyNumVariant
 {
     kdlib::TypeInfoPtr type;
+
+    explicit PyTypeInfo(kdlib::TypeInfoPtr type_) : type(std::move(type_)) {}
+
+    kdlib::NumVariant getValue() const override { return type->getValue(); }
 };
 
 struct BaseTypesTag
@@ -57,7 +62,8 @@ kdlib::TypedVarPtr loadTypedVarFromStorage(const kdlib::TypeInfoPtr& type, py::h
 
 void register_typeinfo(py::module_& m)
 {
-    auto typeInfoClass = py::class_<PyTypeInfo>(m, "typeInfo", "Class representing typeInfo")
+    auto typeInfoClass = py::class_<PyTypeInfo, pykd4::PyNumVariant>(
+        m, "typeInfo", "Class representing typeInfo")
         .def(py::init([](const std::wstring& name) { return wrap(kdlib::loadType(name)); }),
              py::arg("name"))
 
@@ -217,8 +223,6 @@ void register_typeinfo(py::module_& m)
              },
              py::arg("dataStorage"),
              "Load a typedVar of this type from an address or a data buffer")
-        .def("isInteger", [](PyTypeInfo& self) { return self.type->getValue().isInteger(); })
-
         .def("__str__", [](PyTypeInfo& self) { return self.type->str(); });
 
     const auto fieldOrMethod = [](PyTypeInfo& self, const std::wstring& name) -> py::object {
@@ -278,10 +282,6 @@ void register_typeinfo(py::module_& m)
                 return false;
              })
         .def("__bool__", [](PyTypeInfo&) { return true; });
-
-    pykd4::addNumVariantDunders<PyTypeInfo>(typeInfoClass, [](PyTypeInfo& self) {
-        return self.type->getValue();
-    });
 
     // Type factories available in the reference API.
     m.def(
@@ -371,4 +371,3 @@ void register_typeinfo(py::module_& m)
         return makeTypeInfoObject(kdlib::loadType(L"Double"));
     });
 }
-

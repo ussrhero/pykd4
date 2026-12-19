@@ -9,12 +9,13 @@
 
 #include <kdlib/kdlib.h>
 
-#include "num_dunders.h"
+#include "numvariant.h"
 
 #include <iomanip>
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 
 namespace py = pybind11;
 
@@ -34,9 +35,13 @@ namespace {
     throw py::error_already_set();
 }
 
-struct PyModule
+struct PyModule : pykd4::PyNumVariant
 {
     kdlib::ModulePtr module;
+
+    explicit PyModule(kdlib::ModulePtr module_) : module(std::move(module_)) {}
+
+    kdlib::NumVariant getValue() const override { return module->getValue(); }
 };
 
 struct PyFixedFileInfo
@@ -61,7 +66,8 @@ py::object makeModuleObject(const kdlib::ModulePtr& module)
 
 void register_module(py::module_& m)
 {
-    auto moduleClass = py::class_<PyModule>(m, "module", "Class representing executable module")
+    auto moduleClass = py::class_<PyModule, pykd4::PyNumVariant>(
+        m, "module", "Class representing executable module")
         // module(name) and module(offset) are the two reference constructors.
         .def(
             py::init([](const std::wstring& name) { return PyModule{kdlib::loadModule(name)}; }),
@@ -221,8 +227,6 @@ void register_module(py::module_& m)
                 return info;
              },
              "Return version information for the module file")
-        .def("isInteger", [](PyModule& self) { return self.module->getValue().isInteger(); })
-
         // Reference behaviour: attribute/item lookup returns the symbol offset,
         // then falls back to a typeInfo, then raises.
         .def("__getattr__", [](PyModule& self, const std::wstring& name) -> py::object {
@@ -262,10 +266,6 @@ void register_module(py::module_& m)
                 stream << L"Symbols: " << self.module->getSymFile();
                 return stream.str();
              });
-
-    pykd4::addNumVariantDunders<PyModule>(moduleClass, [](PyModule& self) {
-        return self.module->getValue();
-    });
 
     py::class_<PyFixedFileInfo>(m, "FixedFileInfo", "Version information for a file")
         .def_property_readonly("Signature", [](PyFixedFileInfo& self) {
@@ -308,4 +308,3 @@ void register_module(py::module_& m)
             return static_cast<unsigned long>(self.info.FileDateLS);
         });
 }
-

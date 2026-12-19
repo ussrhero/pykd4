@@ -77,9 +77,15 @@ def test_enum_constants_match_reference():
     assert not mismatched, mismatched
 
 
+@pytest.mark.parametrize("class_name", ("module", "typeInfo", "typedVar"))
+def test_numvariant_subclasses(class_name: str):
+    cls = getattr(pykd, class_name)
+    assert issubclass(cls, pykd.numVariant)
+    assert pykd.numVariant in cls.__mro__
+
+
 
 def test_class_constructor_stub_raises_not_implemented():
     with pytest.raises(NotImplementedError):
         pykd.CPUType()
-
 

@@ -105,3 +105,9 @@ def test_module_type_and_typed_var(targetapp_module):
     assert var.type().name() == "classChild"
     by_address = targetapp_module.typedVar(var.getAddress())
     assert by_address.type().name() == "classChild"
+
+
+def test_module_inherits_numvariant(targetapp_module):
+    assert isinstance(targetapp_module, pykd.numVariant)
+    assert int(targetapp_module) == targetapp_module.begin()
+    assert targetapp_module + 0x10 == targetapp_module.begin() + 0x10
