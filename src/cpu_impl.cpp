@@ -98,34 +98,34 @@ void register_cpu(py::module_& m)
 
     m.def("reg", [](const std::wstring& name) {
             return numVariantToPython(kdlib::getRegisterByName(name));
-         }, py::arg("name"), "Return a CPU register value by name");
+         }, py::arg("arg1"), "Return a CPU register value by name");
     m.def("reg", [](unsigned long index) {
             return numVariantToPython(kdlib::getRegisterByIndex(index));
-         }, py::arg("index"), "Return a CPU register value by index");
+         }, py::arg("arg1"), "Return a CPU register value by index");
 
     m.def("setReg", [](const std::wstring& name, const py::object& value) {
             kdlib::setRegisterByName(name, toVariant(value));
-         }, py::arg("name"), py::arg("value"), "Set a CPU register by name");
+         }, py::arg("arg1"), py::arg("arg2"), "Set a CPU register by name");
     m.def("setReg", [](unsigned long index, const py::object& value) {
             kdlib::setRegisterByIndex(index, toVariant(value));
-         }, py::arg("index"), py::arg("value"), "Set a CPU register by index");
+         }, py::arg("arg1"), py::arg("arg2"), "Set a CPU register by index");
 
     m.def("getRegisterName", [](unsigned long index) { return kdlib::getRegisterName(index); },
-          py::arg("index"));
+          py::arg("arg1"));
     m.def("getNumberRegisters", []() { return kdlib::getRegisterNumber(); });
 
     m.def("getCPUType", []() { return static_cast<int>(kdlib::getCPUType()); });
     m.def("getCPUMode", []() { return static_cast<int>(kdlib::getCPUMode()); });
     m.def("setCPUMode", [](int mode) {
             kdlib::setCPUMode(static_cast<kdlib::CPUType>(mode));
-         }, py::arg("mode"));
+         }, py::arg("arg1"));
     m.def("switchCPUMode", []() { kdlib::switchCPUMode(); });
 
     m.def("rdmsr", [](unsigned long index) { return kdlib::loadMSR(index); },
-          py::arg("index"));
+          py::arg("arg1"));
     m.def("wrmsr", [](unsigned long index, unsigned long long value) {
             kdlib::setMSR(index, value);
-         }, py::arg("index"), py::arg("value"));
+         }, py::arg("arg1"), py::arg("arg2"));
 
     m.def("step", []() {
             pykd4::AutoRestorePyState release;

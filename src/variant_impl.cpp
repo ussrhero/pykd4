@@ -110,7 +110,7 @@ void register_variant(py::module_& m)
 {
     py::class_<PyNumVariant>(m, "numVariant", "Numeric value: integer or floating point")
         .def(py::init([](const py::object& value) { return PyNumVariant{toVariant(value)}; }),
-             py::arg("value"))
+             py::arg("arg2"))
 
         .def("isInteger", [](PyNumVariant& self) { return self.getValue().isInteger(); },
              "Return True for integer values")

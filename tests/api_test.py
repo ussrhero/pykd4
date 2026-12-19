@@ -27,6 +27,24 @@ def test_module_version():
     assert pykd.__version__ == "4.0.0"
 
 
+def test_module_legacy_attributes():
+    import sys
+
+    assert pykd.version == pykd.__version__
+    assert pykd.sys is sys
+
+
+def test_reference_parameter_names_restored():
+    assert "getLocal(arg1:" in pykd.getLocal.__doc__
+    assert "getTypeInfoProviderFromPdb(filePath:" in pykd.getTypeInfoProviderFromPdb.__doc__
+    assert "baseOffset:" in pykd.getTypeInfoProviderFromPdb.__doc__
+    assert "offset(self: " in pykd.module.offset.__doc__
+    assert ", arg2: str)" in pykd.module.offset.__doc__
+    assert "writeSignWords(offset:" in pykd.writeSignWords.__doc__
+    assert "arg2" in pykd.module.__init__.__doc__
+    assert "arg2" in pykd.typeInfo.__init__.__doc__
+
+
 # Runtime types that represent real pykd members (see tools/gen_stubs.py).
 MEMBER_TYPES = {"function", "property", "typeInfo"}
 

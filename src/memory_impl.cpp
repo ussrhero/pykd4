@@ -30,7 +30,7 @@ void register_memory(py::module_& m)
         [](unsigned long long offset) {
             return static_cast<unsigned long long>(kdlib::addr64(offsetOf(offset)));
         },
-        py::arg("offset"),
+        py::arg("arg1"),
         "Extend address to 64 bits formats");
 
     m.def(
@@ -120,7 +120,7 @@ void register_memory(py::module_& m)
         [](unsigned long long offset, unsigned long count, bool phyAddr) {
             return kdlib::loadChars(offsetOf(offset), count, phyAddr);
         },
-        py::arg("offset"), py::arg("count"), py::arg("phyAddr") = false,
+        py::arg("address"), py::arg("count"), py::arg("phyAddr") = false,
         "Load character array from the target memory");
 
     m.def(
@@ -128,18 +128,18 @@ void register_memory(py::module_& m)
         [](unsigned long long offset, unsigned long count, bool phyAddr) {
             return kdlib::loadWChars(offsetOf(offset), count, phyAddr);
         },
-        py::arg("offset"), py::arg("count"), py::arg("phyAddr") = false,
+        py::arg("address"), py::arg("count"), py::arg("phyAddr") = false,
         "Load wide character array from the target memory");
 
     m.def(
         "loadCStr",
         [](unsigned long long offset) { return kdlib::loadCStr(offsetOf(offset)); },
-        py::arg("offset"), "Load zero terminated string from the target memory");
+        py::arg("arg1"), "Load zero terminated string from the target memory");
 
     m.def(
         "loadWStr",
         [](unsigned long long offset) { return kdlib::loadWStr(offsetOf(offset)); },
-        py::arg("offset"), "Load zero terminated wide string from the target memory");
+        py::arg("arg1"), "Load zero terminated wide string from the target memory");
 
     // ANSI_STRING / UNICODE_STRING: Length, MaximumLength, Buffer.
     m.def(
@@ -155,7 +155,7 @@ void register_memory(py::module_& m)
                 return std::string();
             return kdlib::loadChars(buffer, length);
         },
-        py::arg("offset"), "Load ANSI_STRING structure from the target memory");
+        py::arg("arg1"), "Load ANSI_STRING structure from the target memory");
 
     m.def(
         "loadUnicodeString",
@@ -170,19 +170,19 @@ void register_memory(py::module_& m)
                 return std::wstring();
             return kdlib::loadWChars(buffer, length / 2);
         },
-        py::arg("offset"), "Load UNICODE_STRING structure from the target memory");
+        py::arg("arg1"), "Load UNICODE_STRING structure from the target memory");
 
     m.def(
         "loadPtrs",
         [](unsigned long long offset, unsigned long count) {
             return kdlib::loadPtrs(offsetOf(offset), count);
         },
-        py::arg("offset"), py::arg("count"), "Load pointer array from the target memory");
+        py::arg("arg1"), py::arg("arg2"), "Load pointer array from the target memory");
 
     m.def(
         "loadPtrList",
         [](unsigned long long offset) { return kdlib::loadPtrList(offsetOf(offset)); },
-        py::arg("offset"), "Load linked list of pointers from the target memory");
+        py::arg("arg1"), "Load linked list of pointers from the target memory");
 
     m.def(
         "compareMemory",

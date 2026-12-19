@@ -97,7 +97,7 @@ void register_heap(py::module_& m)
                  }
                  return PyTypedVarIterator{list, 0};
              }),
-             py::arg("values"))
+             py::arg("arg2"))
         .def("__iter__", [](PyTypedVarIterator& self) -> PyTypedVarIterator& { return self; },
              py::return_value_policy::reference_internal)
         .def("__next__", [](PyTypedVarIterator& self) -> py::object {
@@ -119,5 +119,5 @@ void register_heap(py::module_& m)
             for (const auto byte : buffer)
                 result.append(static_cast<int>(byte));
             return result;
-         }, py::arg("id"));
+         }, py::arg("arg1"));
 }

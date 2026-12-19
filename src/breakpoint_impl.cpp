@@ -92,7 +92,7 @@ void register_breakpoint(py::module_& m)
                  }
                  return breakpoint;
              }),
-             py::arg("offset"))
+             py::arg("arg2"))
         .def(py::init([](unsigned long long offset, size_t size, int accessType) {
                  auto* breakpoint = new PyBreakpoint(nullptr, py::object(), false);
                  try {
@@ -105,7 +105,7 @@ void register_breakpoint(py::module_& m)
                  }
                  return breakpoint;
              }),
-             py::arg("offset"), py::arg("size"), py::arg("accessType"))
+             py::arg("arg2"), py::arg("arg3"), py::arg("arg4"))
         .def("getId", [](PyBreakpoint& self) {
                 if (!self.bp)
                     throw py::value_error("breakpoint is removed");
@@ -143,7 +143,7 @@ void register_breakpoint(py::module_& m)
     m.def("getBp", [](unsigned long index) {
             auto bp = kdlib::getBreakpointByIndex(index);
             return py::cast(new PyBreakpoint(bp, py::object(), true), py::return_value_policy::take_ownership);
-         }, py::arg("index"), "Return breakpoint by index");
+         }, py::arg("arg1"), "Return breakpoint by index");
 
     m.def("setBp",
           [](unsigned long long offset, const py::object& callback) {
@@ -170,7 +170,7 @@ void register_breakpoint(py::module_& m)
                 }
             }
             throw py::index_error("breakpoint not found");
-         }, py::arg("id"));
+         }, py::arg("arg1"));
 
     m.def("removeAllBp", []() {
             while (kdlib::getNumberBreakpoints() > 0) {

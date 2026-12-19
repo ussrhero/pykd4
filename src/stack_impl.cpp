@@ -147,7 +147,7 @@ void register_stack(py::module_& m)
         }, "Return function parameters as a dict (name: value)")
         .def("getParam", [](PyStackFrame& self, const std::wstring& name) {
             return makeTypedVarObject(self.frame->getTypedParam(name));
-        }, py::arg("name"), "Return function parameter by name")
+        }, py::arg("arg2"), "Return function parameter by name")
 
         .def("getLocals", [](PyStackFrame& self) { return localsList(*self.frame); },
              "Return function local variables as a list of (name, value)")
@@ -156,7 +156,7 @@ void register_stack(py::module_& m)
         }, "Return function local variables as a dict (name: value)")
         .def("getLocal", [](PyStackFrame& self, const std::wstring& name) {
             return makeTypedVarObject(localByName(*self.frame, name));
-        }, py::arg("name"), "Return the function local variable by name")
+        }, py::arg("arg2"), "Return the function local variable by name")
 
         .def("switchTo", [](PyStackFrame& self) { self.frame->switchTo(); },
              "Make this frame a current")
@@ -190,28 +190,28 @@ void register_stack(py::module_& m)
           "Return the current stack frame");
     m.def("getFrameNumber", []() { return kdlib::getCurrentStackFrameNumber(); });
     m.def("setFrame", [](PyStackFrame& frame) { kdlib::setCurrentStackFrame(frame.frame); },
-          py::arg("frame"));
+          py::arg("arg1"));
     m.def("setFrame", [](unsigned long index) { kdlib::setCurrentStackFrameByIndex(index); },
-          py::arg("index"));
+          py::arg("arg1"));
     m.def("resetFrame", []() { kdlib::resetCurrentStackFrame(); });
 
     m.def("getLocals", []() { return localsList(*kdlib::getCurrentStackFrame()); });
     m.def("getLocal", [](const std::wstring& name) {
             return makeTypedVarObject(localByName(*kdlib::getCurrentStackFrame(), name));
-         }, py::arg("name"));
+         }, py::arg("arg1"));
     m.def("getParams", []() { return paramsList(*kdlib::getCurrentStackFrame()); });
     m.def("getParam", [](const std::wstring& name) {
             return makeTypedVarObject(kdlib::getCurrentStackFrame()->getTypedParam(name));
-         }, py::arg("name"));
+         }, py::arg("arg1"));
 
     m.def("stackAlloc", [](unsigned long count) {
             return static_cast<unsigned long long>(kdlib::stackAlloc(static_cast<unsigned short>(count)));
-         }, py::arg("byteCount"));
+         }, py::arg("arg1"));
     m.def("stackFree", [](unsigned long count) {
             return static_cast<unsigned long long>(kdlib::stackFree(static_cast<unsigned short>(count)));
-         }, py::arg("byteCount"));
+         }, py::arg("arg1"));
     m.def("pushStack", [](const py::object& value) { kdlib::pushInStack(toVariant(value)); },
-          py::arg("value"));
+          py::arg("arg1"));
     m.def("popStack", []() {
             kdlib::NumVariant value;
             kdlib::popFromStack(value);

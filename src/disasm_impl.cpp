@@ -27,13 +27,13 @@ void register_disasm(py::module_& m)
         .def(py::init([](unsigned long long offset) {
                  return PyDisasm{kdlib::Disasm(static_cast<kdlib::MEMOFFSET_64>(offset))};
              }),
-             py::arg("offset"))
+             py::arg("arg2"))
 
         .def("disasm", [](PyDisasm& self) { return self.disasm.disassemble(); },
              "Disassemble the next instruction")
         .def("asm", [](PyDisasm& self, const std::wstring& instruction) {
                  return self.disasm.assembly(instruction);
-             }, py::arg("instruction"), "Insert assembled instruction")
+             }, py::arg("arg2"), "Insert assembled instruction")
         .def("begin", [](PyDisasm& self) {
                  return static_cast<unsigned long long>(self.disasm.begin());
              })
@@ -50,12 +50,12 @@ void register_disasm(py::module_& m)
         .def("reset", [](PyDisasm& self) { return self.disasm.reset(); })
         .def("findOffset", [](PyDisasm& self, long long delta) {
                  return static_cast<unsigned long long>(self.disasm.getNearInstruction(delta));
-             }, py::arg("delta"))
+             }, py::arg("arg2"))
         .def("jump", [](PyDisasm& self, unsigned long long offset) {
                  return self.disasm.jump(static_cast<kdlib::MEMOFFSET_64>(offset));
-             }, py::arg("offset"))
+             }, py::arg("arg2"))
         .def("jumprel", [](PyDisasm& self, long long delta) {
                  return self.disasm.jumprel(delta);
-             }, py::arg("delta"))
+             }, py::arg("arg2"))
         .def("__str__", [](PyDisasm& self) { return self.disasm.instruction(); });
 }

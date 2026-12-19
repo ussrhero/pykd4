@@ -70,23 +70,23 @@ void register_dbgout(py::module_& m)
             pykd4::AutoRestorePyState release;
             kdlib::dinput(text);
          },
-          py::arg("str"), "Request a line of input from the debugger");
+          py::arg("arg1"), "Request a line of input from the debugger");
     m.def("setStatusMessage", [](const std::wstring& text) {
             pykd4::AutoRestorePyState release;
             kdlib::setStatusMessage(text);
          },
-          py::arg("str"), "Set the status bar message");
+          py::arg("arg1"), "Set the status bar message");
 
     py::class_<kdlib::DbgOut>(m, "dout", "Debugger output stream")
         .def("write", [](kdlib::DbgOut& self, const std::wstring& text) {
                 pykd4::AutoRestorePyState release;
                 self.write(text);
              },
-             py::arg("str"))
+             py::arg("arg2"))
         .def("writedml", [](kdlib::DbgOut& self, const std::wstring& text) {
                 pykd4::AutoRestorePyState release;
                 self.writedml(text);
-             }, py::arg("str"))
+             }, py::arg("arg2"))
         .def("flush", [](kdlib::DbgOut&) {})
         .def("isatty", [](kdlib::DbgOut&) { return false; })
         .def_property_readonly("closed", [](kdlib::DbgOut&) { return false; })
@@ -190,5 +190,5 @@ void register_dbgout(py::module_& m)
          },
          "Get output mask");
     m.def("setOutputMask", [](unsigned long mask) { kdlib::setOutputFlags(mask); },
-          py::arg("mask"), "Set output mask");
+          py::arg("arg1"), "Set output mask");
 }

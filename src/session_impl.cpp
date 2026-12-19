@@ -28,12 +28,12 @@ void register_session(py::module_& m)
     m.def("changeDebugOptions", [](unsigned long addOptions, unsigned long removeOptions) {
             pykd4::AutoRestorePyState release;
             kdlib::changeDebugOptions(addOptions, removeOptions);
-         }, py::arg("addOptions"), py::arg("removeOptions"));
+         }, py::arg("arg1"), py::arg("arg2"));
 
     m.def("writeDump", [](const std::wstring& fileName, bool smallDump) {
             pykd4::AutoRestorePyState release;
             kdlib::writeDump(fileName, smallDump);
-         }, py::arg("fileName"), py::arg("smallDump"));
+         }, py::arg("arg1"), py::arg("arg2"));
     m.def("closeDump", [](long long id) {
             pykd4::AutoRestorePyState release;
             kdlib::closeDump(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
@@ -42,7 +42,7 @@ void register_session(py::module_& m)
     m.def("remoteConnect", [](const std::wstring& options) {
             pykd4::AutoRestorePyState release;
             kdlib::remote_initialize(options);
-         }, py::arg("connectOptions"));
+         }, py::arg("arg1"));
 
     m.def("systemUptime", []() {
             pykd4::AutoRestorePyState release;

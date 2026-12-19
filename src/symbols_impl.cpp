@@ -88,19 +88,19 @@ void register_symbols(py::module_& m)
             const auto moduleName = kdlib::getModuleName(kdlib::findModuleBase(address));
             return py::make_tuple(moduleName, symbolName, displacement);
         },
-        py::arg("offset"), "Return tuple (moduleName, symbolName, displacement)");
+        py::arg("arg1"), "Return tuple (moduleName, symbolName, displacement)");
 
     m.def(
         "getOffset",
         [](const std::wstring& name) {
             return static_cast<unsigned long long>(kdlib::getSymbolOffset(name));
         },
-        py::arg("name"), "Return symbol offset");
+        py::arg("arg1"), "Return symbol offset");
 
     m.def(
         "sizeof",
         [](const std::wstring& name) { return kdlib::getSymbolSize(name); },
-        py::arg("name"), "Return symbol size");
+        py::arg("arg1"), "Return symbol size");
 
     m.def(
         "getSourceFile",
@@ -128,39 +128,39 @@ void register_symbols(py::module_& m)
 
     m.def("getSymbolPath", []() { return kdlib::getSymbolPath(); });
     m.def("setSymbolPath", [](const std::wstring& path) { kdlib::setSymbolPath(path); },
-          py::arg("path"));
+          py::arg("arg1"));
     m.def("appendSymbolPath", [](const std::wstring& path) { kdlib::appendSymbolPath(path); },
-          py::arg("path"));
+          py::arg("arg1"));
     m.def("setSymSrvDir", [](const std::wstring& path) { kdlib::setSymSrvDir(path); },
-          py::arg("path"));
+          py::arg("arg1"));
 
     m.def("getSrcPath", []() { return kdlib::getSrcPath(); });
     m.def("setSrcPath", [](const std::wstring& path) { kdlib::setSrcPath(path); },
-          py::arg("path"));
+          py::arg("arg1"));
     m.def("appendSrcPath", [](const std::wstring& path) { kdlib::appendSrcPath(path); },
-          py::arg("path"));
+          py::arg("arg1"));
 
     m.def("getExtensionSearchPath", []() { return kdlib::getExtensionSearchPath(); });
     m.def("loadExt", [](const std::wstring& path) {
             return static_cast<unsigned long>(kdlib::loadExtension(path));
-         }, py::arg("path"));
+         }, py::arg("arg1"));
     m.def("removeExt", [](unsigned long handle) {
             kdlib::removeExtension(static_cast<kdlib::EXTENSION_ID>(handle));
-         }, py::arg("id"));
+         }, py::arg("arg1"));
     m.def("callExt", [](unsigned long handle, const std::wstring& command,
                         const std::wstring& params) {
             return kdlib::callExtension(static_cast<kdlib::EXTENSION_ID>(handle), command, params);
-         }, py::arg("id"), py::arg("command"), py::arg("params"));
+         }, py::arg("arg1"), py::arg("arg2"), py::arg("arg3"));
 
     m.def("addSyntheticSymbol",
           [](unsigned long long offset, unsigned long size, const std::wstring& name) {
               return wrap(kdlib::addSyntheticSymbol(
                   static_cast<kdlib::MEMOFFSET_64>(offset), size, name));
           },
-          py::arg("offset"), py::arg("size"), py::arg("name"));
+          py::arg("arg1"), py::arg("arg2"), py::arg("arg3"));
     m.def("removeSyntheticSymbol",
           [](PySyntheticSymbol& symbol) { kdlib::removeSyntheticSymbol(symbol.symbol); },
-          py::arg("syntheticSymbol"));
+          py::arg("arg1"));
     m.def("addSyntheticModule",
           [](unsigned long long base, unsigned long size, const std::wstring& name,
              const std::wstring& path) {
@@ -171,5 +171,5 @@ void register_symbols(py::module_& m)
           [](unsigned long long base) {
               kdlib::removeSyntheticModule(static_cast<kdlib::MEMOFFSET_64>(base));
           },
-          py::arg("base"));
+          py::arg("arg1"));
 }

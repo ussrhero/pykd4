@@ -78,7 +78,7 @@ void register_providers(py::module_& m)
                                  "Get abstract access to different type info sources")
         .def("iter", [](PySymbolProvider& self, const std::wstring& mask) {
                 return PySymbolIterator{self.provider->getSymbolEnumerator(mask)};
-             }, py::arg("mask") = L"", "Return symbol iterator with the specified mask")
+             }, py::arg("arg2") = L"", "Return symbol iterator with the specified mask")
         .def("__iter__", [](PySymbolProvider& self) {
                 return PySymbolIterator{self.provider->getSymbolEnumerator()};
              });
@@ -87,10 +87,10 @@ void register_providers(py::module_& m)
                                     "Get abstract access to different type info sources")
         .def("getTypeByName", [](PyTypeInfoProvider& self, const std::wstring& name) {
                 return makeTypeInfoObject(self.provider->getTypeByName(name));
-             }, py::arg("name"), "Get type info by its name")
+             }, py::arg("arg2"), "Get type info by its name")
         .def("typeIterator", [](PyTypeInfoProvider& self, const std::wstring& mask) {
                 return PyTypeIterator{self.provider->getTypeEnumerator(mask)};
-             }, py::arg("mask") = L"", "Return type iterator with the specified mask")
+             }, py::arg("arg2") = L"", "Return type iterator with the specified mask")
         .def("__iter__", [](PyTypeInfoProvider& self) {
                 return PyTypeIterator{self.provider->getTypeEnumerator()};
              })
@@ -111,7 +111,7 @@ void register_providers(py::module_& m)
               }
               return PySymbolProvider{provider};
           },
-          py::arg("source"), py::arg("compileOptions") = L"",
+          py::arg("sourceCode"), py::arg("compileOptions") = L"",
           "Return a symbol provider for the given source code");
 
     m.def("getTypeInfoProviderFromSource",
@@ -123,7 +123,7 @@ void register_providers(py::module_& m)
               }
               return PyTypeInfoProvider{provider};
           },
-          py::arg("source"), py::arg("compileOptions") = L"",
+          py::arg("sourceCode"), py::arg("compileOptions") = L"",
           "Return a type info provider for the given source code");
 
     m.def("getTypeInfoProviderFromPdb",
@@ -136,6 +136,6 @@ void register_providers(py::module_& m)
               }
               return PyTypeInfoProvider{provider};
           },
-          py::arg("pdbFile"), py::arg("loadBase") = 0,
+          py::arg("filePath"), py::arg("baseOffset") = 0,
           "Return a type info provider for the given PDB file");
 }

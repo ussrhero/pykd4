@@ -197,6 +197,8 @@ void register_implemented(py::module_& m)
 #define PYKD_VERSION "4.0.0"
 #endif
     m.attr("__version__") = PYKD_VERSION;
+    m.attr("version") = PYKD_VERSION;
+    m.attr("sys") = py::module_::import("sys");
     register_enums(m);
 
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
@@ -261,7 +263,7 @@ void register_implemented(py::module_& m)
             normalizeSymbolPath();
             return id;
         },
-        py::arg("fileName"),
+        py::arg("arg1"),
         "Load a crash dump and return its debug process id");
 
     // --- debug session lifecycle ------------------------------------------

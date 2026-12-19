@@ -120,34 +120,34 @@ void register_eventhandler(py::module_& m)
         .def(py::init<>())
         .def("onBreakpoint",
              [](kdlib::EventHandler&, int) { return static_cast<int>(kdlib::DebugCallbackNoChange); },
-             py::arg("bpId"))
+             py::arg("arg2"))
         .def("onLoadModule",
              [](kdlib::EventHandler&, unsigned long long, const std::wstring&) {
                  return static_cast<int>(kdlib::DebugCallbackNoChange);
              },
-             py::arg("offset"), py::arg("name"))
+             py::arg("arg2"), py::arg("arg3"))
         .def("onUnloadModule",
              [](kdlib::EventHandler&, unsigned long long, const std::wstring&) {
                  return static_cast<int>(kdlib::DebugCallbackNoChange);
              },
-             py::arg("offset"), py::arg("name"))
+             py::arg("arg2"), py::arg("arg3"))
         .def("onException",
              [](kdlib::EventHandler&, py::object) { return static_cast<int>(kdlib::DebugCallbackNoChange); },
-             py::arg("exceptionInfo"))
+             py::arg("arg2"))
         .def("onThreadStart",
              [](kdlib::EventHandler&) { return static_cast<int>(kdlib::DebugCallbackNoChange); })
         .def("onThreadStop",
              [](kdlib::EventHandler&) { return static_cast<int>(kdlib::DebugCallbackNoChange); })
         .def("onExecutionStatusChange",
-             [](kdlib::EventHandler&, int) {}, py::arg("status"))
+             [](kdlib::EventHandler&, int) {}, py::arg("arg2"))
         .def("onCurrentThreadChange",
-             [](kdlib::EventHandler&, int) {}, py::arg("threadId"))
+             [](kdlib::EventHandler&, int) {}, py::arg("arg2"))
         .def("onChangeLocalScope", [](kdlib::EventHandler&) {})
         .def("onChangeSymbolPaths", [](kdlib::EventHandler&) {})
         .def("onChangeBreakpoints", [](kdlib::EventHandler&) {})
         .def("onDebugOutput",
              [](kdlib::EventHandler&, const std::wstring&, int) {},
-             py::arg("text"), py::arg("flag"))
+             py::arg("arg2"), py::arg("arg3"))
         .def("onStartInput", [](kdlib::EventHandler&) {})
         .def("onStopInput", [](kdlib::EventHandler&) {});
 }

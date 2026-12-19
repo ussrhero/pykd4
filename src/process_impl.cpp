@@ -91,7 +91,7 @@ void register_process(py::module_& m)
         .def(py::init([](unsigned long id) {
                  return wrapProcess(kdlib::TargetProcess::getByIndex(id));
              }),
-             py::arg("id"))
+             py::arg("arg2"))
 
         .def_static("getCurrent", []() -> py::object {
                 return makeTargetProcessObject(kdlib::TargetProcess::getCurrent());
@@ -99,7 +99,7 @@ void register_process(py::module_& m)
         .def_static("getNumber", []() { return kdlib::TargetProcess::getNumber(); })
         .def_static("getProcessById", [](unsigned long id) -> py::object {
                 return makeTargetProcessObject(kdlib::TargetProcess::getById(id));
-             }, py::arg("id"))
+             }, py::arg("arg1"))
 
         .def_property_readonly("systemID", [](PyTargetProcess& self) {
                 return self.process->getSystemId();
@@ -119,13 +119,13 @@ void register_process(py::module_& m)
         .def("getNumberThreads", [](PyTargetProcess& self) { return self.process->getNumberThreads(); })
         .def("getThread", [](PyTargetProcess& self, unsigned long index) -> py::object {
                 return makeTargetThreadObject(self.process->getThreadByIndex(index));
-             }, py::arg("index"))
+             }, py::arg("arg2"))
         .def("getThreadById", [](PyTargetProcess& self, unsigned long id) -> py::object {
                 return makeTargetThreadObject(self.process->getThreadById(id));
-             }, py::arg("id"))
+             }, py::arg("arg2"))
         .def("getThreadBySystemId", [](PyTargetProcess& self, unsigned long id) -> py::object {
                 return makeTargetThreadObject(self.process->getThreadBySystemId(id));
-             }, py::arg("systemID"))
+             }, py::arg("arg2"))
         .def("currentThread", [](PyTargetProcess& self) -> py::object {
                 return makeTargetThreadObject(self.process->getCurrentThread());
              })
@@ -139,13 +139,13 @@ void register_process(py::module_& m)
         .def("getNumberModules", [](PyTargetProcess& self) { return self.process->getNumberModules(); })
         .def("getModule", [](PyTargetProcess& self, unsigned long index) -> py::object {
                 return makeModuleObject(self.process->getModuleByIndex(index));
-             }, py::arg("index"))
+             }, py::arg("arg2"))
         .def("getModuleByOffset", [](PyTargetProcess& self, unsigned long long offset) -> py::object {
                 return makeModuleObject(self.process->getModuleByOffset(offset));
-             }, py::arg("offset"))
+             }, py::arg("arg2"))
         .def("getModuleByName", [](PyTargetProcess& self, const std::wstring& name) -> py::object {
                 return makeModuleObject(self.process->getModuleByName(name));
-             }, py::arg("name"))
+             }, py::arg("arg2"))
         .def("modules", [](PyTargetProcess& self) {
                 py::list result;
                 for (unsigned long i = 0; i < self.process->getNumberModules(); ++i)
@@ -158,7 +158,7 @@ void register_process(py::module_& m)
              })
         .def("getBreakpoint", [](PyTargetProcess& self, unsigned long index) -> py::object {
                 return makeBreakpointObject(self.process->getBreakpoint(index));
-             }, py::arg("index"))
+             }, py::arg("arg2"))
         .def("breakpoints", [](PyTargetProcess& self) {
                 py::list result;
                 for (unsigned long i = 0; i < self.process->getNumberBreakpoints(); ++i)
@@ -171,7 +171,7 @@ void register_process(py::module_& m)
         .def("getManagedVar", [](PyTargetProcess&, unsigned long long offset) -> py::object {
                 return makeTypedVarObject(kdlib::getManagedVar(
                     static_cast<kdlib::MEMOFFSET_64>(offset)));
-             }, py::arg("offset"))
+             }, py::arg("arg2"))
 
         .def("__str__", [](PyTargetProcess& self) {
                 return self.process->getExecutableName();
@@ -182,7 +182,7 @@ void register_process(py::module_& m)
         .def(py::init([](unsigned long id) {
                  return wrapThread(kdlib::TargetThread::getByIndex(id));
              }),
-             py::arg("id"))
+             py::arg("arg2"))
 
         .def_static("getCurrent", []() -> py::object {
                 return makeTargetThreadObject(kdlib::TargetThread::getCurrent());
@@ -190,7 +190,7 @@ void register_process(py::module_& m)
         .def_static("getNumber", []() { return kdlib::TargetThread::getNumber(); })
         .def_static("getThreadById", [](unsigned long id) -> py::object {
                 return makeTargetThreadObject(kdlib::TargetThread::getById(id));
-             }, py::arg("id"))
+             }, py::arg("arg1"))
 
         .def_property_readonly("id", [](PyTargetThread& self) { return self.thread->getId(); })
         .def_property_readonly("systemID", [](PyTargetThread& self) {
@@ -237,7 +237,7 @@ void register_process(py::module_& m)
         .def(py::init([](unsigned long id) {
                  return wrapSystem(kdlib::TargetSystem::getById(id));
              }),
-             py::arg("id"))
+             py::arg("arg2"))
 
         .def_static("getCurrent", []() -> py::object {
                 return makeTargetSystemObject(kdlib::TargetSystem::getCurrent());
@@ -245,7 +245,7 @@ void register_process(py::module_& m)
         .def_static("getNumber", []() { return kdlib::TargetSystem::getNumber(); })
         .def_static("getSystemById", [](unsigned long id) -> py::object {
                 return makeTargetSystemObject(kdlib::TargetSystem::getById(id));
-             }, py::arg("id"))
+             }, py::arg("arg1"))
 
         .def_property_readonly("desc", [](PyTargetSystem& self) {
                 return self.system->getDescription();
@@ -263,13 +263,13 @@ void register_process(py::module_& m)
              })
         .def("getProcess", [](PyTargetSystem& self, unsigned long index) -> py::object {
                 return makeTargetProcessObject(self.system->getProcessByIndex(index));
-             }, py::arg("index"))
+             }, py::arg("arg2"))
         .def("getProcessById", [](PyTargetSystem& self, unsigned long id) -> py::object {
                 return makeTargetProcessObject(self.system->getProcessById(id));
-             }, py::arg("id"))
+             }, py::arg("arg2"))
         .def("getProcessBySystemId", [](PyTargetSystem& self, unsigned long id) -> py::object {
                 return makeTargetProcessObject(self.system->getProcessBySystemId(id));
-             }, py::arg("systemID"))
+             }, py::arg("arg2"))
         .def("currentProcess", [](PyTargetSystem& self) -> py::object {
                 return makeTargetProcessObject(self.system->getCurrentProcess());
              })
@@ -321,10 +321,10 @@ void register_process(py::module_& m)
     // --- remaining process/thread/session functions -----------------------
     m.def("getProcessId", [](unsigned long index) {
             return kdlib::getProcessIdByIndex(index);
-         }, py::arg("index"));
+         }, py::arg("arg1"));
     m.def("getProcessIdBySystemID", [](unsigned long pid) {
             return kdlib::getProcessIdBySystemId(pid);
-         }, py::arg("systemID"));
+         }, py::arg("arg1"));
     m.def("getProcessSystemID", [](long long id) {
             return kdlib::getProcessSystemId(static_cast<kdlib::PROCESS_DEBUG_ID>(id));
          }, py::arg("Id") = -1);
@@ -337,15 +337,15 @@ void register_process(py::module_& m)
          });
     m.def("setCurrentProcess", [](unsigned long long offset) {
             kdlib::setCurrentProcess(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
     m.def("setCurrentProcessId", [](unsigned long id) { kdlib::setCurrentProcessById(id); },
-          py::arg("id"));
+          py::arg("arg1"));
     m.def("getImplicitProcess", []() {
             return static_cast<unsigned long long>(kdlib::getImplicitProcessOffset());
          });
     m.def("setImplicitProcess", [](unsigned long long offset) {
             kdlib::setImplicitProcess(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
     m.def("getProcessThreads", []() {
             py::list result;
             auto process = kdlib::TargetProcess::getCurrent();
@@ -356,34 +356,34 @@ void register_process(py::module_& m)
 
     m.def("getThreadId", [](unsigned long index) {
             return kdlib::getThreadIdByIndex(index);
-         }, py::arg("index"));
+         }, py::arg("arg1"));
     m.def("getThreadIdByOffset", [](unsigned long long offset) {
             return kdlib::getThreadIdByOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
     m.def("getThreadIdBySystemID", [](long long tid) {
             return kdlib::getThreadIdBySystemId(static_cast<kdlib::THREAD_ID>(tid));
-         }, py::arg("systemID") = -1);
+         }, py::arg("Tid") = -1);
     m.def("getThreadSystemID", [](long long id) {
             return kdlib::getThreadSystemId(static_cast<kdlib::THREAD_DEBUG_ID>(id));
-         }, py::arg("id") = -1);
+         }, py::arg("Id") = -1);
     m.def("getThreadOffset", [](long long id) {
             return static_cast<unsigned long long>(
                 kdlib::getThreadOffset(static_cast<kdlib::THREAD_DEBUG_ID>(id)));
-         }, py::arg("id") = -1);
+         }, py::arg("Id") = -1);
     m.def("getCurrentThread", []() {
             return static_cast<unsigned long long>(kdlib::getCurrentThread());
          });
     m.def("setCurrentThread", [](unsigned long long offset) {
             kdlib::setCurrentThread(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
     m.def("setCurrentThreadId", [](unsigned long id) { kdlib::setCurrentThreadById(id); },
-          py::arg("id"));
+          py::arg("arg1"));
     m.def("getImplicitThread", []() {
             return static_cast<unsigned long long>(kdlib::getImplicitThreadOffset());
          });
     m.def("setImplicitThread", [](unsigned long long offset) {
             kdlib::setImplicitThread(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
 
     m.def("getModulesList", []() {
             py::list result;
@@ -401,12 +401,12 @@ void register_process(py::module_& m)
 
     m.def("setIP", [](unsigned long long offset) {
             kdlib::setInstructionOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
     m.def("setSP", [](unsigned long long offset) {
             kdlib::setStackOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
     m.def("setFP", [](unsigned long long offset) {
             kdlib::setFrameOffset(static_cast<kdlib::MEMOFFSET_64>(offset));
-         }, py::arg("offset"));
+         }, py::arg("arg1"));
 }
 

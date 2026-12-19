@@ -71,12 +71,12 @@ void register_module(py::module_& m)
         // module(name) and module(offset) are the two reference constructors.
         .def(
             py::init([](const std::wstring& name) { return PyModule{kdlib::loadModule(name)}; }),
-            py::arg("name"))
+            py::arg("arg2"))
         .def(
             py::init([](unsigned long long offset) {
                 return PyModule{kdlib::loadModule(static_cast<kdlib::MEMOFFSET_64>(offset))};
             }),
-            py::arg("offset"))
+            py::arg("arg2"))
 
         .def("begin", [](PyModule& self) { return static_cast<unsigned long long>(self.module->getBase()); },
              "Return start address of the module")
@@ -95,19 +95,19 @@ void register_module(py::module_& m)
         .def("offset", [](PyModule& self, const std::wstring& symbol) {
                 return static_cast<unsigned long long>(self.module->getSymbolVa(symbol));
              },
-             py::arg("symbol"), "Return offset of the symbol")
+             py::arg("arg2"), "Return offset of the symbol")
         .def("rva", [](PyModule& self, const std::wstring& symbol) {
                 return static_cast<unsigned long>(self.module->getSymbolRva(symbol));
              },
-             py::arg("symbol"), "Return rva of the symbol")
+             py::arg("arg2"), "Return rva of the symbol")
         .def("sizeof", [](PyModule& self, const std::wstring& symbol) {
                 return static_cast<unsigned long long>(self.module->getSymbolSize(symbol));
              },
-             py::arg("symbol"), "Return a size of the type or variable")
+             py::arg("arg2"), "Return a size of the type or variable")
         .def("hasSymbol", [](PyModule& self, const std::wstring& symbol) {
                 return containsSymbol(*self.module, symbol);
              },
-             py::arg("symbol"), "Check if a module has the specified symbol")
+             py::arg("arg2"), "Check if a module has the specified symbol")
 
         .def("findSymbol", [](PyModule& self, unsigned long long offset, bool showDisplacement) {
                 kdlib::MEMDISPLACEMENT displacement = 0;
@@ -130,7 +130,7 @@ void register_module(py::module_& m)
                 std::wstring symbol = self.module->findSymbol(offset, displacement);
                 return py::make_tuple(symbol, displacement);
              },
-             py::arg("offset"), "Return tuple(symbol_name, displacement) by virtual address")
+             py::arg("arg2"), "Return tuple(symbol_name, displacement) by virtual address")
 
         .def("enumSymbols", [](PyModule& self, const std::wstring& mask) {
                 py::list result;
@@ -164,7 +164,7 @@ void register_module(py::module_& m)
         .def("queryVersion", [](PyModule& self, const std::string& value) {
                 return self.module->getVersionInfo(value);
              },
-             py::arg("value"), "Return string from the module's version resources")
+             py::arg("arg2"), "Return string from the module's version resources")
         .def("getVersion", [](PyModule& self) {
                 unsigned long major = 0, minor = 0, revision = 0, build = 0;
                 self.module->getFileVersion(major, minor, revision, build);
@@ -176,50 +176,50 @@ void register_module(py::module_& m)
         .def("type", [](PyModule& self, const std::wstring& name) {
                 return makeTypeInfoObject(kdlib::loadType(self.module->getSymbolScope(), name));
              },
-             py::arg("typeName"), "Return typeInfo class by type name")
+             py::arg("arg2"), "Return typeInfo class by type name")
         .def("typedVar", [](PyModule& self, unsigned long long offset) {
                 return makeTypedVarObject(self.module->getTypedVarByAddr(
                     static_cast<kdlib::MEMOFFSET_64>(offset)));
              },
-             py::arg("offset"), "Return a typedVar class instance by address")
+             py::arg("arg2"), "Return a typedVar class instance by address")
         .def("typedVar", [](PyModule& self, const std::wstring& symbolName) {
                 return makeTypedVarObject(self.module->getTypedVarByName(symbolName));
              },
-             py::arg("symbolName"), "Return a typedVar class instance by symbol name")
+             py::arg("arg2"), "Return a typedVar class instance by symbol name")
         .def("typedVar", [](PyModule& self, const std::wstring& symbolName,
                             const std::wstring& prototype) {
                 return makeTypedVarObject(
                     self.module->getTypedVarWithPrototype(symbolName, prototype));
              },
-             py::arg("symbolName"), py::arg("prototype"),
+             py::arg("arg2"), py::arg("arg3"),
              "Return a typedVar class instance with the given prototype")
         .def("typedVar", [](PyModule& self, const std::wstring& typeName,
                             const py::object& storage) {
                 const auto type = kdlib::loadType(self.module->getSymbolScope(), typeName);
                 return makeTypedVarObject(loadTypedVarFromStorage(type, storage));
              },
-             py::arg("typeName"), py::arg("dataStorage"),
+             py::arg("arg2"), py::arg("arg3"),
              "Load a typedVar of the given type from an address or a data buffer")
         .def("typedVarList", [](PyModule& self, unsigned long long offset,
                                 const std::wstring& typeName, const std::wstring& fieldName) {
                 return makeTypedVarListObject(self.module->loadTypedVarList(
                     static_cast<kdlib::MEMOFFSET_64>(offset), typeName, fieldName));
              },
-             py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+             py::arg("arg2"), py::arg("arg3"), py::arg("arg4"),
              "Return a list of typedVar instances for a linked list in the target memory")
         .def("typedVarArray", [](PyModule& self, unsigned long long offset,
                                  const std::wstring& typeName, size_t count) {
                 return makeTypedVarListObject(self.module->loadTypedVarArray(
                     static_cast<kdlib::MEMOFFSET_64>(offset), typeName, count));
              },
-             py::arg("offset"), py::arg("typeName"), py::arg("count"),
+             py::arg("arg2"), py::arg("arg3"), py::arg("arg4"),
              "Return a list of typedVar instances for a counted array in the target memory")
         .def("containingRecord", [](PyModule& self, unsigned long long offset,
                                     const std::wstring& typeName, const std::wstring& fieldName) {
                 return makeTypedVarObject(self.module->containingRecord(
                     static_cast<kdlib::MEMOFFSET_64>(offset), typeName, fieldName));
              },
-             py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+             py::arg("arg2"), py::arg("arg3"), py::arg("arg4"),
              "Return typedVar for the record that contains the given field address")
         .def("getFixedFileInfo", [](PyModule& self) {
                 PyFixedFileInfo info;

@@ -479,16 +479,16 @@ void register_typedvar(py::module_& m)
     auto typedVarClass = py::class_<PyTypedVar, pykd4::PyNumVariant>(m, "typedVar",
         "Class of non-primitive type object, child class of typeClass")
         .def(py::init([](const std::wstring& name) { return wrap(kdlib::loadTypedVar(name)); }),
-             py::arg("name"))
+             py::arg("arg2"))
         .def(py::init([](const std::wstring& typeName, unsigned long long address) {
                  return wrap(kdlib::loadTypedVar(typeName,
                                                  static_cast<kdlib::MEMOFFSET_64>(address)));
              }),
-             py::arg("typeName"), py::arg("address"))
+             py::arg("arg2"), py::arg("arg3"))
         .def(py::init([](const std::wstring& name, const std::wstring& prototype) {
                  return wrap(kdlib::loadTypedVar(name, prototype));
              }),
-             py::arg("name"), py::arg("prototype"))
+             py::arg("arg2"), py::arg("arg3"))
         .def(py::init([](const std::wstring& typeName, const py::object& dataStorage) {
                  if (py::isinstance<py::int_>(dataStorage) &&
                      !py::isinstance<py::bool_>(dataStorage))
@@ -498,12 +498,12 @@ void register_typedvar(py::module_& m)
                  return wrap(loadTypedVarFromStorage(
                      kdlib::loadType(typeName), dataStorage));
              }),
-             py::arg("typeName"), py::arg("dataStorage"))
+             py::arg("arg2"), py::arg("arg3"))
         .def(py::init([](py::handle typeInfo, const py::object& dataStorage) {
                  return wrap(loadTypedVarFromStorage(
                      getTypeInfoPtr(typeInfo), dataStorage));
              }),
-             py::arg("typeInfo"), py::arg("dataStorage"))
+             py::arg("arg2"), py::arg("arg3"))
 
         .def("getAddress", [](PyTypedVar& self) {
                 return static_cast<unsigned long long>(self.var->getAddress());
@@ -527,20 +527,20 @@ void register_typedvar(py::module_& m)
 
         .def("field", [](PyTypedVar& self, const std::wstring& name) {
                 return wrap(self.var->getElement(name));
-             }, py::arg("name"), "Return field of structure")
+             }, py::arg("arg2"), "Return field of structure")
         .def("field", [](PyTypedVar& self, size_t index) {
                 return wrap(self.var->getElement(index));
-             }, py::arg("index"), "Return field of structure or element of array")
+             }, py::arg("arg2"), "Return field of structure or element of array")
         .def("fieldName", [](PyTypedVar& self, size_t index) {
                 return self.var->getElementName(index);
-             }, py::arg("index"), "Return name of a field by index")
+             }, py::arg("arg2"), "Return name of a field by index")
         .def("fieldOffset", [](PyTypedVar& self, const std::wstring& name) {
                 return elementOffset(*self.var, name);
-             }, py::arg("name"), "Return target field offset")
+             }, py::arg("arg2"), "Return target field offset")
         .def("getNumberFields", [](PyTypedVar& self) { return self.var->getElementCount(); })
         .def("hasField", [](PyTypedVar& self, const std::wstring& name) {
                 return hasField(*self.var, name);
-             }, py::arg("name"), "Check if a typedVar object has the specified field")
+             }, py::arg("arg2"), "Check if a typedVar object has the specified field")
         .def("fields", [](PyTypedVar& self) {
                 py::list result;
                 for (size_t i = 0; i < self.var->getElementCount(); ++i) {
@@ -568,7 +568,7 @@ void register_typedvar(py::module_& m)
              "Return value by pointer")
         .def("castTo", [](PyTypedVar& self, const std::wstring& typeName) {
                 return wrap(self.var->castTo(typeName));
-             }, py::arg("typeName"), "Cast variable to the type")
+             }, py::arg("arg2"), "Cast variable to the type")
 
         .def("rawBytes", [](PyTypedVar& self) {
                 const auto size = self.var->getSize();
@@ -584,10 +584,10 @@ void register_typedvar(py::module_& m)
 
         .def("setField", [](PyTypedVar& self, const std::wstring& name, const py::object& value) {
                 self.var->setElement(name, kdlib::TypedValue(toVariant(value)));
-             }, py::arg("name"), py::arg("value"), "Set field of structure")
+             }, py::arg("arg2"), py::arg("arg3"), "Set field of structure")
         .def("setField", [](PyTypedVar& self, size_t index, const py::object& value) {
                 self.var->setElement(index, kdlib::TypedValue(toVariant(value)));
-             }, py::arg("index"), py::arg("value"), "Set element of array or field by index")
+             }, py::arg("arg2"), py::arg("arg3"), "Set element of array or field by index")
 
         .def("method", [](PyTypedVar& self, const std::wstring& name,
                           const std::wstring& prototype) {
@@ -600,7 +600,7 @@ void register_typedvar(py::module_& m)
                 } catch (const kdlib::DbgException&) {
                     return false;
                 }
-             }, py::arg("name"), "Check if a typedVar object has the specified method")
+             }, py::arg("arg2"), "Check if a typedVar object has the specified method")
 
         .def("call", [](PyTypedVar& self, py::args args) {
                 return callTypedVarObject(self.var, args, 0);
@@ -690,7 +690,7 @@ void register_typedvar(py::module_& m)
             return makeTypedVarListObject(kdlib::loadTypedVarList(
                 static_cast<kdlib::MEMOFFSET_64>(address), typeName, fieldName));
         },
-        py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+        py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
         "Return a list of typedVar instances for a linked list in the target memory");
 
     m.def(
@@ -701,7 +701,7 @@ void register_typedvar(py::module_& m)
             return makeTypedVarListObject(kdlib::loadTypedVarList(
                 static_cast<kdlib::MEMOFFSET_64>(address), type, fieldName));
         },
-        py::arg("offset"), py::arg("typeInfo"), py::arg("fieldName"),
+        py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
         "Return a list of typedVar instances for a linked list in the target memory");
 
     m.def(
@@ -710,7 +710,7 @@ void register_typedvar(py::module_& m)
             return makeTypedVarListObject(kdlib::loadTypedVarArray(
                 static_cast<kdlib::MEMOFFSET_64>(address), typeName, count));
         },
-        py::arg("offset"), py::arg("typeName"), py::arg("count"),
+        py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
         "Return a list of typedVar instances for a counted array in the target memory");
 
     m.def(
@@ -720,7 +720,7 @@ void register_typedvar(py::module_& m)
             return makeTypedVarListObject(kdlib::loadTypedVarArray(
                 static_cast<kdlib::MEMOFFSET_64>(address), type, count));
         },
-        py::arg("offset"), py::arg("typeInfo"), py::arg("count"),
+        py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
         "Return a list of typedVar instances for a counted array in the target memory");
 
     m.def(
@@ -730,6 +730,6 @@ void register_typedvar(py::module_& m)
             return wrap(kdlib::containingRecord(
                 static_cast<kdlib::MEMOFFSET_64>(address), typeName, fieldName));
         },
-        py::arg("offset"), py::arg("typeName"), py::arg("fieldName"),
+        py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
         "Return typedVar for the record that contains the given field address");
 }
