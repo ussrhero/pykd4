@@ -134,6 +134,9 @@ void normalizeSymbolPath()
 // Implemented in src/module_impl.cpp.
 void register_module(py::module_& m);
 
+// Implemented in src/enum_impl.cpp.
+void register_enums(py::module_& m);
+
 // Implemented in src/memory_impl.cpp.
 void register_memory(py::module_& m);
 
@@ -194,6 +197,7 @@ void register_implemented(py::module_& m)
 #define PYKD_VERSION "4.0.0"
 #endif
     m.attr("__version__") = PYKD_VERSION;
+    register_enums(m);
 
     g_dbgException = createException("pykd.DbgException", "Pykd base exception class", nullptr);
     g_memoryException =

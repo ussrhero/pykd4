@@ -85,7 +85,38 @@ def test_numvariant_subclasses(class_name: str):
 
 
 
-def test_class_constructor_stub_raises_not_implemented():
-    with pytest.raises(NotImplementedError):
-        pykd.CPUType()
+def test_enum_member_behavior_matches_reference():
+    value = pykd.CPUType.AMD64
+    assert isinstance(value, int)
+    assert type(value) is pykd.CPUType
+    assert value.name == "AMD64"
+    assert str(value) == "AMD64"
+    assert repr(value) == f"{pykd.CPUType.__module__}.CPUType.AMD64"
+    assert pykd.CPUType.names["AMD64"] is value
+    assert pykd.CPUType.values[1] is value
+    assert [c.__name__ for c in pykd.CPUType.__mro__] == [
+        "CPUType", "enum", "int", "object",
+    ]
 
+
+def test_enum_aliases_remain_distinct_named_objects():
+    small = pykd.dumpType.Small
+    kernel_small = pykd.dumpType.KernelSmall
+    assert small == kernel_small
+    assert small is not kernel_small
+    assert small.name == "Small"
+    assert kernel_small.name == "KernelSmall"
+    assert str(small) == "Small"
+    assert str(kernel_small) == "KernelSmall"
+    assert pykd.dumpType.values[1024] is kernel_small
+
+
+def test_enum_unnamed_constructor_matches_reference():
+    value = pykd.CPUType()
+    assert type(value) is pykd.CPUType
+    assert int(value) == 0
+    assert value == pykd.CPUType.I386
+    assert value is not pykd.CPUType.I386
+    assert not hasattr(value, "name")
+    assert str(value) == f"{pykd.CPUType.__module__}.CPUType(0)"
+    assert repr(value) == str(value)
