@@ -16,8 +16,11 @@
 
 #include <kdlib/kdlib.h>
 
+#include <cstdlib>
 #include <exception>
 #include <string>
+
+#include <windows.h>
 
 namespace py = pybind11;
 
@@ -46,6 +49,84 @@ void callFailed(const char* what)
 {
     PyErr_Format(PyExc_RuntimeError, "failed to register %s", what);
     throw py::error_already_set();
+}
+
+std::wstring defaultSymbolCache()
+{
+    const wchar_t* programData = _wgetenv(L"ProgramData");
+    std::wstring root = (programData && *programData) ? programData : L"C:\\ProgramData";
+    if (root.back() != L'\\')
+        root += L'\\';
+    return root + L"Dbg\\sym";
+}
+
+// DIA's loadDataForExe does not handle an implicit downstream store ("cache*").
+// kdlib passes the DbgEng symbol path to DIA, so expand the default cache to
+// an explicit directory. Explicit "cache*<dir>" forms are left untouched.
+std::wstring expandDefaultSymbolCache(const std::wstring& path)
+{
+    static const std::wstring token = L"cache*";
+    std::wstring result = path;
+    size_t pos = 0;
+    while ((pos = result.find(token, pos)) != std::wstring::npos) {
+        const size_t after = pos + token.size();
+        if (after == result.size() || result[after] == L';') {
+            const std::wstring cache = defaultSymbolCache();
+            result.insert(after, cache);
+            pos = after + cache.size();
+        } else {
+            pos = after;
+        }
+    }
+    return result;
+}
+
+// DbgEng populates the symbol path from _NT_SYMBOL_PATH when a target is
+// loaded. Normalize that path before kdlib's DIA symbol loader sees it.
+void initializeSymbolServerDirectory()
+{
+    static bool initialized = false;
+    if (initialized)
+        return;
+    initialized = true;
+
+    HMODULE module = nullptr;
+    if (!GetModuleHandleExW(
+            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(&initializeSymbolServerDirectory), &module))
+        return;
+
+    wchar_t path[32768];
+    const DWORD length = GetModuleFileNameW(module, path, static_cast<DWORD>(std::size(path)));
+    if (length == 0 || length >= std::size(path))
+        return;
+
+    std::wstring directory(path, length);
+    const size_t slash = directory.find_last_of(L"\\/");
+    if (slash == std::wstring::npos)
+        return;
+    directory.resize(slash);
+    kdlib::setSymSrvDir(directory);
+}
+
+void normalizeSymbolPath()
+{
+    try {
+        initializeSymbolServerDirectory();
+        const std::wstring current = kdlib::getSymbolPath();
+        std::wstring path = current;
+        if (path.empty()) {
+            const wchar_t* environment = _wgetenv(L"_NT_SYMBOL_PATH");
+            if (environment && *environment)
+                path = environment;
+        }
+        if (path.empty())
+            return;
+        const std::wstring normalized = expandDefaultSymbolCache(path);
+        if (current.empty() || normalized != current)
+            kdlib::setSymbolPath(normalized);
+    } catch (const kdlib::DbgException&) {
+    }
 }
 
 }  // namespace
@@ -159,8 +240,10 @@ void register_implemented(py::module_& m)
         "startProcess",
         [](const std::wstring& commandLine, unsigned long debugOptions) {
             pykd4::AutoRestorePyState release;
-            return static_cast<unsigned long>(
+            const auto id = static_cast<unsigned long>(
                 kdlib::startProcess(commandLine, static_cast<kdlib::ProcessDebugFlags>(debugOptions)));
+            normalizeSymbolPath();
+            return id;
         },
         py::arg("commandline"),
         py::arg("debugOptions") = static_cast<unsigned long>(kdlib::ProcessDebugDefault),
@@ -170,7 +253,9 @@ void register_implemented(py::module_& m)
         "loadDump",
         [](const std::wstring& fileName) {
             pykd4::AutoRestorePyState release;
-            return static_cast<unsigned long>(kdlib::loadDump(fileName));
+            const auto id = static_cast<unsigned long>(kdlib::loadDump(fileName));
+            normalizeSymbolPath();
+            return id;
         },
         py::arg("fileName"),
         "Load a crash dump and return its debug process id");
@@ -182,7 +267,9 @@ void register_implemented(py::module_& m)
         "initialize",
         []() {
             pykd4::AutoRestorePyState release;
-            return kdlib::initialize();
+            const bool initialized = kdlib::initialize();
+            normalizeSymbolPath();
+            return initialized;
         },
         "Initialize the local debug engine, only for console mode");
 

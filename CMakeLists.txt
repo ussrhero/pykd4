@@ -146,6 +146,18 @@ else()
     message(WARNING "msdia140.dll not found; module symbols will report 'no symbols'")
 endif()
 
+if(_kdlibcpp_bin_dir)
+    foreach(_pykd_debugger_dll symsrv.dll srcsrv.dll)
+        if(EXISTS "${_kdlibcpp_bin_dir}/${_pykd_debugger_dll}")
+            add_custom_command(TARGET pykd POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                        "${_kdlibcpp_bin_dir}/${_pykd_debugger_dll}"
+                        "$<TARGET_FILE_DIR:pykd>/${_pykd_debugger_dll}"
+                COMMENT "Copying ${_pykd_debugger_dll} next to pykd.pyd")
+        endif()
+    endforeach()
+endif()
+
 # --- pykd-ext bootstrapper --------------------------------------------------
 # WinDbg loads pykd.dll (the pykd-ext bootstrapper), which then hosts Python
 # and imports pykd.pyd. The source is a git submodule (external/pykd-ext) so
