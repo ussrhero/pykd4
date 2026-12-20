@@ -113,8 +113,9 @@ set_target_properties(pykd PROPERTIES
 )
 
 # kdlib loads PDB symbol information through DIA and looks for msdia140.dll
-# next to the module that links it (i.e. next to pykd.pyd). Without it
-# module.symfile() reports "no symbols" and symbol lookups fail.
+# next to the module that links it (i.e. next to pykd.pyd), falling back to
+# msdia140_alt.dll. Without the DIA DLLs module.symfile() reports "no symbols"
+# and symbol lookups fail.
 # Prefer the msdia140.dll shipped by the kdlibcpp vcpkg package (same pinned
 # version kdlibcpp uses); fall back to the Visual Studio DIA SDK otherwise.
 set(PYKD_MSDIA140 "" CACHE FILEPATH "Path to msdia140.dll copied next to pykd.pyd")
@@ -142,6 +143,13 @@ if(PYKD_MSDIA140 AND EXISTS "${PYKD_MSDIA140}")
                 "${PYKD_MSDIA140}" "$<TARGET_FILE_DIR:pykd>/msdia140.dll"
         COMMENT "Copying msdia140.dll next to pykd.pyd")
     message(STATUS "DIA: ${PYKD_MSDIA140}")
+    if(_kdlibcpp_bin_dir AND EXISTS "${_kdlibcpp_bin_dir}/msdia140_alt.dll")
+        add_custom_command(TARGET pykd POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                    "${_kdlibcpp_bin_dir}/msdia140_alt.dll"
+                    "$<TARGET_FILE_DIR:pykd>/msdia140_alt.dll"
+            COMMENT "Copying msdia140_alt.dll next to pykd.pyd")
+    endif()
 else()
     message(WARNING "msdia140.dll not found; module symbols will report 'no symbols'")
 endif()

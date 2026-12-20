@@ -1,5 +1,4 @@
 addr64
-addSyntheticModule
 addSyntheticSymbol
 appendSrcPath
 appendSymbolPath
@@ -165,7 +164,6 @@ remoteConnect
 removeAllBp
 removeBp
 removeExt
-removeSyntheticModule
 removeSyntheticSymbol
 resetFrame
 searchMemory

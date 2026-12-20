@@ -161,15 +161,7 @@ void register_symbols(py::module_& m)
     m.def("removeSyntheticSymbol",
           [](PySyntheticSymbol& symbol) { kdlib::removeSyntheticSymbol(symbol.symbol); },
           py::arg("arg1"));
-    m.def("addSyntheticModule",
-          [](unsigned long long base, unsigned long size, const std::wstring& name,
-             const std::wstring& path) {
-              kdlib::addSyntheticModule(static_cast<kdlib::MEMOFFSET_64>(base), size, name, path);
-          },
-          py::arg("base"), py::arg("size"), py::arg("name"), py::arg("path") = L"");
-    m.def("removeSyntheticModule",
-          [](unsigned long long base) {
-              kdlib::removeSyntheticModule(static_cast<kdlib::MEMOFFSET_64>(base));
-          },
-          py::arg("arg1"));
+    // addSyntheticModule/removeSyntheticModule are intentionally not exposed:
+    // kdlibcpp 1.3.6 replaced them with NOT_IMPLEMENTED() because of the
+    // dbgeng 28000 E_INVALIDARG regression. Synthetic symbols remain supported.
 }

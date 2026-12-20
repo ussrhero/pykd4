@@ -86,6 +86,9 @@ def test_synthetic_symbol(targetapp_module):
         pykd.removeSyntheticSymbol(symbol)
 
 
+@pytest.mark.skip(
+    reason="synthetic modules are disabled in kdlibcpp 1.3.6: dbgeng 28000 E_INVALIDARG regression"
+)
 def test_synthetic_module(targetapp_module):
     base = 0x7FF000000000
     pykd.addSyntheticModule(base, 0x1000, "pykd4_synthetic_module", r"C:\pykd4_synthetic.exe")

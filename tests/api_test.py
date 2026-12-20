@@ -22,6 +22,14 @@ import pykd
 API_PATH = Path(__file__).resolve().parents[1] / "docs" / "api.json"
 API = json.loads(API_PATH.read_text(encoding="utf-8"))
 
+# kdlibcpp 1.3.6 disabled the synthetic-module API because dbgeng 28000
+# regressed it to E_INVALIDARG. pykd4 does not expose methods that can only
+# fail with "Not Implemented".
+REMOVED_UNSUPPORTED_FUNCTIONS = frozenset({
+    "addSyntheticModule",
+    "removeSyntheticModule",
+})
+
 
 def test_module_version():
     assert pykd.__version__ == "4.0.1"
@@ -63,8 +71,17 @@ def _member_names(class_name: str) -> list[str]:
 
 
 def test_all_functions_exist():
-    missing = sorted(name for name in API["functions"] if not hasattr(pykd, name))
+    missing = sorted(
+        name for name in API["functions"]
+        if name not in REMOVED_UNSUPPORTED_FUNCTIONS and not hasattr(pykd, name)
+    )
     assert not missing, f"missing module functions: {missing}"
+
+
+def test_removed_unsupported_functions_are_not_exposed():
+    assert REMOVED_UNSUPPORTED_FUNCTIONS <= API["functions"].keys()
+    exposed = sorted(name for name in REMOVED_UNSUPPORTED_FUNCTIONS if hasattr(pykd, name))
+    assert not exposed, f"unsupported functions still exposed: {exposed}"
 
 
 def test_all_classes_exist():

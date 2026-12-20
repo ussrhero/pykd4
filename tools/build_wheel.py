@@ -32,6 +32,7 @@ DEBUGGER_DLLS = (
     "symsrv.dll",
     "srcsrv.dll",
     "msdia140.dll",
+    "msdia140_alt.dll",
 )
 
 
@@ -100,9 +101,9 @@ def build_wheel(build_dir: Path, python_tag: str, version: str, output: Path,
         "Summary: Modern reimplementation of the pykd API (WinDbg Python API)",
         "Home-page: https://gitflic.ru/project/ussrhero/pykd4",
         "Requires-Python: >=3.14",
-        "Programming Language :: Python :: 3",
-        "Programming Language :: C++",
-        "Operating System :: Microsoft :: Windows",
+        "Classifier: Programming Language :: Python :: 3",
+        "Classifier: Programming Language :: C++",
+        "Classifier: Operating System :: Microsoft :: Windows",
         "Description-Content-Type: text/plain; charset=UTF-8",
         "",
     ]).encode("utf-8")
