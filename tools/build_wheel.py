@@ -93,6 +93,7 @@ def build_wheel(build_dir: Path, python_tag: str, version: str, output: Path,
             raise SystemExit(f"pykd-ext license not found: {pykd_ext_license}")
         add_file(files, "pykd/LICENSE.pykd-ext.txt", pykd_ext_license.read_bytes())
 
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8").strip()
     dist_info = f"pykd4-{version}.dist-info"
     metadata = "\n".join([
         "Metadata-Version: 2.1",
@@ -104,7 +105,9 @@ def build_wheel(build_dir: Path, python_tag: str, version: str, output: Path,
         "Classifier: Programming Language :: Python :: 3",
         "Classifier: Programming Language :: C++",
         "Classifier: Operating System :: Microsoft :: Windows",
-        "Description-Content-Type: text/plain; charset=UTF-8",
+        "Description-Content-Type: text/markdown; charset=UTF-8",
+        "",
+        readme,
         "",
     ]).encode("utf-8")
     wheel = "\n".join([
