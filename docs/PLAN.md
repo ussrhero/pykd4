@@ -121,3 +121,20 @@
   к падению/terminate процесса-хоста (WinDbg, cdb, Python). Это архитектурно
   небезопасное API: нужна проверка handle в pykd4 до вызова dbgeng и/или
   безопасная обработка ошибок без аварийного завершения процесса.
+* **Старый dbgeng (10.0.15063.x) не подключается по KDNET к Windows 11 24H2
+  (26100).** Проверено старым `kd.exe` 10.0.15063.468 из официального Windows
+  SDK 15063.468: команда `kd.exe -k net:port=50001,key=1.1.1.1` в цикле пишет
+  `KDNET protocol version unsupported. You need to upgrade your debugger.` и
+  `Bad packet sent from 169.254.212.64.` (лог:
+  `C:\Users\ALEX\source\repos\pykd-mcp\.scratch\old-windbg\kd-old.out`). Это не
+  баг `attachKernel`: в legacy pykd 0.3.4.15 и pykd4 обёртка идентична —
+  `kdlib::attachKernel` вызывает `AttachKernelWide`, затем
+  `WaitForEvent(INFINITE)`. kdlib не показывает вывод движка, поэтому
+  `pykd.attachKernel` просто зависает. Исходный `dbgeng.dll` в пакете pykd4 —
+  10.0.15063.400. Рабочее решение: в venv pykd заменить `dbgeng.dll` на
+  10.0.26100.6584 из Windows SDK x64, а также `dbghelp.dll` на 26100.7705,
+  `DbgModel.dll` на 26100.6584, `symsrv.dll` и `srcsrv.dll` на 26100.7705.
+  После замены и перезагрузки цели `attachKernel` в pykd4 4.0.1 сработал:
+  target kernel, execution Break, `nt!DbgBreakPointWithStatus`, Kernel Version
+  26100 MP (1 procs) Free x64, 1 CPU. Новый `kd.exe` 26100 подключается,
+  старый — нет.
