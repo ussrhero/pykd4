@@ -32,7 +32,7 @@ REMOVED_UNSUPPORTED_FUNCTIONS = frozenset({
 
 
 def test_module_version():
-    assert pykd.__version__ == "4.0.2"
+    assert pykd.__version__ == "4.0.3"
 
 
 def test_module_legacy_attributes():
