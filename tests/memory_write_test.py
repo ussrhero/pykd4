@@ -137,3 +137,14 @@ def test_search_memory(targetapp_module):
     found = pykd.searchMemory(base, size, pattern)
     assert found != 0
     assert pykd.loadBytes(found, 6) == pattern
+
+
+def test_search_memory_string_pattern(targetapp_module):
+    base = targetapp_module.begin()
+    size = targetapp_module.size()
+    pattern = list(b"Hello")
+
+    found = pykd.searchMemory(base, size, "Hello")
+    assert found != 0
+    assert found == pykd.searchMemory(base, size, pattern)
+    assert pykd.loadBytes(found, len(pattern)) == pattern

@@ -95,3 +95,13 @@ def test_disasm_with_offset(targetapp_module):
     assert first_length > 0
     assert disasm.disasm()
     assert disasm.current() == address + first_length
+
+
+def test_disasm_at_offset(targetapp_module):
+    address = targetapp_module.offset("CdeclFunc")
+    disasm = pykd.disasm()
+
+    instruction = disasm.disasm(address)
+    assert instruction
+    assert instruction == disasm.instruction()
+    assert disasm.current() == address

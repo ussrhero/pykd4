@@ -160,6 +160,24 @@ void register_breakpoint(py::module_& m)
           py::arg("offset"), py::arg("callback") = py::none(),
           "Set a software breakpoint");
 
+    m.def("setBp",
+          [](unsigned long long offset, size_t size, int accessType,
+             const py::object& callback) {
+              auto* breakpoint = new PyBreakpoint(nullptr, callback, false);
+              try {
+                  breakpoint->bp = kdlib::hardwareBreakPointSet(
+                      static_cast<kdlib::MEMOFFSET_64>(offset), size,
+                      static_cast<kdlib::ACCESS_TYPE>(accessType), breakpoint);
+              } catch (...) {
+                  delete breakpoint;
+                  throw;
+              }
+              return py::cast(breakpoint, py::return_value_policy::take_ownership);
+          },
+          py::arg("offset"), py::arg("size"), py::arg("accessType"),
+          py::arg("callback") = py::none(),
+          "Set a hardware breakpoint");
+
     m.def("removeBp", [](unsigned long id) {
             const auto count = kdlib::getNumberBreakpoints();
             for (unsigned long i = 0; i < count; ++i) {

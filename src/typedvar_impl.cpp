@@ -569,6 +569,10 @@ void register_typedvar(py::module_& m)
         .def("castTo", [](PyTypedVar& self, const std::wstring& typeName) {
                 return wrap(self.var->castTo(typeName));
              }, py::arg("arg2"), "Cast variable to the type")
+        .def("castTo", [](PyTypedVar& self, py::handle typeInfo) {
+                auto type = getTypeInfoPtr(typeInfo);
+                return wrap(self.var->castTo(type));
+             }, py::arg("arg2"), "Cast variable to the type")
 
         .def("rawBytes", [](PyTypedVar& self) {
                 const auto size = self.var->getSize();
@@ -729,6 +733,17 @@ void register_typedvar(py::module_& m)
            const std::wstring& fieldName) {
             return wrap(kdlib::containingRecord(
                 static_cast<kdlib::MEMOFFSET_64>(address), typeName, fieldName));
+        },
+        py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
+        "Return typedVar for the record that contains the given field address");
+
+    m.def(
+        "containingRecord",
+        [](unsigned long long address, py::handle typeInfo,
+           const std::wstring& fieldName) {
+            auto type = getTypeInfoPtr(typeInfo);
+            return wrap(kdlib::containingRecord(
+                static_cast<kdlib::MEMOFFSET_64>(address), type, fieldName));
         },
         py::arg("arg1"), py::arg("arg2"), py::arg("arg3"),
         "Return typedVar for the record that contains the given field address");

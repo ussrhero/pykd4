@@ -84,6 +84,13 @@ def test_cast_to(class_child):
     assert base.getAddress() == class_child.getAddress()
 
 
+def test_cast_to_type_info(targetapp_module, class_child):
+    type_info = targetapp_module.type("classBase1")
+    base = class_child.castTo(type_info)
+    assert base.type().name() == "classBase1"
+    assert base.getAddress() == class_child.getAddress()
+
+
 def test_set_field(class_child):
     field = class_child.m_childField
     field_address = field.getAddress()
@@ -211,4 +218,17 @@ def test_containing_record(targetapp_module, class_child):
     assert record.getAddress() == class_child.getAddress()
 
     module_record = targetapp_module.containingRecord(field_address, "classChild", "m_childField")
+    assert module_record.getAddress() == class_child.getAddress()
+
+
+def test_containing_record_type_info(targetapp_module, class_child):
+    field_address = class_child.m_childField.getAddress()
+    type_info = targetapp_module.type("classChild")
+
+    record = pykd.containingRecord(field_address, type_info, "m_childField")
+    assert record.type().name() == "classChild"
+    assert record.getAddress() == class_child.getAddress()
+
+    module_record = targetapp_module.containingRecord(field_address, type_info, "m_childField")
+    assert module_record.type().name() == "classChild"
     assert module_record.getAddress() == class_child.getAddress()

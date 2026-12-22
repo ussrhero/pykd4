@@ -21,6 +21,7 @@ namespace py = pybind11;
 
 // Implemented in src/typeinfo_impl.cpp.
 py::object makeTypeInfoObject(const kdlib::TypeInfoPtr& type);
+kdlib::TypeInfoPtr getTypeInfoPtr(py::handle object);
 
 // Implemented in src/typedvar_impl.cpp.
 py::object makeTypedVarObject(const kdlib::TypedVarPtr& var);
@@ -218,6 +219,14 @@ void register_module(py::module_& m)
                                     const std::wstring& typeName, const std::wstring& fieldName) {
                 return makeTypedVarObject(self.module->containingRecord(
                     static_cast<kdlib::MEMOFFSET_64>(offset), typeName, fieldName));
+             },
+             py::arg("arg2"), py::arg("arg3"), py::arg("arg4"),
+             "Return typedVar for the record that contains the given field address")
+        .def("containingRecord", [](PyModule&, unsigned long long offset, py::handle typeInfo,
+                                    const std::wstring& fieldName) {
+                auto type = getTypeInfoPtr(typeInfo);
+                return makeTypedVarObject(kdlib::containingRecord(
+                    static_cast<kdlib::MEMOFFSET_64>(offset), type, fieldName));
              },
              py::arg("arg2"), py::arg("arg3"), py::arg("arg4"),
              "Return typedVar for the record that contains the given field address")

@@ -31,6 +31,9 @@ void register_disasm(py::module_& m)
 
         .def("disasm", [](PyDisasm& self) { return self.disasm.disassemble(); },
              "Disassemble the next instruction")
+        .def("disasm", [](PyDisasm& self, unsigned long long offset) {
+                 return self.disasm.jump(static_cast<kdlib::MEMOFFSET_64>(offset));
+             }, py::arg("arg2"), "Disassemble from the specified offset")
         .def("asm", [](PyDisasm& self, const std::wstring& instruction) {
                  return self.disasm.assembly(instruction);
              }, py::arg("arg2"), "Insert assembled instruction")

@@ -60,6 +60,20 @@ def test_static_field(child_type):
     assert child_type.staticOffset("m_staticField") > 0
 
 
+def test_static_field_by_index(child_type):
+    names = [child_type.fieldName(i) for i in range(child_type.getNumberFields())]
+    assert child_type.isStaticField(names.index("m_staticField")) is True
+    assert child_type.isStaticField(names.index("m_childField")) is False
+
+
+def test_const_field_by_index(targetapp_module):
+    nested_type = targetapp_module.type("structWithNested")
+    names = [nested_type.fieldName(i) for i in range(nested_type.getNumberFields())]
+    assert nested_type.isConstField("NestConst") is True
+    assert nested_type.isConstField(names.index("NestConst")) is True
+    assert nested_type.isConstField(names.index("m_field")) is False
+
+
 def test_base_classes(child_type):
     assert child_type.getNumberBaseClasses() == 2
     bases = child_type.baseClasses()

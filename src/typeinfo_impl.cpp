@@ -110,9 +110,15 @@ void register_typeinfo(py::module_& m)
         .def("isStaticField", [](PyTypeInfo& self, const std::wstring& name) {
                 return self.type->isStaticMember(name);
              }, py::arg("arg2"), "Return True if a field is a static field")
+        .def("isStaticField", [](PyTypeInfo& self, size_t index) {
+                return self.type->isStaticMember(index);
+             }, py::arg("arg2"), "Return True if a field is a static field by index")
         .def("isConstField", [](PyTypeInfo& self, const std::wstring& name) {
                 return self.type->isConstMember(name);
              }, py::arg("arg2"), "Return True if a field is const")
+        .def("isConstField", [](PyTypeInfo& self, size_t index) {
+                return self.type->isConstMember(index);
+             }, py::arg("arg2"), "Return True if a field is const by index")
 
         .def("bitOffset", [](PyTypeInfo& self) { return self.type->getBitOffset(); },
              "Return bit offset of the bit field")

@@ -147,6 +147,9 @@ void register_symbols(py::module_& m)
     m.def("removeExt", [](unsigned long handle) {
             kdlib::removeExtension(static_cast<kdlib::EXTENSION_ID>(handle));
          }, py::arg("arg1"));
+    m.def("removeExt", [](const std::wstring& path) {
+            kdlib::removeExtension(path);
+         }, py::arg("arg1"));
     m.def("callExt", [](unsigned long handle, const std::wstring& command,
                         const std::wstring& params) {
             return kdlib::callExtension(static_cast<kdlib::EXTENSION_ID>(handle), command, params);

@@ -54,6 +54,11 @@ def test_symbol_paths_are_set(targetapp_module):
     assert pykd.getExtensionSearchPath()
 
 
+def test_remove_ext_by_path_reaches_engine(targetapp_module):
+    with pytest.raises(pykd.DbgException):
+        pykd.removeExt("pykd4_missing_extension")
+
+
 def test_source_path_roundtrip(targetapp_module):
     original = pykd.getSrcPath()
     try:

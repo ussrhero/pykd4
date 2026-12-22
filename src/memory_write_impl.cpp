@@ -175,6 +175,13 @@ void register_memory_write(py::module_& m)
          }, py::arg("arg1"));
 
     m.def("searchMemory",
+          [](unsigned long long offset, unsigned long length, const std::string& pattern) {
+              std::vector<char> bytes(pattern.begin(), pattern.end());
+              return static_cast<unsigned long long>(
+                  kdlib::searchMemory(offsetOf(offset), length, bytes));
+          },
+          py::arg("arg1"), py::arg("arg2"), py::arg("arg3"));
+    m.def("searchMemory",
           [](unsigned long long offset, unsigned long length, const py::iterable& pattern) {
               return static_cast<unsigned long long>(
                   kdlib::searchMemory(offsetOf(offset), length, toCharVector(pattern)));

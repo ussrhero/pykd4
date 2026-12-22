@@ -98,3 +98,18 @@ def test_remove_bp_by_id_and_all(session):
 
     with pytest.raises(IndexError):
         pykd.removeBp(second_id + 100)
+
+
+def test_hardware_breakpoint_overload(session):
+    module, _frame = session
+    address = module.offset("CdeclFunc")
+    before = pykd.getNumberBreakpoints()
+
+    for extra_args in ((), (lambda: None,)):
+        bp = pykd.setBp(address, 1, pykd.breakpointAccess.Execute, *extra_args)
+        try:
+            assert bp.getOffset() == address
+            assert pykd.getNumberBreakpoints() == before + 1
+        finally:
+            bp.remove()
+        assert pykd.getNumberBreakpoints() == before
