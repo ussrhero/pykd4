@@ -1,6 +1,6 @@
 {
   "name": "pykd4",
-  "version": "4.0.3",
+  "version": "4.0.4",
   "description": "Python API for WinDbg: pykd4 — совместимая с pykd 0.3.4 реализация на kdlibcpp + pybind11",
   "homepage": "https://gitflic.ru/project/ussrhero/pykd4",
   "license": "MIT",
