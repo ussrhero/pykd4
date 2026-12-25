@@ -11,6 +11,8 @@
 
 #include <cstddef>
 
+#include "enum_result.h"
+
 namespace py = pybind11;
 
 namespace {
@@ -184,6 +186,15 @@ def make_enum(module_name, name, members):
 )PY";
 
 }  // namespace
+
+py::object pykd4::enumFromValue(const char* enumName, long long value)
+{
+    py::object enumClass = py::module_::import("pykd").attr(enumName);
+    py::object named = enumClass.attr("values").attr("get")(py::int_(value));
+    if (!named.is_none())
+        return named;
+    return enumClass(py::int_(value));
+}
 
 void register_enums(py::module_& m)
 {

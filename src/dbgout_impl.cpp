@@ -3,6 +3,7 @@
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 
 #include <kdlib/kdlib.h>
@@ -146,7 +147,8 @@ void register_dbgout(py::module_& m)
 
     py::class_<PyDebugEvent>(m, "debugEvent", "Last debug event")
         .def_property_readonly("type", [](PyDebugEvent& self) {
-            return static_cast<int>(self.type);
+            return pykd4::enumFromValue(
+                "eventType", static_cast<long long>(self.type));
         })
         .def_property_readonly("process", [](PyDebugEvent& self) { return self.process; })
         .def_property_readonly("thread", [](PyDebugEvent& self) { return self.thread; });

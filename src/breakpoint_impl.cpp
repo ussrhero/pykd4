@@ -1,10 +1,11 @@
-﻿// Hand-written implementation of pykd breakpoints (batch 7).
+// Hand-written implementation of pykd breakpoints (batch 7).
 //
 // PyBreakpoint is both the Python object and the kdlib BreakpointCallback, so a
 // Python callback (object with onHit/onRemove) is invoked directly on a hit.
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 
 #include <kdlib/kdlib.h>
@@ -116,7 +117,10 @@ void register_breakpoint(py::module_& m)
                     throw py::value_error("breakpoint is removed");
                 return static_cast<unsigned long long>(self.bp->getOffset());
              }, "Return breakpoint offset")
-        .def("onHit", [](PyBreakpoint& self) { return self.onHit(); },
+        .def("onHit", [](PyBreakpoint& self) {
+                 return pykd4::enumFromValue(
+                     "eventResult", static_cast<long long>(self.onHit()));
+             },
              "Called when the breakpoint is hit; override in a subclass")
         .def("remove", [](PyBreakpoint& self) {
                 if (!self.bp)
@@ -199,7 +203,6 @@ void register_breakpoint(py::module_& m)
             }
          });
 }
-
 
 
 

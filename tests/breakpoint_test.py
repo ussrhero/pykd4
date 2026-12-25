@@ -73,6 +73,17 @@ def test_breakpoint_callback(session):
         bp.remove()
 
 
+def test_breakpoint_on_hit_returns_event_result(session):
+    _module, frame = session
+    bp = pykd.setBp(frame.ret, lambda: pykd.eventResult.NoChange)
+    try:
+        result = bp.onHit()
+        assert type(result) is pykd.eventResult
+        assert result is pykd.eventResult.NoChange
+    finally:
+        bp.remove()
+
+
 def test_detach_breakpoint(session):
     _module, frame = session
     bp = pykd.setBp(frame.ret)

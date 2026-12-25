@@ -28,7 +28,7 @@ def targetapp_module(targetapp_exe):
 
 
 def test_execution_status(targetapp_module):
-    assert isinstance(pykd.getExecutionStatus(), int)
+    assert type(pykd.getExecutionStatus()) is pykd.executionStatus
 
 
 def test_debug_options(targetapp_module):

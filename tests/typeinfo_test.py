@@ -93,6 +93,12 @@ def test_methods(child_type):
     assert child_type.method("childMethod").isFunction() is True
 
 
+def test_calling_convention_type(child_type):
+    convention = child_type.method("childMethod").getCallingConvention()
+    assert type(convention) is pykd.callingConvention
+    assert convention is pykd.callingConvention.NearC
+
+
 def test_type_transformations(child_type):
     field_type = child_type.field("m_childField")
     pointer = field_type.ptrTo()

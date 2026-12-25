@@ -5,6 +5,7 @@
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 
 #include <kdlib/kdlib.h>
@@ -209,7 +210,9 @@ void register_typeinfo(py::module_& m)
                 }
              }, py::arg("arg2"), "Check if the type has a method")
         .def("getCallingConvention", [](PyTypeInfo& self) {
-                return static_cast<int>(self.type->getCallingConvention());
+                return pykd4::enumFromValue(
+                    "callingConvention",
+                    static_cast<long long>(self.type->getCallingConvention()));
              })
         .def("getClassParent", [](PyTypeInfo& self) { return wrap(self.type->getClassParent()); })
         .def("getTemplateArgs", [](PyTypeInfo& self) {

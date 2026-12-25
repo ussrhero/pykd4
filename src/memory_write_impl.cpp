@@ -1,8 +1,10 @@
-﻿// Hand-written implementation of pykd memory write, pointer and VA functions
+// Hand-written implementation of pykd memory write, pointer and VA functions
 // (batch 9a/9b).
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+
+#include "enum_result.h"
 
 #include <kdlib/kdlib.h>
 
@@ -159,19 +161,32 @@ void register_memory_write(py::module_& m)
          }, py::arg("arg1"), py::arg("arg2"));
 
     m.def("getVaProtect", [](unsigned long long offset) {
-            return static_cast<int>(kdlib::getVaProtect(offsetOf(offset)));
+            return pykd4::enumFromValue(
+                "memoryProtect",
+                static_cast<long long>(kdlib::getVaProtect(offsetOf(offset))));
          }, py::arg("arg1"));
     m.def("getVaState", [](unsigned long long offset) {
-            return static_cast<int>(kdlib::getVaState(offsetOf(offset)));
+            return pykd4::enumFromValue(
+                "memoryState",
+                static_cast<long long>(kdlib::getVaState(offsetOf(offset))));
          }, py::arg("arg1"));
     m.def("getVaType", [](unsigned long long offset) {
-            return static_cast<int>(kdlib::getVaType(offsetOf(offset)));
+            return pykd4::enumFromValue(
+                "memoryType",
+                static_cast<long long>(kdlib::getVaType(offsetOf(offset))));
          }, py::arg("arg1"));
     m.def("getVaAttributes", [](unsigned long long offset) {
             const auto address = offsetOf(offset);
-            return py::make_tuple(static_cast<int>(kdlib::getVaProtect(address)),
-                                  static_cast<int>(kdlib::getVaState(address)),
-                                  static_cast<int>(kdlib::getVaType(address)));
+            return py::make_tuple(
+                pykd4::enumFromValue(
+                    "memoryProtect",
+                    static_cast<long long>(kdlib::getVaProtect(address))),
+                pykd4::enumFromValue(
+                    "memoryState",
+                    static_cast<long long>(kdlib::getVaState(address))),
+                pykd4::enumFromValue(
+                    "memoryType",
+                    static_cast<long long>(kdlib::getVaType(address))));
          }, py::arg("arg1"));
 
     m.def("searchMemory",
@@ -195,4 +210,3 @@ void register_memory_write(py::module_& m)
             return py::make_tuple(static_cast<unsigned long long>(regionOffset), regionLength);
          }, py::arg("arg1"));
 }
-

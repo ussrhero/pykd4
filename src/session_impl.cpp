@@ -2,6 +2,7 @@
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 #include <pybind11/stl.h>
 
@@ -17,8 +18,13 @@ namespace py = pybind11;
 void register_session(py::module_& m)
 {
     m.def("getExecutionStatus", []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::targetExecutionStatus());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::targetExecutionStatus();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
          }, "Return the target execution status");
 
     m.def("getDebugOptions", []() {

@@ -170,7 +170,9 @@ def test_eval_scope_from_typed_var(class_child):
 
 
 def test_location(class_child):
-    assert class_child.getLocation() == (pykd.Location.Memory, class_child.getAddress())
+    location = class_child.getLocation()
+    assert type(location[0]) is pykd.Location
+    assert location == (pykd.Location.Memory, class_child.getAddress())
 
 
 def test_mutable_sequence_write_back(targetapp_module):

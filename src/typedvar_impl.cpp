@@ -9,6 +9,7 @@
 
 #include <kdlib/kdlib.h>
 
+#include "enum_result.h"
 #include "gil.h"
 #include "num_dunders.h"
 #include "numvariant.h"
@@ -518,10 +519,11 @@ void register_typedvar(py::module_& m)
              })
         .def("getLocation", [](PyTypedVar& self) -> py::tuple {
                 const kdlib::VarStorage storage = self.var->getStorage();
+                py::object location = pykd4::enumFromValue(
+                    "Location", static_cast<long long>(storage));
                 if (storage == kdlib::RegisterVar)
-                    return py::make_tuple(static_cast<int>(storage),
-                                          self.var->getRegisterName());
-                return py::make_tuple(static_cast<int>(storage),
+                    return py::make_tuple(location, self.var->getRegisterName());
+                return py::make_tuple(location,
                                       static_cast<unsigned long long>(self.var->getAddress()));
              }, "Return location of the variable as (storage, address/register)")
 

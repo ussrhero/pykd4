@@ -3,6 +3,7 @@
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 
 #include <kdlib/kdlib.h>
@@ -79,10 +80,12 @@ void register_cpu(py::module_& m)
             return static_cast<unsigned long long>(self.context->getFP());
         })
         .def("getCPUType", [](PyCPU& self) {
-            return static_cast<int>(self.context->getCPUType());
+            return pykd4::enumFromValue(
+                "CPUType", static_cast<long long>(self.context->getCPUType()));
         })
         .def("getCPUMode", [](PyCPU& self) {
-            return static_cast<int>(self.context->getCPUMode());
+            return pykd4::enumFromValue(
+                "CPUType", static_cast<long long>(self.context->getCPUMode()));
         })
         .def("__getattr__", [](PyCPU& self, const std::wstring& name) {
             return numVariantToPython(self.context->getRegisterByName(name));
@@ -114,8 +117,14 @@ void register_cpu(py::module_& m)
           py::arg("arg1"));
     m.def("getNumberRegisters", []() { return kdlib::getRegisterNumber(); });
 
-    m.def("getCPUType", []() { return static_cast<int>(kdlib::getCPUType()); });
-    m.def("getCPUMode", []() { return static_cast<int>(kdlib::getCPUMode()); });
+    m.def("getCPUType", []() {
+            return pykd4::enumFromValue(
+                "CPUType", static_cast<long long>(kdlib::getCPUType()));
+         });
+    m.def("getCPUMode", []() {
+            return pykd4::enumFromValue(
+                "CPUType", static_cast<long long>(kdlib::getCPUMode()));
+         });
     m.def("setCPUMode", [](int mode) {
             kdlib::setCPUMode(static_cast<kdlib::CPUType>(mode));
          }, py::arg("arg1"));
@@ -128,24 +137,48 @@ void register_cpu(py::module_& m)
          }, py::arg("arg1"), py::arg("arg2"));
 
     m.def("step", []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::targetStep());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::targetStep();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
          });
     m.def("stepout", []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::targetStepOut());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::targetStepOut();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
          });
     m.def("trace", []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::targetStepIn());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::targetStepIn();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
          });
     m.def("sourceStep", []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::sourceStepIn());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::sourceStepIn();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
          });
     m.def("sourceStepOver", []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::sourceStepOver());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::sourceStepOver();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
          });
 }
-

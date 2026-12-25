@@ -80,7 +80,7 @@ def test_system_version(targetapp_module):
 
 def test_last_event(targetapp_module):
     event = pykd.getLastEvent()
-    assert isinstance(event.type, int)
+    assert type(event.type) is pykd.eventType
     assert isinstance(event.process, int)
     assert isinstance(event.thread, int)
 
@@ -104,7 +104,6 @@ def test_output_mask_roundtrip(targetapp_module):
     assert isinstance(mask, int)
     pykd.setOutputMask(mask)
     assert pykd.getOutputMask() == mask
-
 
 
 

@@ -74,12 +74,16 @@ def test_event_handler_default_methods(targetapp_module):
     no_change = pykd.eventResult.NoChange
     handler = pykd.eventHandler()
 
-    assert handler.onBreakpoint(0) == no_change
-    assert handler.onLoadModule(0, "x") == no_change
-    assert handler.onUnloadModule(0, "x") == no_change
-    assert handler.onThreadStart() == no_change
-    assert handler.onThreadStop() == no_change
-    assert handler.onException(pykd.getLastException()) == no_change
+    handlers = (
+        handler.onBreakpoint(0),
+        handler.onLoadModule(0, "x"),
+        handler.onUnloadModule(0, "x"),
+        handler.onThreadStart(),
+        handler.onThreadStop(),
+        handler.onException(pykd.getLastException()),
+    )
+    assert all(type(result) is pykd.eventResult for result in handlers)
+    assert all(result is no_change for result in handlers)
 
     handler.onExecutionStatusChange(1)
     handler.onCurrentThreadChange(0)
@@ -109,4 +113,3 @@ def test_event_handler_receives_events(exiting_session):
 
     kinds = {event[0] for event in handler.events}
     assert "status" in kinds or "threadStop" in kinds
-

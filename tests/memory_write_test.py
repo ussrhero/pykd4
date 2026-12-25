@@ -122,6 +122,12 @@ def test_va_attributes(targetapp_module):
     assert protect == pykd.getVaProtect(base)
     assert state == pykd.getVaState(base)
     assert memory_type == pykd.getVaType(base)
+    assert type(protect) is pykd.memoryProtect
+    assert type(state) is pykd.memoryState
+    assert type(memory_type) is pykd.memoryType
+    assert type(pykd.getVaProtect(base)) is pykd.memoryProtect
+    assert type(pykd.getVaState(base)) is pykd.memoryState
+    assert type(pykd.getVaType(base)) is pykd.memoryType
     assert protect > 0
 
     region_offset, region_length = pykd.findMemoryRegion(base)

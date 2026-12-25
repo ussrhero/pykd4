@@ -32,13 +32,15 @@ def test_cpu_context(targetapp_module):
     assert cpu.fp == pykd.getFP()
     assert cpu.getCPUType() == pykd.getCPUType()
     assert cpu.getCPUMode() == pykd.getCPUMode()
+    assert type(cpu.getCPUType()) is pykd.CPUType
+    assert type(cpu.getCPUMode()) is pykd.CPUType
     assert cpu.ip == pykd.reg("rip")
     assert cpu.sp == pykd.reg("rsp")
 
 
 def test_cpu_types(targetapp_module):
-    assert isinstance(pykd.getCPUType(), int)
-    assert isinstance(pykd.getCPUMode(), int)
+    assert type(pykd.getCPUType()) is pykd.CPUType
+    assert type(pykd.getCPUMode()) is pykd.CPUType
     assert pykd.getCPUType() > 0
     assert pykd.getCPUMode() > 0
 

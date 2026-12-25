@@ -12,6 +12,7 @@
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 
 #include <kdlib/kdlib.h>
@@ -290,8 +291,13 @@ void register_implemented(py::module_& m)
     m.def(
         "go",
         []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::targetGo());
+            kdlib::ExecutionStatus status;
+            {
+                pykd4::AutoRestorePyState release;
+                status = kdlib::targetGo();
+            }
+            return pykd4::enumFromValue(
+                "executionStatus", static_cast<long long>(status));
         },
         "Go debugging");
 
@@ -340,8 +346,13 @@ void register_implemented(py::module_& m)
     m.def(
         "getDumpType",
         []() {
-            pykd4::AutoRestorePyState release;
-            return static_cast<int>(kdlib::getDumpType());
+            kdlib::DumpType dumpType;
+            {
+                pykd4::AutoRestorePyState release;
+                dumpType = kdlib::getDumpType();
+            }
+            return pykd4::enumFromValue(
+                "dumpType", static_cast<long long>(dumpType));
         },
         "Type of the dump being analyzed");
 

@@ -6,6 +6,7 @@
 
 #include <pybind11/pybind11.h>
 
+#include "enum_result.h"
 #include "gil.h"
 
 #include <kdlib/kdlib.h>
@@ -20,6 +21,12 @@ namespace py = pybind11;
 py::object makeExceptionInfoObject(const kdlib::ExceptionInfo& info);
 
 namespace {
+
+py::object noChangeResult()
+{
+    return pykd4::enumFromValue(
+        "eventResult", static_cast<long long>(kdlib::DebugCallbackNoChange));
+}
 
 class PyEventHandler : public kdlib::EventHandler
 {
@@ -119,25 +126,25 @@ void register_eventhandler(py::module_& m)
         m, "eventHandler", "Base class for overriding and handling debug notifications")
         .def(py::init<>())
         .def("onBreakpoint",
-             [](kdlib::EventHandler&, int) { return static_cast<int>(kdlib::DebugCallbackNoChange); },
+             [](kdlib::EventHandler&, int) { return noChangeResult(); },
              py::arg("arg2"))
         .def("onLoadModule",
              [](kdlib::EventHandler&, unsigned long long, const std::wstring&) {
-                 return static_cast<int>(kdlib::DebugCallbackNoChange);
+                 return noChangeResult();
              },
              py::arg("arg2"), py::arg("arg3"))
         .def("onUnloadModule",
              [](kdlib::EventHandler&, unsigned long long, const std::wstring&) {
-                 return static_cast<int>(kdlib::DebugCallbackNoChange);
+                 return noChangeResult();
              },
              py::arg("arg2"), py::arg("arg3"))
         .def("onException",
-             [](kdlib::EventHandler&, py::object) { return static_cast<int>(kdlib::DebugCallbackNoChange); },
+             [](kdlib::EventHandler&, py::object) { return noChangeResult(); },
              py::arg("arg2"))
         .def("onThreadStart",
-             [](kdlib::EventHandler&) { return static_cast<int>(kdlib::DebugCallbackNoChange); })
+             [](kdlib::EventHandler&) { return noChangeResult(); })
         .def("onThreadStop",
-             [](kdlib::EventHandler&) { return static_cast<int>(kdlib::DebugCallbackNoChange); })
+             [](kdlib::EventHandler&) { return noChangeResult(); })
         .def("onExecutionStatusChange",
              [](kdlib::EventHandler&, int) {}, py::arg("arg2"))
         .def("onCurrentThreadChange",
@@ -151,7 +158,6 @@ void register_eventhandler(py::module_& m)
         .def("onStartInput", [](kdlib::EventHandler&) {})
         .def("onStopInput", [](kdlib::EventHandler&) {});
 }
-
 
 
 
